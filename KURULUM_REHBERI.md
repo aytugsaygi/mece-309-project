@@ -13,7 +13,13 @@ Bu rehber robotun elektronik bağlantılarını, bilgisayara kurulacak programla
 - **Başlangıç:** robot da kutular da herhangi bir yerden başlayabilir.
 - **Engel:** sahanın ortasında **1 m uzunluğunda, 5-10 cm genişliğinde** tek bir engel var.
 - **Ek düzenleme:** engelin, kutuların ve alanın üstüne istediğimizi koyabiliriz.
-- **Otonomi:** robot tamamen otonom çalışacak; robota hiçbir komut gönderilmeyecek.
+- **Ek ekipman:** her kamera ve sensör serbest. Sahanın içine ya da dışına kablolu veya kablosuz ekipman konabilir, ama **çevreden robota kablo gidemez**.
+
+**Takımın kararı (hocanın kuralı değil):** görev sırasında robot tamamen otonom çalışacak, robota komut göndermeyeceğiz.
+
+**Hocadan netleşmesi gerekenler:**
+- **Engel ölçüsü:** 19 Kasım tarihli Word dosyasında 1-2 m × 10-20 cm, son mailde 1 m × 5-10 cm yazıyor. Yüksekliği hiçbirinde yok.
+- **Manuel haritalama:** hoca robotun haritalama için elle sürülebileceğini söylemiş. Bunun süreye dahil olup olmadığı, kutuların o sırada yerinde olup olmadığı ve robotun sonra başka yere taşınıp taşınmayacağı belli değil.
 
 ---
 
@@ -27,7 +33,7 @@ Bu rehber robotun elektronik bağlantılarını, bilgisayara kurulacak programla
 | 4 | Güç bağlantılarını yapın, voltaj düşürücüyü 5.0 V'a ayarlayın | [5](#5-güç-bağlantısı) |
 | 5 | Tüm pin bağlantılarını yapın | [6](#6-pin-bağlantıları) |
 | 6 | Sensörleri robota doğru yerlere takın | [7](#7-mekanik-yerleşim) |
-| 7 | Bırakma alanı kartını hazırlayın | [8](#8-bırakma-alanı-işareti) |
+| 7 | Bırakma alanı kartını hazırlayın | [8](#8-bırakma-alanı-kartı-ve-engel-şeridi) |
 | 8 | HuskyLens'i eğitin | [9](#9-huskylens-ayarı-ve-eğitimi) |
 | 9 | Kalibrasyonu yapın | [10](#10-kalibrasyon) |
 | 10 | Görevi çalıştırın | [11](#11-görevi-çalıştırma) |
@@ -147,25 +153,61 @@ IDE'de sağ üstteki büyüteç simgesi ya da **Araçlar → Seri Port Ekranı**
 
 ## 4. Malzeme listesi
 
-| Parça | Adet | Durum |
+> **Bu liste taslak.** Takım onaylayınca kesinleşecek. Sipariş vermeden önce aşağıdaki "Siparişten önce kontrol edin" maddelerine bakın.
+
+### 4.1 Elimizde var
+
+| Parça | Adet |
+|---|---|
+| Arduino Uno (klon, WiFi ve Bluetooth yok) | 1 |
+| L298N motor sürücü | 1 |
+| Sarı TT DC redüktörlü motor | 4 (2'si kullanılıyor) |
+| 65 mm teker | en az 2 |
+| Sarhoş teker | 1 |
+| INR 18650 Li-ion pil | 4 |
+| ON/OFF anahtarlı pil yatağı | 1 (bağlantısı kontrol edilecek) |
+| 20 delikli enkoder diski | 2 |
+| MG996R servo | 1 |
+| SG90 servo | 3 |
+| HC-SR04 ultrasonik sensör | 6 (2'si kullanılıyor) |
+| HuskyLens + 4 pinli Gravity kablosu | 1 |
+
+### 4.2 Mevcut kod için alınacak
+
+| Parça | Adet | Ne için |
 |---|---|---|
-| Arduino Uno **veya** Mega 2560 | 1 | Var |
-| L298N motor sürücü | 1 | Var |
-| Sarı TT DC redüktörlü motor + 65 mm teker | 2 | Var |
-| Sarhoş teker | 1 | Var |
-| INR 18650 Li-ion pil + **2S pil yatağı** | 4 | Pil var, yatak/BMS kontrol edin |
-| ON/OFF anahtarı | 1 | Pil yatağında var |
-| 20 delikli enkoder diski | 2 | Var |
-| **LM393 hız sensörü modülü** (yuvalı optik sensör) | 2 | **Alınacak** |
-| **Voltaj düşürücü** (XL4015 ya da LM2596, en az 3 A) | 1 | **Alınacak** |
-| MG996R servo | 1 | Var |
-| TCRT5000 çizgi sensörü modülü (**4 pinli: VCC, GND, DO, AO**) | 2 | Var (AO pini olduğunu kontrol edin) |
-| HC-SR04 ultrasonik sensör | 2 (6 var) | Var |
-| HuskyLens + 4 pinli Gravity kablosu | 1 | Var |
-| 470-1000 µF elektrolitik kondansatör (≥10 V) | 1 | Önerilir (servonun yanına) |
+| **LM393 hız sensörü modülü** (yuvalı optik sensör) | 3 (1 yedek) | Enkoder |
+| **TCRT5000 modülü, 4 pinli** (VCC, GND, DO, **AO**) | 3 (1 yedek) | Çizgi algılama |
+| **Voltaj düşürücü XL4015, 5 A** | 1 | Servo |
+| **Voltaj düşürücü LM2596** | 1 | HuskyLens (ve ileride D1 mini) |
+| 1000 µF / 16 V kondansatör | 2 | Düşürücü çıkışları |
+| 100 nF seramik kondansatör | 10 | Enkoder DO-GND arası ve motor uçları (parazit) |
+| 5 A sigorta + yuvası | 1 | Pil (+) hattı |
+| Jumper kablo, kalın güç kablosu, klemens | | |
+| M2 ve M3 vida/somun seti | 1 | Montaj |
+| PLA+ ya da PETG filament | 1 kg | Gövde |
 | Mat **mavi** karton (~15×10 cm) ve ayak/çubuk | 1 | Bırakma alanı kartı (bölüm 8) |
-| Mat **yeşil** karton şerit ya da bant (~1 m) | 1 | Engel şeridi (bölüm 8) |
-| Erkek-dişi, dişi-dişi jumper kablolar | ~40 | |
+| Mat **yeşil** karton şerit ya da bant (engel boyunca) | 1 | Engel şeridi (bölüm 8) |
+| Siyah bant | 1 | Deneme sahası |
+
+### 4.3 Önerilen, henüz kodda desteği olmayanlar
+
+Parçaları almak tek başına yetmez; **kod bunları henüz desteklemiyor**, karar kesinleşince eklenecek.
+
+| Parça | Adet | Ne için |
+|---|---|---|
+| Arduino Mega 2560 (klon) | 1 | Uno'nun pinleri dolu. Mevcut kod Mega için derleniyor. |
+| Wemos D1 mini (ESP8266) | 1 | Telefondan WiFi ile manuel sürüş |
+| 1 kΩ ve 2 kΩ direnç | 5'er | Mega TX (5 V) → D1 mini RX (3.3 V) gerilim bölücü |
+| MPU6050 (GY-521) | 1 | Dönüş açısını jiroskopla ölçmek |
+| Kamera döndürme braketi (3D baskı) | 1 | İsteğe bağlı. Eldeki SG90 yeter, motor almayın. |
+
+### 4.4 Siparişten önce kontrol edin
+
+1. **Pil yatağının çıkışını multimetreyle ölçün.** 7-8.4 V olmalı. **~14-16 V okunuyorsa 4 pil seri bağlıdır; bu hâliyle hiçbir şeye bağlamayın.** 2S yatak, BMS ve 2S şarj aleti gerekip gerekmediği buna bağlı.
+2. **TT motorun mili iki taraftan çıkıyor mu?** Tek taraflıysa enkoder diski takılamaz.
+3. **Çatal nasıl kalkacak?** Ray, mil ya da dişli gerekip gerekmediği buna bağlı (bölüm 7).
+4. **Kutu kaç gram?** Servonun yeterliliği ve öne ikinci tekerlek gerekip gerekmediği buna bağlı.
 
 > **Enkoder neden şart?** Elinizdeki 20 delikli diskler tek başına sinyal üretmez; disk, LM393 modülünün yuvasından geçerek her delikte bir sinyal verir. Robot mesafeyi ve dönüşü bu sinyalleri sayarak ölçer. Böylece pil voltajı düştükçe hız değişse bile ölçüm doğru kalır.
 >
@@ -183,12 +225,14 @@ IDE'de sağ üstteki büyüteç simgesi ya da **Araçlar → Seri Port Ekranı**
 
 ### 5.2 Adımlar
 
+> **Önce ölçün:** pil yatağının çıkışı 7-8.4 V olmalı. 4'lü yatakların çoğu pilleri seri bağlar (~14-16 V). Öyleyse devreye bağlamayın.
+
 1. **Pilleri 2S2P bağlayın:** ikişerli iki grup seri, sonra iki grup paralel. Sonuç 7.4 V nominal (dolu 8.4 V) olur. Bu, L298N'deki ~2 V kayıptan sonra TT motorların istediği 5-6 V'u verir.
    3S (11.1 V) bağlarsanız `ayarlar.h` içinde `PWM_MAX` değerini **170**'e düşürün, yoksa motorlar zorlanır.
 2. **L298N:** pil (+) → `+12V` vidalı girişi, pil (−) → `GND`. Kart üzerindeki **"5V-EN" jumper'ı TAKILI kalsın**; L298N kendi mantık beslemesini üretir. L298N'nin `+5V` vidalı ucuna **hiçbir şey bağlamayın**.
-3. **Arduino:** pil (+) → **VIN**, pil (−) → **GND**. Arduino 7.4 V'u kendi regülatörüyle 5 V'a düşürür.
+3. **Arduino:** pil (+) → **VIN pini**, pil (−) → **GND**. Arduino 7.4 V'u kendi regülatörüyle 5 V'a düşürür. **DC jakı kullanmayın:** jaktaki koruma diyodu voltajı biraz daha düşürür, 2S pil boşaldıkça 5 V hattı çökebilir.
    USB ve pil aynı anda bağlı olabilir, Arduino otomatik seçer.
-4. **Voltaj düşürücü:**
+4. **Voltaj düşürücü:** şemada tek düşürücü var. İki düşürücü alınırsa XL4015 servoyu, LM2596 HuskyLens'i besler; böylece servonun çektiği akım kamerayı etkilemez. Aşağıdaki adımlar ikisi için de geçerli.
    1. Pil (+) → `IN+`, pil (−) → `IN−`.
    2. **Servo ve HuskyLens'i bağlamadan önce** multimetreyle `OUT+`/`OUT−` arasını ölçün ve düşürücünün üzerindeki küçük vidayı çevirerek **5.0 V**'a ayarlayın. Yeni düşürücüler genelde daha yüksek voltajla gelir ve HuskyLens'i yakabilir (HuskyLens en fazla 5 V kabul eder).
    3. Sonra `OUT+` → servo kırmızı ve HuskyLens kırmızı, `OUT−` → ortak GND.
@@ -336,7 +380,8 @@ Kod aşağıdaki yerleşimi varsayıyor. Farklı yaparsanız ilgili ayar değerl
 | **TCRT5000 ×2** | Ön altta, tekerleklerin **önünde**. Aralarında ~10 cm, zeminden 3-8 mm yukarıda, aşağı bakar. | Tekerlekler çizgiyi geçmeden çizgiyi görmeleri gerekir. İki sensör, robotun çizgiye dik hizalanmasını sağlar. |
 | **HC-SR04 ×2** | Ön köşelerde, **kutunun genişliğinin dışında**, ~15° dışa dönük, yerden **~5 cm**. | Taşınan kutu önlerini kapatmasın. Sahanın bazı kenarları bant değil duvar; çizgi sensörleri duvarı göremez, duvarı bu sensörler algılar. Engelin yüksekliği bilinmiyor; alçak takılan sensör kısa engeli de görür. |
 | **Enkoderler** | Motorların arka milinde. | |
-| **Sarhoş teker** | Arkada. | |
+| **Çatal mekanizması** | **Paralel kol ya da dikey ray.** | Çatal servo koluna doğrudan bağlanırsa kalkarken döner, kutu eğilir ve düşebilir. Kalkarken yatay kalmalı. |
+| **Sarhoş teker** | Arkada. | Yük önde olduğu için robot öne devrilebilir. Pilleri arkaya koyun, kutuyla deneyin; gerekirse öne ikinci bir teker ekleyin. |
 
 Robotun **teker merkezleri arası mesafesini** (iki tekerin yere değdiği noktalar arası) ölçüp `ayarlar.h` → `TEKER_ARASI_MM` satırına yazın. Kalibrasyonda bu değer ince ayarlanacak.
 
@@ -369,7 +414,7 @@ Bırakma alanının bandı da saha sınırı gibi **siyah**. Çizgi sensörleri 
 
 ### 8.2 Engel şeridi (önerilir)
 
-Engel 1 m uzunluğunda ince bir çubuk. Ultrasonik sensörler uzun ve düz bir yüzeye eğik açıyla yaklaşınca yankı alamayabilir. Bu yüzden engelin **üst yüzeyine boydan boya mat yeşil bir şerit** (karton ya da bant) yapıştırın. HuskyLens bunu **ID3** olarak öğrenir ve robot engeli kamerayla da görür. Engelin hangi ucunun daha yakın olduğunu da görüntüden anlayıp o taraftan dolaşır.
+Engel, son maile göre 1 m uzunluğunda ve 5-10 cm genişliğinde. Ultrasonik sensörler uzun ve düz bir yüzeye eğik açıyla yaklaşınca yankı alamayabilir. Bu yüzden engelin **üst yüzeyine boydan boya mat yeşil bir şerit** (karton ya da bant) yapıştırın. HuskyLens bunu **ID3** olarak öğrenir ve robot engeli kamerayla da görür. Engelin hangi ucunun daha yakın olduğunu da görüntüden anlayıp o taraftan dolaşır.
 
 Şerit konmazsa robot engeli sadece ultrasonikle algılar; kod yine çalışır, ama engeli kaçırma riski artar.
 
@@ -583,7 +628,7 @@ KUTU_BIRAK ◀── ALAN_HIZALAN ◀──alan çizgisi── ALANA_YAKLAS
 - **ALAN_ARA:** alanın yerini daha önce gördüyse önce o yöne döner, görmediyse tam tur tarar.
 - **ALANA_YAKLAS:** kartı görüntünün ortasında tutarak ilerler.
 - **ALAN_HIZALAN:** kart yakındayken görülen çizgi alanın çizgisidir. Robot, iki çizgi sensörü de çizgiyi görene kadar tekerleri ayrı ayrı ilerletir. Böylece çizgiye dik durur ve kutular aynı açıyla bırakılır.
-- **KUTU_BIRAK:** bırakma sırası **sağ, sol, orta**. Robot her seferinde hâlâ boş olan ortadan hizalanır. Sağ ve sol kutular için geri çekilir, 90° döner, yana kayar, tekrar çizgiye dönüp çizgi sensörleriyle yeniden hizalanır ve bırakır. Bu son hizalama, iki 90° dönüşte biriken açı hatasını sıfırlar; böylece üç kutu arasındaki açı farkı 10° kuralının çok altında kalır.
+- **KUTU_BIRAK:** bırakma sırası **sağ, sol, orta**. Robot her seferinde hâlâ boş olan ortadan hizalanır. Sağ ve sol kutular için geri çekilir, 90° döner, yana kayar, tekrar çizgiye dönüp çizgi sensörleriyle yeniden hizalanır ve bırakır. Bu son hizalama, iki 90° dönüşte biriken açı hatasını azaltmak içindir. Açı farkının 10°'nin altında kaldığı gerçek robotta ölçülmeli.
 - **Sınır:** kart uzaktayken görülen çizgi saha sınırıdır. Robot geri çekilir ve 135° döner.
 - **Engel ve duvar:** ultrasonik 25 cm'den yakın bir şey ölçerse ya da kamera yeşil engel şeridini yakında ve yolun üstünde görürse robot geri çekilir. Sonra engelin daha kısa kalan ucuna doğru 70° döner ve 35 cm ilerler. Şerit görünmüyorsa, ultrasoniğin daha uzak ölçtüğü tarafa döner.
 - **Süre:** 10 dakika dolunca robot durur.
@@ -625,7 +670,8 @@ KUTU_BIRAK ◀── ALAN_HIZALAN ◀──alan çizgisi── ALANA_YAKLAS
 
 - **Odometri hatası birikir:** enkoderler tekerin kaymasını göremez, bu yüzden konum ve yön tahmini zamanla şaşar. Kod bunu azaltmak için alan çizgisinde sensörlerle yeniden hizalanır ve hedefe kamerayla yaklaşır. Enkodersiz yedek modda hata daha hızlı birikir.
 - **Kod Uno ve Mega için hatasız derleniyor ama henüz gerçek robotta denenmedi.** Varsayılan kalibrasyon değerleri tahmini; bölüm 10 mutlaka yapılmalı.
-- **Engelin yüksekliği bilinmiyor.** Çok alçaksa (ör. 3 cm) ultrasonik görmeyebilir; engel şeridi bu yüzden önemli.
+- **Robotun öne devrilmesi ve çatalın eğilmesi:** bölüm 7'deki çatal ve sarhoş teker satırlarına bakın; gövde basılmadan önce çözülmeli.
+- **Engelin ölçüsü kesin değil, yüksekliği bilinmiyor.** Çok alçaksa (ör. 3 cm) ultrasonik görmeyebilir; engel şeridi bu yüzden önemli.
 - **Duvar dibindeki kutular:** kutu duvara dayalıysa robotun çatalı kutunun duvar tarafındaki kanala giremez. Robot kutuya açık taraftan yaklaşmaya çalışır, ama duvara çok yakın kutularda zorlanabilir.
 - **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Sivri çatal ucu bunu azaltır.
 - **Sahanın çevresindeki kırmızı nesneler:** robot onlara doğru gidip sınırda dönmeye devam edebilir. Gösterimde sahanın çevresinde kırmızı bir şey (kıyafet, çanta) olmasın.
