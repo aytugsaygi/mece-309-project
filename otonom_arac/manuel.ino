@@ -1,15 +1,49 @@
 // =====================================================================
-//  MANUEL MOD (CALISMA_MODU 2): telefondan sürüş ve haritalama
-//  Görev başlatılınca telefondan gelen hiçbir komut uygulanmaz.
+//  TELEFON: sürüş, haritalama ve görev sırasında müdahale
+//
+//  Görev sürerken telefon bağlantısı koparsa görev DEVAM eder (robot otonom).
+//  Telefondan sürülürken bağlantı koparsa robot DURUR (son komutla kaçmasın).
+//  Görevde DURDUR'a basılır ya da kol oynatılırsa kontrol telefona geçer;
+//  robot "Devam et" denene kadar kendiliğinden hareket etmez.
 // =====================================================================
+
+// Görev ya da uzun bir hareket sürerken gelen satırlar. motorlar() ve bekle() içinden
+// sürekli çağrılır, bu yüzden robot ne yapıyor olursa olsun komut hemen görülür.
+void hatIsle() {
+  if (!kesilebilir) return;
+  telemetriGonder();
+  while (hatOku()) {
+    int a, b;
+    char k;
+    if (sscanf(hatTampon, "V,%d,%d", &a, &b) == 2) {
+      sonManuelMs = millis();
+      if (a != 0 || b != 0) kontroluAl();
+    } else if (sscanf(hatTampon, "C,%d,%c", &a, &k) == 2 && a != sonSiraNo) {
+      sonSiraNo = a;                       // öbür komutlar hareket sürerken uygulanmaz
+      if (k == 'D') kontroluAl();
+    }
+  }
+}
+
+// Motorları hemen durdur, yapılan işi yarıda kes, kontrolü telefona ver. Geri dönmez.
+void kontroluAl() {
+  kesilebilir = false;
+  solKomut = sagKomut = 0;
+  motorYaz(PIN_SOL_PWM, PIN_SOL_IN1, PIN_SOL_IN2, 0, false);
+  motorYaz(PIN_SAG_PWM, PIN_SAG_IN3, PIN_SAG_IN4, 0, false);
+  kameraEngelKullan = true;
+  if (gorevBasladi) duraklatildi = true;
+  Serial.println(F("[TELEFON] durduruldu"));
+  longjmp(kesmeNoktasi, 1);
+}
 
 void manuelDongusu() {
   odometriGuncelle();
   while (hatOku()) {
     manuelKomut(hatTampon);
-    if (gorevBasladi) return;
+    if (gorevBasladi && !duraklatildi) return;
   }
-  // Bağlantı koparsa robot kaçıp gitmesin
+  // Sürerken bağlantı koparsa robot son komutla kaçıp gitmesin
   if (millis() - sonManuelMs > MANUEL_ZAMAN_ASIMI_MS && (solKomut != 0 || sagKomut != 0)) fren();
   usGuncelle();
   if (millis() - sonKameraDenemeMs > 250) {
@@ -33,14 +67,20 @@ void manuelKomut(const char *s) {
     if (a == sonSiraNo) return;            // aynı komut tekrar gönderilmiş
     sonSiraNo = a;
     fren();
+    if (k == 'D') return;
+    kesilebilir = true;                    // uzun işlemler de DURDUR ile kesilebilsin
     manuelIslem(k);
+    kesilebilir = false;
   }
 }
 
 void manuelIslem(char k) {
   switch (k) {
     case 'Y': catalKaldir(); break;
-    case 'A': catalIndir(); break;
+    case 'A':
+      catalIndir();
+      tasimaAyarla(false);
+      break;
     case 'Z':                              // alanı kaydet: çizgiye hizalan, kaydet, geri çekil
       if (cizgiyeHizalan()) alaniBul();
       git(-BIRAKMA_SONRASI_GERI_MM, HIZ_YAVAS, false, false);
@@ -55,12 +95,45 @@ void manuelIslem(char k) {
     case '1': engelUcuKaydet(0); break;
     case '2': engelUcuKaydet(1); break;
     case 'S': haritaSil(); break;
-    case 'G':
+
+    case 'T': tasimaAyarla(!kutuTasiniyor); break;                         // çatalda kutu var/yok
+    case 'N': birakilanKutu = min(birakilanKutu + 1, KUTU_SAYISI); break;  // elle kutu bırakıldı
+    case 'M': birakilanKutu = max(birakilanKutu - 1, 0); break;
+
+    case 'G':                              // görevi başlat
+      if (gorevBasladi) break;
       gorevBasladi = true;
       gorevBaslangicMs = millis();
-      durumDegistir(KUTU_ARA);
+      goreveDon();
+      break;
+    case 'R':                              // duraklatılan göreve devam
+      if (gorevBasladi && duraklatildi) goreveDon();
+      break;
+    case 'B':                              // görevi bitir, manuelde kal
+      gorevBasladi = false;
+      duraklatildi = false;
+      durum = BASLANGIC;
       break;
     default: break;
   }
-  sonManuelMs = 0;
+}
+
+// Göreve uygun adımdan gir: çatalda kutu varsa alana, yoksa kutuya
+void goreveDon() {
+  // Bırakırken kesildiyse: çatal yarıdan aşağıdaysa kutu yerdedir
+  if (kutuTasiniyor && catalAci < (FORK_ALT_DERECE + FORK_UST_DERECE) / 2 && FORK_ALT_DERECE < FORK_UST_DERECE) {
+    if (durum == KUTU_BIRAK) birakilanKutu = min(birakilanKutu + 1, KUTU_SAYISI);
+    tasimaAyarla(false);
+  }
+  // Alanda bıraktıktan sonra ya da alırken kesildiyse kutuyu sürüklememek için önce geri çekil
+  if (!kutuTasiniyor && (durum == KUTU_BIRAK || durum == KUTU_AL)) {
+    catalIndir();
+    git(-BIRAKMA_SONRASI_GERI_MM, HIZ_YAVAS, false, false);
+  }
+  duraklatildi = false;
+  seritDenemesi = 0;
+  kacisSayaci = 0;
+  sonIsaretYakinMs = 0;
+  if (birakilanKutu >= KUTU_SAYISI) durumDegistir(BITTI);
+  else durumDegistir(kutuTasiniyor ? ALAN_ARA : KUTU_ARA);
 }

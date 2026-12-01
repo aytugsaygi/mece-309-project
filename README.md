@@ -13,12 +13,12 @@ Robot rastgele bir noktadan başlar, 3 kırmızı kutuyu kamerayla bulur, forkli
 | Parçalar | Alındı |
 | Otonom görev (Mega) | Yazıldı, derleniyor, simülasyonda çalışıyor. **Gerçek robotta denenmedi** |
 | Enkoder ve MPU6050 jiroskop | Kodda var |
-| Telefondan sürüş (D1 mini, WiFi) | Yazıldı, derleniyor. **Gerçek kartta denenmedi** |
+| Telefon kumandası (D1 mini, WiFi, Chrome) | Yazıldı. Görev sırasında da açık: DURDUR, elle sürme, devam etme. **Gerçek kartta denenmedi** |
 | Haritalama | Telefondan: alan, kutular, engel uçları. Görev sırasında kendiliğinden: yalnızca alan |
 | Kalibrasyon | **Yapılacak**, `ayarlar.h`'deki değerler tahmini |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
 
-Simülasyonda (4×4 m, 40 yeni saha) kusursuz tamamlama: engelsiz 38/40, engelli haritasız 25/40, engelli haritalı 28/40. Ayrıntılar ve sınırları: [rehber, bölüm 13](KURULUM_REHBERI.md#13-simülasyon-sonuçları).
+Simülasyonda (4×4 m, 40 yeni saha) kusursuz tamamlama: engelsiz 37/40, engelli haritasız 27/40, engelli haritalı 31/40. Rastgele anlarda 680 uzaktan durdurmanın 680'i başarılı. Ayrıntılar ve sınırları: [rehber, bölüm 13](KURULUM_REHBERI.md#13-simülasyon-sonuçları).
 
 ## İzlenecek yol
 
@@ -28,7 +28,7 @@ Simülasyonda (4×4 m, 40 yeni saha) kusursuz tamamlama: engelsiz 38/40, engelli
 4. D1 mini'ye `wifi_kumanda`, Mega'ya `otonom_arac` yükleyin.
 5. HuskyLens'i eğitin, kalibrasyonu yapın (`CALISMA_MODU 1`).
 6. Telefondan sürerek her parçayı deneyin (`CALISMA_MODU 2`).
-7. Önce **engelsiz**, sonra engelli görevi çalıştırın (`CALISMA_MODU 0`).
+7. Tekerler havadayken **DURDUR'u deneyin**. Sonra önce engelsiz, ardından engelli görevi telefondan başlatın.
 
 **Hocaya sorulacak:** manuel haritalama süreye dahil mi, robot sonra taşınacak mı; engelin ölçüsü ve yüksekliği.
 

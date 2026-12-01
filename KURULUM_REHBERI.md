@@ -11,7 +11,7 @@ Elinizde parçalar ve boş bir gövde varken başlayın, sırayla gidin. Sonunda
 | 5 | Kabloları bağlayın | [7](#7-kablo-bağlantıları) |
 | 6 | Mavi kartı ve yeşil şeridi hazırlayın, HuskyLens'i eğitin | [8](#8-mavi-kart-ve-yeşil-şerit), [9](#9-huskylens-eğitimi) |
 | 7 | Kalibrasyonu yapın | [10](#10-kalibrasyon) |
-| 8 | Telefondan sürün, isterseniz sahayı haritalayın | [11](#11-telefondan-sürüş-ve-haritalama) |
+| 8 | Telefondan sürün, isterseniz sahayı haritalayın | [11](#11-telefon-kumandası) |
 | 9 | Görevi çalıştırın | [12](#12-görevi-çalıştırma) |
 
 ---
@@ -30,7 +30,7 @@ Hocanın son mailine göre:
 
 Önceki sözlü cevaplara göre süre 10 dakika, 3 deneme hakkı var.
 
-**Takımın kararı (hocanın kuralı değil):** görev sırasında robota komut gönderilmeyecek.
+**Uzaktan kontrol:** hoca sözlü olarak uzaktan kumandanın serbest olduğunu, yalnızca robota kablo bağlanamayacağını söyledi. Bu yüzden telefon **görev sırasında da açık**. (Dönem başındaki ilk proje tanımında kablosuz bağlantı da yasaktı; son mail ve hocanın sözü geçerli sayıldı.)
 
 **Hocaya sorulacaklar:**
 1. Manuel haritalama 10 dakikaya dahil mi? Kutular o sırada yerinde mi? Robot sonra başka yere taşınacak mı? **Taşınırsa harita geçersiz olur**, o zaman haritasız çalıştırılır.
@@ -115,9 +115,9 @@ Her ikisi için: klasördeki `.ino` dosyasını açın, kartı ve portu seçin, 
 
 | Değer | Mod | Ne yapar |
 |---|---|---|
-| `0` | Görev | Açılınca otonom göreve başlar |
+| `0` | Görev | Açılınca otonom göreve başlar, telefondan durdurulabilir |
 | `1` | Kalibrasyon (**varsayılan**) | Seri Monitör'den test komutları |
-| `2` | Manuel | Telefondan sürüş ve haritalama, sonra "Görevi başlat" |
+| `2` | Manuel | Telefondan sürüş ve haritalama, sonra "Görevi başlat". **Gösterim için önerilen mod:** robot açılır açılmaz hareket etmez, siz başlatırsınız |
 
 ---
 
@@ -249,13 +249,34 @@ Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşlu
 
 ---
 
-## 11. Telefondan sürüş ve haritalama
+## 11. Telefon kumandası
 
 1. D1 mini'ye `wifi_kumanda`, Mega'ya `CALISMA_MODU 2` yükleyin.
 2. Robotu düz zemine koyup açın, 3 saniye dokunmayın.
 3. iPhone'da **Ayarlar → Wi-Fi → MECE309-Robot**. "İnternet bağlantısı yok" uyarısında bağlı kalın.
-4. Safari'de **http://192.168.4.1** açın (başında http olsun). Açılmıyorsa hücresel veriyi kapatın.
-5. Yuvarlak alanı sürükleyerek sürün. Parmağınızı kaldırınca ya da bağlantı kopunca robot durur (en geç ~0.8 s). Aynı anda tek telefon sürebilir.
+4. **Chrome**'da **http://192.168.4.1** açın (başında `http` olsun). Chrome "yerel ağdaki cihazlara bağlanmak istiyor" diye sorarsa **İzin Ver** deyin. Sormadıysa ve sayfa açılmıyorsa: **Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ → Chrome**'u açın. Yine olmazsa hücresel veriyi kapatın.
+5. **Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Hiçbir Zaman** yapın. Ekran kilitlenirse DURDUR'a basamazsınız.
+
+Safari, Android ve bilgisayardaki Chrome da çalışır. Bilgisayarda **ok tuşları** sürer, **boşluk tuşu** DURDUR'dur.
+
+### Görev sırasında kontrol
+
+| Ne yaparsanız | Ne olur |
+|---|---|
+| **DURDUR** | Robot ne yapıyor olursa olsun hemen durur, kontrol size geçer. Bağlı **her** telefon basabilir |
+| **Kolu oynatmak** | Aynı şekilde kontrol size geçer ve robot kolu izler |
+| **Göreve devam et** | Onay sorar. Çatalda kutu varsa alana, yoksa yeni kutuya gider. Kaydedilen harita korunur |
+| **Görevi bitir** | Manuel modda kalır |
+| **Hiçbir şey yapmamak** | Robot durdurulduktan sonra kendiliğinden **asla** devam etmez |
+
+Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Devam etmeden önce **"Çatalda kutu"** ve **"Bırakılan"** değerlerinin doğru olduğuna bakın, yanlışsa düğmeleriyle düzeltin. Robotu **elle kaldırıp taşımayın**, konumunu kaybeder. 10 dakikalık süre durdurulmuşken de işler.
+
+### Bağlantı koparsa
+
+| Durum | Ne olur | Neden |
+|---|---|---|
+| **Görev sürüyor** | Robot göreve **devam eder** | Kararları kendisi veriyor, telefona ihtiyacı yok |
+| **Telefondan sürüyorsunuz** | Robot **durur** (~0.4-0.8 s) | Durmasa son komutu ("ileri") uygulamaya devam eder ve çarpar |
 
 ### Sahayı haritalama (hoca izin verirse)
 
@@ -265,7 +286,7 @@ Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşlu
 | **Kutuyu kaydet** | Kutu kamerada görünsün, ~50 cm uzakta. Her kutu için tekrarlayın |
 | **Engel 1. uç / 2. uç** | Engelin ucu, teker ekseninin **25 cm önünde** olacak şekilde durun |
 | **Haritayı sil** | Baştan başlamak için |
-| **Görevi başlat** | Robot haritayla otonom göreve geçer. Bundan sonra telefondan **hiçbir komut uygulanmaz, durdurma da dahil** |
+| **Görevi başlat** | Robot haritayla otonom göreve geçer. DURDUR her an çalışır |
 
 > Haritalamadan sonra robotu **elle taşımayın, kapatmayın.** Konumunu kaybeder, harita geçersiz olur.
 
@@ -273,10 +294,12 @@ Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşlu
 
 ## 12. Görevi çalıştırma
 
-1. `CALISMA_MODU 0` yükleyin, USB'yi çıkarın. (Haritalı çalıştıracaksanız mod 2 ve "Görevi başlat".)
+1. `CALISMA_MODU 2` yükleyin (ya da açılınca hemen başlasın isterseniz `0`), USB'yi çıkarın.
 2. Robotu çizginin üstüne değil, düz zemine koyun.
-3. Anahtarı açın, 3 saniye dokunmayın. Robot kendiliğinden başlar.
-4. Acil durdurma: **güç anahtarı**.
+3. Anahtarı açın, 3 saniye dokunmayın.
+4. Chrome'da kumanda sayfasını açın, sensör değerlerinin geldiğini görün ve **DURDUR'u bir kez deneyin**.
+5. Mod 2'de **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun.
+6. WiFi kopmuşsa tek çare güç anahtarı. Anahtarı gövdenin **arkasına, çataldan ve tekerlerden uzağa**, kolay basılacak yere takın.
 
 **LED:** hızlı yanıp sönme = HuskyLens bekleniyor, sürekli = kutu taşıyor, yavaş yanıp sönme = görev bitti.
 
@@ -296,11 +319,13 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada �
 
 | Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve saha dışına çıkma yok) | 3 kutu alanda |
 |---|---|---|
-| Engelsiz, haritasız | 38 / 40 | 38 / 40 |
-| Engelli, haritasız | **25 / 40** | 31 / 40 |
-| Engelli, haritalı | **28 / 40** | 31 / 40 |
+| Engelsiz, haritasız | 37 / 40 | 37 / 40 |
+| Engelli, haritasız | **27 / 40** | 33 / 40 |
+| Engelli, haritalı | **31 / 40** | 36 / 40 |
 
-3 kutunun bırakıldığı denemelerde ortalama süre engelsiz ~2, engelli haritasız ~4.5, engelli haritalı ~3.5 dakika.
+3 kutunun bırakıldığı denemelerde ortalama süre engelsiz ~2, engelli haritasız ~3.5, engelli haritalı ~3.3 dakika. Birkaç sahalık farklar rastlantı düzeyindedir.
+
+**Uzaktan durdurma:** görevin rastgele anlarında 680 kez DURDUR denendi, 680'inde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 32 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
 
 **Zayıf nokta engel.** Sanal sahada ışık, parlama, eksik algılama, eğik yüzeyden dönmeyen ultrasonik ve kutuya takılan çatal **yok**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi. 3×3 m saha denenmedi.
 
@@ -346,8 +371,10 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada �
 | Boşluklar yanlış | Kalibrasyon 11, 12 ve 6 |
 | Çatal kutuya çarpıyor | Kalibrasyon 13, kamera tam ortada mı |
 | Bıraktığı kutuyu geri alıyor | `ALAN_*` ölçüleri, `ALAN_PAY_MM`'i artırın |
-| Telefonda "Mega'dan veri gelmiyor" | Mega mod 2'de mi, D18-D5 ve D19-D6 kabloları, dirençler, GND |
-| Telefonda sayfa açılmıyor | `http://` yazın, hücresel veriyi kapatın, doğru ağa bağlı mısınız |
+| Telefonda "Mega'dan veri gelmiyor" | Mega mod 0 ya da 2'de mi (mod 1'de telefon çalışmaz), D18-D5 ve D19-D6 kabloları, dirençler, GND |
+| Chrome'da sayfa açılmıyor | iPhone: Ayarlar → Gizlilik ve Güvenlik → **Yerel Ağ → Chrome** açık mı? `http://` yazın, hücresel veriyi kapatın, doğru ağa bağlı mısınız |
+| Görev kendiliğinden "DURDURULDU" oldu | Kola dokunulmuş. Kol oynayınca kontrol telefona geçer |
+| Devam edince robot yanlış işe başlıyor | "Çatalda kutu" ve "Bırakılan" değerlerini düzeltip yeniden devam edin |
 
 ---
 
@@ -359,4 +386,5 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada �
 - **Duvar dibindeki kutular** zor alınır.
 - **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.
 - **Işık ve kırmızı nesneler:** gösterim odasında yeniden eğitin, saha çevresinde kırmızı eşya bırakmayın.
+- **WiFi koparsa uzaktan durdurma çalışmaz**, görev sürer. Geriye güç anahtarı kalır.
 - **Manuel haritalama** hocanın cevabına bağlı.

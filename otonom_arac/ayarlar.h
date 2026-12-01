@@ -8,7 +8,7 @@
 
 // ---------------------------------------------------------------------
 // ÇALIŞMA MODU
-//   0: Görev       - robot açılınca kutuları toplamaya başlar
+//   0: Görev       - robot açılınca kutuları toplamaya başlar (telefondan durdurulabilir)
 //   1: Kalibrasyon - Seri Monitör (115200 baud) üzerinden test komutları
 //   2: Manuel      - telefondan sürüş ve haritalama (D1 mini gerekir),
 //                    "Görevi başlat" ile otonom göreve geçer
@@ -201,7 +201,7 @@ const int NOKTA_TOLERANS_MM  = 100;
 // TELEFON (D1 mini ile seri hat)
 // ---------------------------------------------------------------------
 const unsigned long HAT_BAUD = 38400;
-const unsigned long MANUEL_ZAMAN_ASIMI_MS = 400;  // komut gelmezse robot durur
+const unsigned long MANUEL_ZAMAN_ASIMI_MS = 400;  // telefondan sürerken komut gelmezse dur (görevi etkilemez)
 
 // ---------------------------------------------------------------------
 // TİPLER

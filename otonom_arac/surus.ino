@@ -55,6 +55,7 @@ void motorYaz(uint8_t pinPwm, uint8_t pinA, uint8_t pinB, int hiz, bool ters) {
 }
 
 void motorlar(int sol, int sag) {
+  hatIsle();            // telefondan "dur" geldiyse buradan geri dönülmez
   odometriGuncelle();   // önceki komutla gidilen yolu hesaba kat (enkodersiz mod için şart)
   sol = constrain(sol, -100, 100);
   sag = constrain(sag, -100, 100);
@@ -75,6 +76,7 @@ void dur() {
 void bekle(unsigned long ms) {
   unsigned long bas = millis();
   while (millis() - bas < ms) {
+    hatIsle();
     odometriGuncelle();
     delay(2);
   }

@@ -1,7 +1,7 @@
 // =====================================================================
 //  MECE-309 Otonom Araç - WiFi KUMANDA (Wemos D1 mini, ESP8266)
 //
-//  Kendi WiFi ağını açar, telefonda http://192.168.4.1 sayfasını gösterir.
+//  Kendi WiFi ağını açar, Chrome'da http://192.168.4.1 sayfasını gösterir.
 //  Komutları seri hattan Mega'ya iletir. Bu kod D1 mini'ye bir kez yüklenir.
 //
 //  Bağlantı:  D5 (RX) <- Mega D18 (TX1), 1k/2k gerilim bölücü ile (5 V -> 3.3 V)
@@ -111,7 +111,7 @@ void surusIstegi() {          // /v?i=ileri&d=donus
 
 void komutIstegi() {          // /k?c=harf
   String c = sunucu.arg("c");
-  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SG", c[0])) {
+  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNM", c[0])) {
     durumYolla(409);
     return;
   }
@@ -120,6 +120,18 @@ void komutIstegi() {          // /k?c=harf
   siraNo = siraNo % 999 + 1;
   bekleyen = c[0];
   bekleyenMs = millis();
+  durumYolla(200);
+}
+
+// DURDUR: sürücü kilidi yok, bağlı her telefon durdurabilir. Bekleyen komutun önüne geçer.
+void durIstegi() {
+  if (bekleyen != 'D') {
+    siraNo = siraNo % 999 + 1;
+    bekleyen = 'D';
+    bekleyenMs = millis();
+  }
+  ileri = donus = 0;
+  sonHatMs = 0;                // sıradaki 100 ms'yi bekleme, hemen gönder
   durumYolla(200);
 }
 
@@ -132,6 +144,7 @@ void setup() {
   sunucu.on("/", []() { sunucu.send_P(200, "text/html; charset=utf-8", SAYFA); });
   sunucu.on("/v", surusIstegi);
   sunucu.on("/k", komutIstegi);
+  sunucu.on("/d", durIstegi);
   sunucu.begin();
 }
 
@@ -144,12 +157,13 @@ void loop() {
   char s[24];
   bool telefonVar = sonTelefonMs != 0 && millis() - sonTelefonMs < TELEFON_ZAMAN_ASIMI_MS;
   if (bekleyen) {
-    if (millis() - bekleyenMs > 8000) bekleyen = 0;      // Mega cevap vermiyor, vazgeç
+    if (millis() - bekleyenMs > (bekleyen == 'D' ? 30000UL : 8000UL)) bekleyen = 0;  // Mega cevap vermiyor
     snprintf(s, sizeof(s), "C,%d,%c", siraNo, bekleyen);
     hatGonder(s);
   } else if (telefonVar) {
     snprintf(s, sizeof(s), "V,%d,%d", ileri, donus);
     hatGonder(s);
   }
-  // Telefon yoksa hiçbir şey gönderilmez: Mega 0.4 s sonra kendiliğinden durur
+  // Telefon yoksa hiçbir şey gönderilmez. Manuel sürüşte Mega 0.4 s sonra durur,
+  // görev sürüyorsa görev etkilenmez.
 }

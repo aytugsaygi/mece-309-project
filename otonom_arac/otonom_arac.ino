@@ -15,7 +15,7 @@
 //    kamera.ino      HuskyLens okuma, kutu/işaret seçimi
 //    forklift.ino    servo
 //    haberlesme.ino  D1 mini ile seri hat
-//    manuel.ino      telefondan sürüş ve haritalama (CALISMA_MODU 2)
+//    manuel.ino      telefondan sürüş, haritalama ve görev sırasında müdahale
 //    kalibrasyon.ino seri monitör test menüsü (CALISMA_MODU 1)
 //
 //  Kart: Arduino Mega 2560
@@ -24,6 +24,7 @@
 // =====================================================================
 #include <Wire.h>
 #include <Servo.h>
+#include <setjmp.h>
 #include "HUSKYLENS.h"
 #include "ayarlar.h"
 
@@ -45,6 +46,12 @@ uint8_t kesifAdedi = 0;
 int8_t taramaYonu = 1;       // her taramada değişir: hep aynı yöne dönmek açı hatası biriktirir
 uint8_t kacisSayaci = 0;     // aynı hedefe giderken üst üste sınıra gelme sayısı
 bool gorevBasladi = (CALISMA_MODU == 0);
+bool duraklatildi = false;   // görev sırasında telefondan durduruldu, kontrol telefonda
+
+// Uzun süren bir hareket telefondan her an kesilebilsin diye: kesme gelince program
+// nerede olursa olsun loop() başına döner (bkz. hatIsle)
+jmp_buf kesmeNoktasi;
+bool kesilebilir = false;
 unsigned long sonHareketMs = 0;
 
 // Engelden kaçma tarafı bir süre hatırlanır
@@ -141,14 +148,18 @@ void setup() {
 }
 
 void loop() {
-  if (gorevBasladi) {
-    while (hatOku()) { }              // görevde telefondan gelen her şey yok sayılır
-    if (CALISMA_MODU == 2) telemetriGonder();
-    gorevAdimi();
-  } else if (CALISMA_MODU == 2) {
-    manuelDongusu();
-  } else {
+  if (CALISMA_MODU == 1) {
     kalibrasyonDongusu();
+    return;
+  }
+  if (setjmp(kesmeNoktasi) != 0) return;   // telefon hareketi kesti, motorlar zaten durdu
+  if (gorevBasladi && !duraklatildi) {
+    kesilebilir = true;
+    hatIsle();
+    gorevAdimi();
+    kesilebilir = false;
+  } else {
+    manuelDongusu();
   }
 }
 
@@ -319,9 +330,13 @@ void kutuAlDurumu() {
     return;
   }
 
-  kutuTasiniyor = true;
-  digitalWrite(PIN_DURUM_LED, HIGH);
+  tasimaAyarla(true);       // kutunun çatalda olduğu doğrulanmadan "taşıyor" denmez
   durumDegistir(ALAN_ARA);
+}
+
+void tasimaAyarla(bool tasiyor) {
+  kutuTasiniyor = tasiyor;
+  digitalWrite(PIN_DURUM_LED, tasiyor ? HIGH : LOW);
 }
 
 // Görüntünün ortasındaki en geniş kırmızı (piksel), yoksa 0
@@ -594,12 +609,11 @@ bool kenaraGel(bool ileri, unsigned long sure) {
 void kutuBirakDurumu() {
   if (BIRAKMA_ILERI_EK_MM > 0) git(BIRAKMA_ILERI_EK_MM, HIZ_INCE, false, false);
   catalIndir();
+  tasimaAyarla(false);      // burada kesilirse kutu bırakılmış sayılsın
+  birakilanKutu++;
   bekle(200);
   git(-BIRAKMA_SONRASI_GERI_MM, HIZ_YAVAS, false, false);
 
-  kutuTasiniyor = false;
-  digitalWrite(PIN_DURUM_LED, LOW);
-  birakilanKutu++;
   Serial.print(F("Birakilan kutu: "));
   Serial.println(birakilanKutu);
 

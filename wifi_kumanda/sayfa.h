@@ -18,21 +18,28 @@ input{width:100%}
 button{min-height:48px;border:0;border-radius:10px;background:#28323d;color:inherit;font:600 15px inherit;font-family:inherit}
 button:active{background:#3a4856}
 button:disabled{opacity:.4}
-#basla{grid-column:1/-1;background:#1f7a46}
+#basla,.gen{grid-column:1/-1}#basla,#devam{background:#1f7a46}
+#dur{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:2;min-height:76px;background:#d62828;font-size:24px;letter-spacing:.06em}#dur:active{background:#ff5252}
+.gizli{display:none}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:4px 0;border-bottom:1px solid #252e37}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 h2{font-size:14px;margin:4px 0 0;color:#9fb0c0;font-weight:600}
 </style></head><body><main>
 <div id="durum">Robota bağlanılıyor</div>
+<button id="dur">DURDUR</button>
 <div id="pad"><div id="top"></div></div>
 <label>Hız <input id="hiz" type="range" min="30" max="100" value="60"><span id="hizY">60</span></label>
 <div class="g"><button data-k="Y">Çatal yukarı</button><button data-k="A">Çatal aşağı</button></div>
+<div class="g gizli" id="dp"><button id="devam" class="gen" data-k="R" data-sor="Robot göreve kendiliğinden devam edecek. Hazır mı?">Göreve devam et</button>
+<button data-k="B" data-sor="Görev bitirilip manuel moda geçilsin mi?" class="gen">Görevi bitir</button></div>
+<h2>Düzeltme (robota elle müdahale ettiyseniz)</h2>
+<div class="g"><button data-k="T" class="gen" id="tb2">Çatalda kutu: yok</button><button data-k="M">Bırakılan −1</button><button data-k="N">Bırakılan +1</button></div>
 <h2>Haritalama</h2>
 <div class="g">
 <button data-k="Z">Alanı kaydet</button><button data-k="K">Kutuyu kaydet</button>
 <button data-k="1">Engel 1. uç</button><button data-k="2">Engel 2. uç</button>
 <button data-k="S" data-sor="Harita silinsin mi?">Haritayı sil</button><button disabled id="hb">Harita boş</button>
-<button data-k="G" id="basla" data-sor="Robot otonom göreve geçecek ve telefondan durdurulamayacak. Başlasın mı?">Görevi başlat</button>
+<button data-k="G" id="basla" data-sor="Robot otonom göreve geçecek. DURDUR ile istediğiniz an durdurabilirsiniz. Başlasın mı?">Görevi başlat</button>
 </div>
 <h2>Sensörler</h2>
 <table id="tb"></table>
@@ -50,8 +57,9 @@ pad.addEventListener('pointermove',function(e){if(basili===e.pointerId)tut(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){pad.addEventListener(n,birak)});
 document.addEventListener('visibilitychange',function(){if(document.hidden)birak()});
 function cm(v){return v>=999?'boş':v+' cm'}
-function goster(j){var t=j.t.split(','),u=j.u.split(','),gor=t.length>1&&+t[1]>0,ok=j.yas<1500||(gor&&j.yas<90000);
-du.className=ok?'ok':'';du.textContent=!ok?"Mega'dan veri gelmiyor (robot açık mı, CALISMA_MODU 2 mi?)":(AD[+t[1]]||'')+(j.bekliyor?' (komut işleniyor)':'');
+function goster(j){var t=j.t.split(','),u=j.u.split(','),g=t.length>8?+t[8]:0,gor=g==1,ok=j.yas<1500;
+du.className=ok?'ok':'';du.textContent=!ok?"Mega'dan veri gelmiyor (robot açık mı, CALISMA_MODU 0 ya da 2 mi?)":(g==2?'DURDURULDU, kontrol sizde':g==1?'GÖREV: '+(AD[+t[1]]||''):'Manuel')+(j.bekliyor?' (komut işleniyor)':'');
+document.getElementById('dp').className=g==2?'g':'g gizli';document.getElementById('basla').className=g?'gizli':'';document.getElementById('tb2').textContent='Çatalda kutu: '+(+t[7]?'VAR':'yok');
 var s=[];if(t.length>7)s.push(['Konum',t[2]+', '+t[3]+' mm'],['Yön',t[4]+'°'],['Jiroskop',+t[5]?'hazır':'YOK'],['Bırakılan kutu',t[6]],['Kutu taşıyor',+t[7]?'evet':'hayır']);
 if(u.length>9){s.push(['Ultrasonik sol / sağ',cm(+u[2])+' / '+cm(+u[3])],['Çizgi sol / sağ',(+u[4]?'VAR':'yok')+' / '+(+u[5]?'VAR':'yok')],
 ['Kutu (genişlik)',+u[6]?u[6]+' px':'yok'],['Kart (genişlik)',+u[7]?u[7]+' px':'yok'],['Engel şeridi',+u[8]?u[8]+' px':'yok']);
@@ -63,4 +71,11 @@ return fetch(yol,{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeo
 if(r.status==409&&yol[1]=='v'){du.className='';du.textContent='Başka bir telefon sürüyor'}})}).catch(function(){clearTimeout(z);du.className='';du.textContent='Robot ağına bağlı değil (MECE309-Robot)'})}
 setInterval(function(){if(mesgul)return;mesgul=true;iste('/v?i='+i+'&d='+d).then(function(){mesgul=false})},100);
 document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){if(b.dataset.sor&&!confirm(b.dataset.sor))return;birak();iste('/k?c='+b.dataset.k)}});
+var dt=0;function durdur(){birak();dt=20;dene()}
+function dene(){if(dt--<=0)return;var c=new AbortController(),z=setTimeout(function(){c.abort()},400);
+fetch('/d',{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(z);dt=0;return r.json()}).then(goster).catch(function(){clearTimeout(z);setTimeout(dene,50)})}
+document.getElementById('dur').addEventListener('pointerdown',function(e){e.preventDefault();durdur()});
+var tus={};function klavye(){if(basili!==null)return;var k=hiz.value/100;i=Math.round(((tus.ArrowUp?1:0)-(tus.ArrowDown?1:0))*100*k);d=Math.round(((tus.ArrowRight?1:0)-(tus.ArrowLeft?1:0))*70*k)}
+addEventListener('keydown',function(e){if(e.code=='Space'){e.preventDefault();durdur()}else if(/^Arrow/.test(e.key)){e.preventDefault();tus[e.key]=1;klavye()}});
+addEventListener('keyup',function(e){if(/^Arrow/.test(e.key)){tus[e.key]=0;klavye()}});addEventListener('blur',function(){tus={};birak()});
 </script></body></html>)HTML";

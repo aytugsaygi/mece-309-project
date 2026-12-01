@@ -65,8 +65,9 @@ void telemetriGonder() {
   if (millis() - sonTelemetriMs < 120) return;
   char s[56];
   if (telemetriSira == 0) {
-    snprintf(s, sizeof(s), "T,%d,%d,%d,%d,%d,%d,%d", (int)durum, (int)odoX, (int)odoY,
-             (int)(odoTeta * RAD_TO_DEG), (int)jiroHazir, birakilanKutu, (int)kutuTasiniyor);
+    snprintf(s, sizeof(s), "T,%d,%d,%d,%d,%d,%d,%d,%d", (int)durum, (int)odoX, (int)odoY,
+             (int)(odoTeta * RAD_TO_DEG), (int)jiroHazir, birakilanKutu, (int)kutuTasiniyor,
+             gorevBasladi ? (duraklatildi ? 2 : 1) : 0);
   } else {
     int kutuW = 0;
     for (uint8_t i = 0; i < kutuAdedi; i++) kutuW = max(kutuW, (int)kutular[i].w);
