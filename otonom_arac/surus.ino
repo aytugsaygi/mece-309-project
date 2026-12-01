@@ -10,7 +10,8 @@ void motorBaslat() {
   pinMode(PIN_SAG_PWM, OUTPUT);
   pinMode(PIN_SAG_IN3, OUTPUT);
   pinMode(PIN_SAG_IN4, OUTPUT);
-  dur();
+  motorYaz(PIN_SOL_PWM, PIN_SOL_IN1, PIN_SOL_IN2, 0, false);
+  motorYaz(PIN_SAG_PWM, PIN_SAG_IN3, PIN_SAG_IN4, 0, false);
 }
 
 void enkoderBaslat() {
@@ -57,6 +58,7 @@ void motorlar(int sol, int sag) {
   odometriGuncelle();   // önceki komutla gidilen yolu hesaba kat (enkodersiz mod için şart)
   sol = constrain(sol, -100, 100);
   sag = constrain(sag, -100, 100);
+  if (sol != 0 || sag != 0) sonHareketMs = millis();
   solKomut = sol;
   sagKomut = sag;
   if (sol != 0) solYon = sol > 0 ? 1 : -1;
@@ -67,6 +69,15 @@ void motorlar(int sol, int sag) {
 
 void dur() {
   motorlar(0, 0);
+}
+
+// delay() yerine: beklerken jiroskop ve enkoder okunmaya devam eder
+void bekle(unsigned long ms) {
+  unsigned long bas = millis();
+  while (millis() - bas < ms) {
+    odometriGuncelle();
+    delay(2);
+  }
 }
 
 // Aktif fren: iki uç da HIGH -> motor kısa devre frenler. Daha az kayma, daha doğru mesafe.
@@ -80,10 +91,9 @@ void fren() {
   digitalWrite(PIN_SAG_IN4, HIGH);
   analogWrite(PIN_SOL_PWM, 255);
   analogWrite(PIN_SAG_PWM, 255);
-  delay(60);
+  bekle(60);
   dur();
-  delay(40);
-  odometriGuncelle();   // frenleme sırasında dönen tekeri de say
+  bekle(40);            // frenleme sırasında dönen tekeri de say
 }
 
 float aciNormalize(float a) {
@@ -92,7 +102,7 @@ float aciNormalize(float a) {
   return a;
 }
 
-// Diferansiyel sürüş odometrisi: robotun (x, y, yön) tahmini
+// Odometri: mesafe enkoderden, dönüş jiroskoptan (yoksa enkoderden)
 void odometriGuncelle() {
   float dSol, dSag;
 #if ENKODER_VAR
@@ -113,6 +123,14 @@ void odometriGuncelle() {
 #endif
   float ds = (dSol + dSag) / 2.0;
   float dTeta = (dSag - dSol) / TEKER_ARASI_MM;
+
+  float jiroTeta;
+  if (jiroFark(jiroTeta)) {
+    // Robot uzun süredir duruyorsa jiroskop kaymasını açıya ekleme
+    bool duruyor = solKomut == 0 && sagKomut == 0 && millis() - sonHareketMs > 500;
+    dTeta = duruyor ? 0 : jiroTeta;
+  }
+
   odoX += ds * cos(odoTeta + dTeta / 2.0);
   odoY += ds * sin(odoTeta + dTeta / 2.0);
   odoTeta = aciNormalize(odoTeta + dTeta);
@@ -139,9 +157,9 @@ HareketSonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol) {
     if (engelKontrol && yon > 0 && millis() - sonKameraMs > 100) kameraGuncelle();
     if (engelKontrol && yon > 0 && engelVarMi()) { sonuc = ENGEL; break; }
     float hata = aciNormalize(hedefTeta - odoTeta);   // + ise sola düzeltmeli
-    int duz = (int)(hata * KP_DUZ);
+    int duz = constrain((int)(hata * KP_DUZ), -30, 30);
     motorlar(yon * hiz - duz, yon * hiz + duz);
-    delay(5);
+    bekle(5);
   }
   fren();
   return sonuc;
@@ -152,26 +170,32 @@ void don(float derece, int hiz) {
   if (fabs(derece) < 2) return;
   odometriGuncelle();
   float basDonus = odoDonus;
-  float hedef = fabs(derece) * DEG_TO_RAD;
+  float hedefAci = fabs(derece) * DEG_TO_RAD;
   int yon = derece > 0 ? 1 : -1;
-  float beklenenSn = (hedef * TEKER_ARASI_MM / 2.0) / (TAM_HIZ_MM_S * hiz / 100.0);
+  float beklenenSn = (hedefAci * TEKER_ARASI_MM / 2.0) / (TAM_HIZ_MM_S * hiz / 100.0);
   unsigned long zamanAsimi = 1000UL + (unsigned long)(beklenenSn * 2500.0);
   unsigned long bas = millis();
 
-  while (true) {
-    float donulen = fabs(odoDonus - basDonus);
-    if (donulen >= hedef) break;
-    if (millis() - bas > zamanAsimi) break;
+  while (millis() - bas < zamanAsimi) {
+    float donulen = (odoDonus - basDonus) * yon;
+    if (donulen >= hedefAci - donPay) break;
     // Son 20 derecede yavaşla, hedefi aşmasın
-    int h = (hedef - donulen < 0.35) ? max(HIZ_INCE, hiz / 2) : hiz;
+    int h = (hedefAci - donulen < 0.35) ? max(HIZ_INCE, hiz / 2) : hiz;
     motorlar(-yon * h, yon * h);
-    delay(5);
+    bekle(3);
   }
   fren();
+  // Fren sırasında ne kadar kaydığını öğren, bir dahaki dönüşte o kadar erken dur
+  if (hedefAci > 0.35) {
+    float tasma = (odoDonus - basDonus) * yon - hedefAci;
+    donPay = constrain(donPay + 0.3 * constrain(tasma, -0.1, 0.1), 0.0, 0.15);
+  }
 }
 
-// Mutlak yöne dön (odometri yönüne göre)
+// Mutlak yöne dön (odometri yönüne göre). Fren kaymasını ikinci bir küçük dönüşle düzeltir.
 void yoneDon(float hedefTeta, int hiz) {
-  odometriGuncelle();
-  don(aciNormalize(hedefTeta - odoTeta) * RAD_TO_DEG, hiz);
+  for (int i = 0; i < 2; i++) {
+    odometriGuncelle();
+    don(aciNormalize(hedefTeta - odoTeta) * RAD_TO_DEG, i == 0 ? hiz : HIZ_INCE);
+  }
 }

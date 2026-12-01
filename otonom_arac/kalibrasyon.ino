@@ -9,6 +9,7 @@ void kalibrasyonYardim() {
   Serial.println(F("i : cizgi sensorleri (5 s)"));
   Serial.println(F("u : ultrasonik (5 s)"));
   Serial.println(F("e : enkoder sayaclari (10 s, tekeri elle cevirin)"));
+  Serial.println(F("j : jiroskop acisi (10 s, robotu elle cevirin)"));
   Serial.println(F("m : motor yonu testi (sol ileri/geri, sag ileri/geri)"));
   Serial.println(F("f : 500 mm ileri git     g : 500 mm geri git"));
   Serial.println(F("d : 360 derece don       r : 90 derece sola don"));
@@ -84,6 +85,18 @@ void kalibrasyonDongusu() {
         Serial.print(F("Enkoder sol=")); Serial.print(solSayac);
         Serial.print(F(" sag=")); Serial.println(sagSayac);
         delay(300);
+      }
+      break;
+
+    case 'j':
+      if (!jiroHazir) Serial.println(F("Jiroskop yok ya da hazir degil"));
+      bas = millis();
+      sonHareketMs = millis();
+      while (millis() - bas < 10000) {
+        sonHareketMs = millis();       // elle çevirirken de açıyı say
+        bekle(200);
+        Serial.print(F("Yon=")); Serial.print(odoTeta * RAD_TO_DEG, 1);
+        Serial.println(F(" der (sola donunce artmali)"));
       }
       break;
 

@@ -1,12 +1,12 @@
 // =====================================================================
 //  FORKLIFT: MG996R servo
 //  MG996R anlık 2 A'ye kadar akım çeker. Arduino'nun 5V pininden
-//  BESLEMEYİN; ayrı bir 5-6 V / 3 A voltaj düşürücü kullanın, GND ortak.
+//  BESLEMEYİN; XL4015 voltaj düşürücüden besleyin, GND ortak.
 // =====================================================================
 
 void catalBaslat() {
+  catal.write(catalAci);       // attach'ten önce yaz: servo açılışta ortaya sıçramasın
   catal.attach(PIN_SERVO);
-  catal.write(catalAci);
   delay(300);
 }
 
@@ -16,7 +16,7 @@ void catalGit(int hedefAci) {
   while (catalAci != hedefAci) {
     catalAci += (hedefAci > catalAci) ? 1 : -1;
     catal.write(catalAci);
-    delay(FORK_ADIM_MS);
+    bekle(FORK_ADIM_MS);
   }
 }
 

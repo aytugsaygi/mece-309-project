@@ -12,7 +12,6 @@ void sensorBaslat() {
 }
 
 // Açılışta robot düz zemin üzerindeyken zemin değerini ölç.
-// Sınır bandı siyah da olsa beyaz da olsa zeminden farklı okunur.
 void irKalibre() {
   long s = 0, g = 0;
   for (int i = 0; i < 50; i++) {
@@ -72,5 +71,5 @@ bool engelVarMi() {
   int alt = kutuTasiniyor ? TASIMA_KOR_CM : 2;
   bool sol = usSolCm > alt && usSolCm < ENGEL_MESAFE_CM;
   bool sag = usSagCm > alt && usSagCm < ENGEL_MESAFE_CM;
-  return sol || sag || kameraEngelYakin();
+  return sol || sag || (kameraEngelKullan && kameraEngelYakin());
 }

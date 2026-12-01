@@ -49,11 +49,11 @@ bool kameraEngelYakin() {
 void blokKonumu(const Blok &b, float k, float &x, float &y) {
   float mesafe = k / max((int)b.w, 1);
   float aci = -(b.x - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD;  // sağdaki nesne -> eksi açı
-  x = odoX + mesafe * cos(odoTeta + aci);
-  y = odoY + mesafe * sin(odoTeta + aci);
+  x = odoX + KAMERA_ONDE_MM * cos(odoTeta) + mesafe * cos(odoTeta + aci);
+  y = odoY + KAMERA_ONDE_MM * sin(odoTeta) + mesafe * sin(odoTeta + aci);
 }
 
-// Basit haritalama: işaret her görüldüğünde alanın yerini hatırla
+// Kart her görüldüğünde yerini hatırla
 void alanKonumunuGuncelle() {
   blokKonumu(isaret, ISARET_MESAFE_K, alanX, alanY);
   alanBiliniyor = true;
@@ -62,23 +62,21 @@ void alanKonumunuGuncelle() {
 // Alana daha önce bırakılmış kutu mu? (onları tekrar almaya çalışmayalım)
 bool yerlesmisKutuMu(const Blok &b) {
   if (birakilanKutu == 0) return false;
+  float kx, ky;
+  blokKonumu(b, KUTU_MESAFE_K, kx, ky);
 
-  // 1) Aynı karede işaret görünüyorsa: işaretin altında ve kutu sırası
-  //    genişliği içinde kalan kırmızılar alandaki kutulardır.
+  // 1) Aynı karede kart görünüyorsa: kartın altında, kutu sırası genişliği içinde
+  //    ve kartla yaklaşık aynı mesafede olan kırmızılar alandaki kutulardır.
   if (isaret.var) {
     float pikselPerMm = isaret.w / ISARET_GENISLIK_MM;
     float siraYariGenislikPx = (BIRAKMA_ARALIK_MM + 100) * pikselPerMm;
-    if (abs(b.x - isaret.x) < siraYariGenislikPx && b.y > isaret.y) return true;
+    float mesafeFarki = fabs(ISARET_MESAFE_K / max((int)isaret.w, 1) - KUTU_MESAFE_K / max((int)b.w, 1));
+    if (abs(b.x - isaret.x) < siraYariGenislikPx && b.y > isaret.y &&
+        mesafeFarki < ALAN_DERINLIK_MM + ALAN_PAY_MM) return true;
   }
 
-  // 2) Hafızadaki alan konumuna çok yakınsa
-  if (alanBiliniyor) {
-    float kx, ky;
-    blokKonumu(b, KUTU_MESAFE_K, kx, ky);
-    float dx = kx - alanX, dy = ky - alanY;
-    if (sqrt(dx * dx + dy * dy) < YERLESMIS_YARICAP_MM) return true;
-  }
-  return false;
+  // 2) Haritada bırakma alanının içine düşüyorsa
+  return alandaMi(kx, ky);
 }
 
 bool kutuGecerli(const Blok &b) {
