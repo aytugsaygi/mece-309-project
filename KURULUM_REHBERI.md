@@ -1,5 +1,7 @@
 # MECE-309 Otonom Araç: Kurulum ve Kullanım Rehberi
 
+> Adım adım anlatım [README.md](README.md) içinde. Bu dosya başvuru içindir: kurallar, malzemeler, pin özeti, ayar listesi, simülasyon sonuçları ve riskler.
+
 Elinizde parçalar ve boş bir gövde varken başlayın, sırayla gidin. Sonunda robot görevi yapmaya hazır olur.
 
 | # | Adım | Bölüm |
@@ -211,105 +213,25 @@ Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 
 
 ## 9. HuskyLens eğitimi
 
-1. **General Settings → Protocol Type → I2C**, sonra **Save & Return**.
-2. **Color Recognition** moduna geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, kaydedin.
-3. Artıyı **kırmızı kutuya** tutup öğrenme düğmesini basılı tutun, bırakın → **ID1**. Geri sayım bitmeden öğrenme düğmesine kısa basın.
-4. Aynı şekilde **mavi kart** → **ID2**, sonra **yeşil şerit** → **ID3**.
-5. Fonksiyon düğmesine basıp bitirin. Kutu ID1, kart ID2, şerit ID3 görünmeli.
-
-Düğme sırası ekrandaki yazılarla uyuşmazsa ekrandakini izleyin. Gösterim odasının ışığında eğitin; ışık değişirse yeniden eğitin.
+Ayrıntısı README'de: [8. HuskyLens'i eğitin](README.md#8-huskylensi-eğitin)
 
 ---
 
 ## 10. Kalibrasyon
 
-`CALISMA_MODU 1` ile yükleyin, Seri Monitör'ü **115200 baud** açın. Robotu düz zemine koyup açın ve **ilk 3 saniye dokunmayın** (zemin ve jiroskop ölçülür). "Jiroskop hazir" yazmalı.
-
-| # | Komut | Ne yapılır | Değişecek ayar |
-|---|---|---|---|
-| 1 | `m` | Tekerler sırayla ileri/geri döner | Ters dönen için `SOL_/SAG_MOTOR_TERS = true` |
-| 2 | `e` | Tekerleri elle çevirin, tur başına ~40 değişmeli. Artması ya da azalması önemli değil | Değişmiyorsa kablo ve disk |
-| 3 | `j` | Robotu elle **sola** çevirin, açı artmalı | Azalıyorsa `JIRO_TERS = true` |
-| 4 | `f` | 500 mm gider, metreyle ölçün | `TEKER_CAP_MM = eski × ölçülen / 500` |
-| 5 | `d` | 360° döner, gerçek açıyı ölçün. İlk 2-3 dönüşte frenin kaymasını öğrenir, sonrakini ölçün | `JIRO_CARPAN = eski × gerçek / 360` |
-| 6 | cetvel | Teker arası, çizgi sensörü ve kameranın teker eksenine uzaklığı | `TEKER_ARASI_MM`, `CIZGI_ONDE_MM`, `KAMERA_ONDE_MM` |
-| 7 | `s20`, `s70` … | Servo açıları | `FORK_ALT_DERECE`, `FORK_UST_DERECE` |
-| 8 | `i` | Sensörü zemine ve banda tutun | `IR_ESIK_FARK` = farkın yarısı |
-| 9 | `u` | Çatalda kutu varken ölçün | Okunan değer `TASIMA_KOR_CM`'den küçük olmalı |
-| 10 | `k` | Kutu tam karşıda, kameradan 50 cm | `KUTU_MESAFE_K = w × 500` |
-| 11 | `k` | Kart tam karşıda, kameradan 100 cm | `ISARET_MESAFE_K = w × 1000`, `ISARET_YUKSEK_K = h × 1000` |
-| 12 | `k` | Kutu 100 cm ileride ve 30 cm **sağda** | `KAMERA_DERECE_PIKSEL = 16.7 / (x − 160)` |
-| 13 | `k` | Kutu çatal ucunun ~3 cm önünde | `KUTU_YAKIN_GENISLIK` = w. Çatalın tam girmesi için kalan yol `SON_ITIS_MM` |
-| 14 | `k` | Çizgi sensörleri alanın ön çizgisinde | `ISARET_YAKIN_GENISLIK` = kart w × 0.8 |
-| 15 | `k` | Çatalda kutu var, engel **kutunun 15 cm önünde** | `ENGEL_YAKIN_ALT_Y` = ENGEL satırındaki `alt_y` |
-
-Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşluk hassasiyetini doğrudan etkiler**, özenle yapın.
-
-**Yedek modlar:** enkoder bozulursa `ENKODER_VAR 0` (4. adımda `TAM_HIZ_MM_S = eski × ölçülen / 500`, dolu pille). Jiroskop bozulursa `JIROSKOP_VAR 0` (5. adımda `TEKER_ARASI_MM = eski × 360 / gerçek`). Jiroskop çalışırken koparsa kod kendiliğinden enkodere geçer.
+Ayrıntısı README'de: [9. Kalibrasyon](README.md#9-kalibrasyon)
 
 ---
 
 ## 11. Telefon kumandası
 
-1. D1 mini'ye `wifi_kumanda`, Mega'ya `CALISMA_MODU 2` yükleyin.
-2. Robotu düz zemine koyup açın, 3 saniye dokunmayın.
-3. iPhone'da **Ayarlar → Wi-Fi → MECE309-Robot**. "İnternet bağlantısı yok" uyarısında bağlı kalın.
-4. **Chrome**'da **http://192.168.4.1** açın (başında `http` olsun). Chrome "yerel ağdaki cihazlara bağlanmak istiyor" diye sorarsa **İzin Ver** deyin. Sormadıysa ve sayfa açılmıyorsa: **Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ → Chrome**'u açın. Yine olmazsa hücresel veriyi kapatın.
-5. **Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Hiçbir Zaman** yapın. Ekran kilitlenirse DURDUR'a basamazsınız.
-
-Safari, Android ve bilgisayardaki Chrome da çalışır. Bilgisayarda **ok tuşları** sürer, **boşluk tuşu** DURDUR'dur.
-
-### Görev sırasında kontrol
-
-| Ne yaparsanız | Ne olur |
-|---|---|
-| **DURDUR** | Robot ne yapıyor olursa olsun hemen durur, kontrol size geçer. Bağlı **her** telefon basabilir |
-| **Kolu oynatmak** | Aynı şekilde kontrol size geçer ve robot kolu izler |
-| **Göreve devam et** | Onay sorar. Çatalda kutu varsa alana, yoksa yeni kutuya gider. Kaydedilen harita korunur |
-| **Görevi bitir** | Manuel modda kalır |
-| **Hiçbir şey yapmamak** | Robot durdurulduktan sonra kendiliğinden **asla** devam etmez |
-
-Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Devam etmeden önce **"Çatalda kutu"** ve **"Bırakılan"** değerlerinin doğru olduğuna bakın, yanlışsa düğmeleriyle düzeltin. Robotu **elle kaldırıp taşımayın**, konumunu kaybeder. 10 dakikalık süre durdurulmuşken de işler.
-
-### Bağlantı koparsa
-
-| Durum | Ne olur | Neden |
-|---|---|---|
-| **Görev sürüyor** | Robot göreve **devam eder** | Kararları kendisi veriyor, telefona ihtiyacı yok |
-| **Telefondan sürüyorsunuz** | Robot **durur** (~0.4-0.8 s) | Durmasa son komutu ("ileri") uygulamaya devam eder ve çarpar |
-
-### Sahayı haritalama (hoca izin verirse)
-
-| Düğme | Önce ne yapmalı |
-|---|---|
-| **Alanı kaydet** | Alanın **ön kenarına**, karta bakacak şekilde, çizgiye ~10 cm kala durun. Robot çizgiye hizalanır, kaydeder, geri çekilir |
-| **Kutuyu kaydet** | Kutu kamerada görünsün, ~50 cm uzakta. Her kutu için tekrarlayın |
-| **Engel 1. uç / 2. uç** | Engelin ucu, teker ekseninin **25 cm önünde** olacak şekilde durun |
-| **Haritayı sil** | Baştan başlamak için |
-| **Görevi başlat** | Robot haritayla otonom göreve geçer. DURDUR her an çalışır |
-
-> Haritalamadan sonra robotu **elle taşımayın, kapatmayın.** Konumunu kaybeder, harita geçersiz olur.
+Ayrıntısı README'de: [10. Telefonla ilk sürüş](README.md#10-telefonla-ilk-sürüş)
 
 ---
 
 ## 12. Görevi çalıştırma
 
-1. `CALISMA_MODU 2` yükleyin (ya da açılınca hemen başlasın isterseniz `0`), USB'yi çıkarın.
-2. Robotu çizginin üstüne değil, düz zemine koyun.
-3. Anahtarı açın, 3 saniye dokunmayın.
-4. Chrome'da kumanda sayfasını açın, sensör değerlerinin geldiğini görün ve **DURDUR'u bir kez deneyin**.
-5. Mod 2'de **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun.
-6. WiFi kopmuşsa tek çare güç anahtarı. Anahtarı gövdenin **arkasına, çataldan ve tekerlerden uzağa**, kolay basılacak yere takın.
-
-**LED:** hızlı yanıp sönme = HuskyLens bekleniyor, sürekli = kutu taşıyor, yavaş yanıp sönme = görev bitti.
-
-![Akış](gorseller/11-akis.png)
-
-- **İlk kutuda** robot kartın karşısına geçer, ön çizgiye iki kez hizalanır ve alanın yerini öğrenir.
-- **Her kutuda** şeridin karşısına geçer, çizgiye dik girer, yana sapmasını karttan ölçer, 8 mm'den fazlaysa geri çıkıp tekrar girer.
-- **Çizgiye hizalanma:** bant geniş olduğu için iki sensörün de bantta olması yetmez (20°'ye kadar eğik kalabilir). Robot bandın ön kenarından geri çıkıp tekrar girer.
-- **Engel:** yana çekilir, yol açılınca engeli geçer. Haritada varsa baştan dolaşır.
-- **Çatal boş kaldıysa** (kutu yerde kaldıysa) görüntüden anlayıp tekrar dener.
+Ayrıntısı README'de: [11. Görev denemeleri](README.md#11-görev-denemeleri)
 
 ---
 
@@ -352,36 +274,14 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada �
 
 ## 15. Sorun giderme
 
-| Belirti | Çözüm |
-|---|---|
-| `HUSKYLENS.h: No such file` | Bölüm 3.3. Klasör yolu doğru mu? |
-| Yükleme hatası | Kart ve port seçimi, Seri Monitör'ü kapatın, CH340 sürücüsü |
-| LED sürekli hızlı yanıp sönüyor | HuskyLens: I2C ayarı, D20/D21 (T ve R ters olabilir), LM2596 5.0 V mu |
-| "MPU6050 bulunamadi" | D20/D21 ve VCC. Robot yine çalışır ama dönüşleri daha az hassas olur |
-| "Robotu kipirdatmayin" | Açılışta robota dokunmayın |
-| Motorlar hep tam hızda | ENA/ENB jumper'larını çıkarın |
-| Robot yerinde dönüyor | Bir motor ters: kalibrasyon 1 |
-| Robot yanlış açıyla dönüyor, kendi etrafında dönüp duruyor | `JIRO_TERS`, `JIRO_CARPAN`: kalibrasyon 3 ve 5 |
-| Servo kalkınca Mega resetleniyor | Servo XL4015'ten mi besleniyor, kondansatör takılı mı, GND ortak mı |
-| Enkoder teker dururken sayıyor | DO-GND arasına 100 nF, `ENK_DEBOUNCE_US`'i artırın |
-| Boş zeminde çizgi görüyor | `IR_ESIK_FARK`'ı artırın, sensörü 3-8 mm'ye indirin |
-| Sınırı geçiyor | `IR_ESIK_FARK`'ı azaltın, hızı düşürün. Robotun **arkasında sensör yok**, geri giderken çizgiyi göremez |
-| "Bu cizgi alan kenari degil" deyip duruyor | Kart ortada ve dik mi, `ISARET_*` ve `ALAN_*` ölçüleri doğru mu |
-| "Alanin yeri kayboldu" | Kart taşınan kutunun üstünden görünüyor mu? Kamerayı yükseltin |
-| Boşluklar yanlış | Kalibrasyon 11, 12 ve 6 |
-| Çatal kutuya çarpıyor | Kalibrasyon 13, kamera tam ortada mı |
-| Bıraktığı kutuyu geri alıyor | `ALAN_*` ölçüleri, `ALAN_PAY_MM`'i artırın |
-| Telefonda "Mega'dan veri gelmiyor" | Mega mod 0 ya da 2'de mi (mod 1'de telefon çalışmaz), D18-D5 ve D19-D6 kabloları, dirençler, GND |
-| Chrome'da sayfa açılmıyor | iPhone: Ayarlar → Gizlilik ve Güvenlik → **Yerel Ağ → Chrome** açık mı? `http://` yazın, hücresel veriyi kapatın, doğru ağa bağlı mısınız |
-| Görev kendiliğinden "DURDURULDU" oldu | Kola dokunulmuş. Kol oynayınca kontrol telefona geçer |
-| Devam edince robot yanlış işe başlıyor | "Çatalda kutu" ve "Bırakılan" değerlerini düzeltip yeniden devam edin |
+Ayrıntısı README'de: [Sorun giderme](README.md#sorun-giderme)
 
 ---
 
 ## 16. Bilinen riskler
 
 - **Kod gerçek robotta denenmedi.** Kalibrasyon değerleri tahmini.
-- **Engel** en zayıf nokta (bölüm 13).
+- **Engel** en zayıf nokta ([bölüm 13](#13-simülasyon-sonuçları)).
 - **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Bu durum simülasyonda yok.
 - **Duvar dibindeki kutular** zor alınır.
 - **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.
