@@ -116,13 +116,22 @@ bool haritayaKutuEkle(float x, float y) {
   if (alandaMi(x, y)) return false;
   for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
     float dx = haritaKutu[i].x - x, dy = haritaKutu[i].y - y;
-    if (sqrt(dx * dx + dy * dy) < 200) {
-      haritaKutu[i].x = x;
-      haritaKutu[i].y = y;
+    if (sqrt(dx * dx + dy * dy) < 280) {
+      haritaKutu[i].x += 0.3 * (x - haritaKutu[i].x);
+      haritaKutu[i].y += 0.3 * (y - haritaKutu[i].y);
       return true;
     }
   }
-  if (haritaKutuAdedi >= KUTU_SAYISI) return false;
+  if (haritaKutuAdedi >= HARITA_KUTU) {     // dolduysa bakılmış olanların yerini kullan
+    for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
+      if (!haritaKutu[i].bakildi) continue;
+      haritaKutu[i].x = x;
+      haritaKutu[i].y = y;
+      haritaKutu[i].bakildi = false;
+      return true;
+    }
+    return false;
+  }
   haritaKutu[haritaKutuAdedi].x = x;
   haritaKutu[haritaKutuAdedi].y = y;
   haritaKutu[haritaKutuAdedi].bakildi = false;
@@ -135,6 +144,7 @@ void engelUcuKaydet(uint8_t uc) {
   engelX[uc] = odoX + ENGEL_KAYIT_ONDE_MM * cos(odoTeta);
   engelY[uc] = odoY + ENGEL_KAYIT_ONDE_MM * sin(odoTeta);
   engelUcVar[uc] = true;
+  engelUcSayi[uc] = 10;
 }
 
 void haritaSil() {
@@ -142,61 +152,311 @@ void haritaSil() {
   alanHizali = false;
   alanBiliniyor = false;
   engelUcVar[0] = engelUcVar[1] = false;
+  engelUcSayi[0] = engelUcSayi[1] = 0;
 }
 
 float capraz(float ax, float ay, float bx, float by, float cx, float cy) {
   return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
 }
 
-// a-b doğru parçası, iki ucundan 'pay' kadar uzatılmış engeli kesiyor mu?
-bool yolEngelliMi(float ax, float ay, float bx, float by, float pay) {
-  if (!engelUcVar[0] || !engelUcVar[1]) return false;
-  float ex = engelX[1] - engelX[0], ey = engelY[1] - engelY[0];
-  float boy = sqrt(ex * ex + ey * ey);
-  if (boy < 1) return false;
-  ex /= boy; ey /= boy;
-  float px = engelX[0] - ex * pay, py = engelY[0] - ey * pay;
-  float qx = engelX[1] + ex * pay, qy = engelY[1] + ey * pay;
-  return capraz(ax, ay, bx, by, px, py) * capraz(ax, ay, bx, by, qx, qy) < 0 &&
-         capraz(px, py, qx, qy, ax, ay) * capraz(px, py, qx, qy, bx, by) < 0;
+bool engelBiliniyor() {
+  return engelUcVar[0] && engelUcVar[1] && engelUcSayi[0] >= 3 && engelUcSayi[1] >= 3;
 }
 
-// Haritadaki bir noktaya git. Bilinen engelin kısa yoldan olan ucundan dolaşır,
+float engelPayi() {
+  return (kutuTasiniyor ? ENGEL_PAY_DOLU_MM : ENGEL_PAY_MM) * payCarpan;
+}
+
+// Noktanın a-b doğru parçasına uzaklığı
+float parcayaUzaklik(float x, float y, float ax, float ay, float bx, float by) {
+  float dx = bx - ax, dy = by - ay;
+  float boy = max((float)1.0, dx * dx + dy * dy);
+  float t = constrain(((x - ax) * dx + (y - ay) * dy) / boy, (float)0.0, (float)1.0);
+  return sqrt(sq(x - ax - t * dx) + sq(y - ay - t * dy));
+}
+
+// Noktanın bilinen engele uzaklığı (engel bilinmiyorsa çok büyük)
+float noktaEngel(float x, float y) {
+  if (!engelBiliniyor()) return 1e6;
+  return parcayaUzaklik(x, y, engelX[0], engelY[0], engelX[1], engelY[1]);
+}
+
+// a-b yolunun bilinen engele en yakın olduğu uzaklık (kesiyorsa 0)
+float parcaEngel(float ax, float ay, float bx, float by) {
+  if (!engelBiliniyor()) return 1e6;
+  float px = engelX[0], py = engelY[0], qx = engelX[1], qy = engelY[1];
+  if (capraz(ax, ay, bx, by, px, py) * capraz(ax, ay, bx, by, qx, qy) < 0 &&
+      capraz(px, py, qx, qy, ax, ay) * capraz(px, py, qx, qy, bx, by) < 0) return 0;
+  float d = min(noktaEngel(ax, ay), noktaEngel(bx, by));
+  d = min(d, parcayaUzaklik(px, py, ax, ay, bx, by));
+  return min(d, parcayaUzaklik(qx, qy, ax, ay, bx, by));
+}
+
+// ---------------------------- Yol planı ------------------------------
+// Uzak durulacak çemberler: hatırlanan kutular, ultrasoniğin gördüğü cisimler, bırakma alanı.
+// Planlama başında toplanır; yalnız düz yolu kesenler kullanılır ki hesap kısa sürsün.
+const uint8_t CEMBER = 4;
+float cemX[CEMBER], cemY[CEMBER], cemR[CEMBER];
+uint8_t cemAdet = 0;
+float planEngelPay = 0;
+
+void cemberEkle(float x, float y, float r, float hx, float hy) {
+  if (cemAdet >= CEMBER) return;
+  if (sq(x - hx) + sq(y - hy) < 260.0 * 260.0) return;                  // hedefin kendisi
+  if (parcayaUzaklik(x, y, odoX, odoY, hx, hy) > r + 350) return;       // yolumuzda değil
+  // Robot ya da hedef zaten içindeyse çemberi ona göre küçült
+  r = min(r, (float)0.92 * sqrt(sq(x - odoX) + sq(y - odoY)));
+  r = min(r, (float)0.92 * sqrt(sq(x - hx) + sq(y - hy)));
+  cemX[cemAdet] = x;
+  cemY[cemAdet] = y;
+  cemR[cemAdet] = r;
+  cemAdet++;
+}
+
+bool yolTemiz(float ax, float ay, float bx, float by) {
+  if (parcaEngel(ax, ay, bx, by) < planEngelPay) return false;
+  for (uint8_t i = 0; i < cemAdet; i++) {
+    if (parcayaUzaklik(cemX[i], cemY[i], ax, ay, bx, by) < cemR[i]) return false;
+  }
+  return true;
+}
+
+// Hedefe giden yolda sıradaki nokta (x, y) ve toplam yol uzunluğu. Engelin ve çemberlerin
+// köşelerinden en fazla ikisi üzerinden geçen yollar denenir, en kısası seçilir.
+// Yol bulunamazsa 1e9 döner, (x, y) hedefin kendisidir.
+// Dar sahada geniş payla yol bulunamazsa pay kademe kademe küçültülür.
+float araNoktaBul(float hx, float hy, float &x, float &y) {
+  float yol = 1e9;
+  for (payCarpan = 1.0; payCarpan > 0.69; payCarpan -= 0.15) {
+    yol = yolPlanla(hx, hy, x, y);
+    if (yol < 1e8) return yol;
+  }
+  payCarpan = 1.0;
+  return yol;
+}
+
+float yolPlanla(float hx, float hy, float &x, float &y) {
+  x = hx;
+  y = hy;
+  float duz = sqrt(sq(hx - odoX) + sq(hy - odoY));
+  float pay = engelPayi(), cisim = (kutuTasiniyor ? CISIM_PAY_DOLU_MM : CISIM_PAY_MM) * payCarpan;
+  // Hedef ya da robot engele zaten yakınsa daha azı kabul
+  planEngelPay = min(pay * (float)0.85, (float)0.92 * min(noktaEngel(odoX, odoY), noktaEngel(hx, hy)));
+  cemAdet = 0;
+  if (birakilanKutu > 0 && alanHizali) {
+    cemberEkle(alanOnX + ALAN_DERINLIK_MM / 2 * cos(alanTeta), alanOnY + ALAN_DERINLIK_MM / 2 * sin(alanTeta), ALAN_CEMBER_MM, hx, hy);
+  }
+  for (uint8_t i = 0; i < CISIM_HAFIZA; i++) {
+    if (cisimMs[i] != 0 && millis() - cisimMs[i] < CISIM_OMUR_MS) cemberEkle(cisimX[i], cisimY[i], (kutuTasiniyor ? US_CISIM_PAY_DOLU_MM : US_CISIM_PAY_MM) * payCarpan, hx, hy);
+  }
+  for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
+    if (!haritaKutu[i].bakildi) cemberEkle(haritaKutu[i].x, haritaKutu[i].y, cisim, hx, hy);
+  }
+  if (yolTemiz(odoX, odoY, hx, hy)) return duz;
+
+  float nx[4 + 4 * CEMBER], ny[4 + 4 * CEMBER];
+  uint8_t n = 0;
+  if (engelBiliniyor()) {
+    float ex = engelX[1] - engelX[0], ey = engelY[1] - engelY[0];
+    float boy = max((float)1.0, sqrt(ex * ex + ey * ey));
+    ex /= boy;
+    ey /= boy;
+    for (uint8_t i = 0; i < 4; i++) {
+      float a = (i / 2 == 0 ? -1 : 1) * pay * 0.8, k = (i % 2 ? 1 : -1) * pay;
+      nx[n] = engelX[i / 2] + a * ex - k * ey;
+      ny[n] = engelY[i / 2] + a * ey + k * ex;
+      n++;
+    }
+  }
+  float yon = atan2(hy - odoY, hx - odoX) + PI / 4;
+  for (uint8_t c = 0; c < cemAdet; c++) {
+    for (uint8_t i = 0; i < 4; i++) {
+      nx[n] = cemX[c] + cemR[c] * 1.5 * cos(yon + i * HALF_PI);
+      ny[n] = cemY[c] + cemR[c] * 1.5 * sin(yon + i * HALF_PI);
+      n++;
+    }
+  }
+  float enKisa = 1e9;
+  for (uint8_t i = 0; i < n; i++) {
+    hatIsle();                         // hesap sürerken de DURDUR çalışsın
+    float ilk = sqrt(sq(nx[i] - odoX) + sq(ny[i] - odoY));
+    if (ilk < NOKTA_TOLERANS_MM * 0.8 || ilk >= enKisa) continue;
+    if (noktaEngel(nx[i], ny[i]) < planEngelPay || !yolTemiz(odoX, odoY, nx[i], ny[i])) continue;
+    float son = sqrt(sq(hx - nx[i]) + sq(hy - ny[i]));
+    if (ilk + son < enKisa && yolTemiz(nx[i], ny[i], hx, hy)) {
+      enKisa = ilk + son;
+      x = nx[i];
+      y = ny[i];
+    }
+    for (uint8_t j = 0; j < n; j++) {
+      float t = ilk + sqrt(sq(nx[j] - nx[i]) + sq(ny[j] - ny[i])) + sqrt(sq(hx - nx[j]) + sq(hy - ny[j]));
+      if (j == i || t >= enKisa) continue;
+      if (!yolTemiz(nx[i], ny[i], nx[j], ny[j]) || !yolTemiz(nx[j], ny[j], hx, hy)) continue;
+      enKisa = t;
+      x = nx[i];
+      y = ny[i];
+    }
+  }
+  return enKisa;
+}
+
+// Yolda karşılaşılan, haritada olmayan cisim ya da saha sınırı: bir süre oradan geçme
+void cisimEkle(float x, float y) {
+  for (uint8_t i = 0; i < CISIM_HAFIZA; i++) {
+    if (cisimMs[i] != 0 && millis() - cisimMs[i] < CISIM_OMUR_MS && sq(cisimX[i] - x) + sq(cisimY[i] - y) < 150.0 * 150.0) {
+      cisimMs[i] = millis();
+      return;
+    }
+  }
+  cisimX[cisimSira] = x;
+  cisimY[cisimSira] = y;
+  cisimMs[cisimSira] = millis();
+  cisimSira = (cisimSira + 1) % CISIM_HAFIZA;
+}
+
+// Önümüzde beklenmedik bir şey var: yerini hatırla, geri çekil. Yolu çağıran yeniden planlar.
+// Engelin uçları henüz bilinmiyorsa bir kez etrafa bakıp onları arar.
+void engeliIsle() {
+  fren();
+  odometriGuncelle();
+  payCarpan = 1.0;
+  bool bilinen = engelBiliniyor() && noktaEngel(odoX + 300 * cos(odoTeta), odoY + 300 * sin(odoTeta)) < 220;
+  if (!bilinen) {
+    for (int8_t yan = -1; yan <= 1; yan += 2) {
+      int cm = yan > 0 ? usSolCm : usSagCm;
+      if (cm <= 2 || cm >= ENGEL_MESAFE_CM + 8) continue;
+      float cx, cy;
+      usNoktasi(cm, yan, cx, cy);
+      cisimEkle(cx, cy);
+    }
+  }
+  git(-(kutuTasiniyor ? KACINMA_GERI_DOLU_MM : KACINMA_GERI_MM), HIZ_NORMAL, false, false);
+  if (!engelBiliniyor() && engelBlok.var && ucAramaSayisi < 4) {
+    ucAramaSayisi++;
+    don(-90, HIZ_TARAMA);
+    etrafiHaritala(180);
+  }
+}
+
+float yolUzunlugu(float hx, float hy) {
+  float x, y;
+  return araNoktaBul(hx, hy, x, y);
+}
+
+// Engele çok yakınken dönersek çatal ya da kutu çarpar: önce düz ileri ya da geri uzaklaş
+void donmekIcinUzaklas() {
+  if (engelIcindeyiz || !engelBiliniyor()) return;
+  float gerek = kutuTasiniyor ? DONUS_YARICAP_DOLU_MM : DONUS_YARICAP_MM;
+  if (payCarpan < 0.99) gerek -= 45;               // dar yerdeyiz, gereken en az açıklıkla yetin
+  if (noktaEngel(odoX, odoY) >= gerek) return;
+  engelIcindeyiz = 1;
+  float geri = noktaEngel(odoX - 150 * cos(odoTeta), odoY - 150 * sin(odoTeta));
+  float ileri = noktaEngel(odoX + 150 * cos(odoTeta), odoY + 150 * sin(odoTeta));
+  if (geri >= ileri) git(-(int)(gerek - noktaEngel(odoX, odoY) + 60), HIZ_YAVAS, false, false);
+  else git((int)(gerek - noktaEngel(odoX, odoY) + 60), HIZ_YAVAS, true, false);
+  engelIcindeyiz = 0;
+}
+
+// Sarı silindir (engelin ucu) görüldü: yerini haritaya işle
+void ucGoruldu(const Blok &b) {
+  if (b.h < UC_MIN_YUKSEKLIK) return;
+  if (b.x - b.w / 2 < 4 || b.x + b.w / 2 > 2 * KAMERA_ORTA_X - 4) return;     // kenarda kesilmiş
+  Blok s = b;
+  s.w = b.h;                                       // mesafe yükseklikten
+  float x, y;
+  blokKonumu(s, UC_YUKSEK_K, x, y);
+  for (uint8_t i = 0; i < 2; i++) {
+    if (!engelUcVar[i]) continue;
+    if (sqrt(sq(engelX[i] - x) + sq(engelY[i] - y)) > 420) continue;
+    // Ucun yeri hep güncellenir: odometri kaysa bile engelin robota göre yeri doğru kalır
+    if (engelUcSayi[i] < 12) engelUcSayi[i]++;
+    float k = max((float)0.2, (float)1.0 / engelUcSayi[i]);
+    engelX[i] += k * (x - engelX[i]);
+    engelY[i] += k * (y - engelY[i]);
+    ucUyumsuz = 0;
+    return;
+  }
+  for (uint8_t i = 0; i < 2; i++) {
+    if (engelUcVar[i]) continue;
+    float d = engelUcVar[1 - i] ? sqrt(sq(engelX[1 - i] - x) + sq(engelY[1 - i] - y)) : 1000;
+    if (d < 600 || d > 2400) return;
+    engelX[i] = x;
+    engelY[i] = y;
+    engelUcVar[i] = true;
+    engelUcSayi[i] = 1;
+    return;
+  }
+  // İki uç da biliniyor ama gördüğümüz ikisine de uymuyor: konumumuz çok kaymış olabilir
+  if (++ucUyumsuz > 25) {
+    ucUyumsuz = 0;
+    engelUcVar[0] = engelUcVar[1] = false;
+    engelUcSayi[0] = engelUcSayi[1] = 0;
+  }
+}
+
+// Yeri bilinen bir işareti (gx, gy) konumunda ölçtük: odometriyi azar azar düzelt
+void odometriDuzelt(float olcX, float olcY, float gx, float gy) {
+  float fx = gx - olcX, fy = gy - olcY;
+  if (fx * fx + fy * fy > 500.0 * 500.0) return;
+  float aciFark = aciNormalize(atan2(gy - odoY, gx - odoX) - atan2(olcY - odoY, olcX - odoX));
+  odoTeta = aciNormalize(odoTeta + DUZELT_ACI * aciFark);
+  odoX += DUZELT_KONUM * fx;
+  odoY += DUZELT_KONUM * fy;
+}
+
+// Kart görünüyorsa odometriyi karta göre kaydır (açıya dokunmaz). Kart ölçülemezse false.
+bool karttanKonumBul() {
+  float kx, ky, oran;
+  if (!kartOlc(kx, ky, oran)) return false;
+  odoX += alanOnX + ALAN_DERINLIK_MM * cos(alanTeta) - kx;
+  odoY += alanOnY + ALAN_DERINLIK_MM * sin(alanTeta) - ky;
+  return true;
+}
+
+void haritadanKutuSil(float x, float y) {
+  for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
+    if (sqrt(sq(haritaKutu[i].x - x) + sq(haritaKutu[i].y - y)) < 350) haritaKutu[i].bakildi = true;
+  }
+}
+
+// Kutuya KUTU_BEKLEME_MM kala, engelin karşı tarafında kalmayacak şekilde dur
+void kutununOnuneGit(float kx, float ky) {
+  odometriGuncelle();
+  float x, y;
+  araNoktaBul(kx, ky, x, y);
+  if (x != kx || y != ky) {                        // arada engel var: önce köşeyi dön
+    noktayaGit(x, y);
+    araNoktaBul(kx, ky, x, y);
+    if (x != kx || y != ky) noktayaGit(x, y);
+  }
+  float dx = kx - odoX, dy = ky - odoY, mesafe = sqrt(dx * dx + dy * dy);
+  if (mesafe <= KUTU_BEKLEME_MM) return;
+  float oran = (mesafe - KUTU_BEKLEME_MM) / mesafe;
+  noktayaGit(odoX + dx * oran, odoY + dy * oran);
+}
+
+// Haritadaki bir noktaya git. Bilinen engelin etrafından planlayarak dolaşır,
 // bilinmeyen engele ve sınıra gelirse kaçıp yeniden dener.
 bool noktayaGit(float hx, float hy) {
   unsigned long bas = millis();
-  uint8_t cizgiSayisi = 0;
-  for (int deneme = 0; deneme < 12; deneme++) {
+  uint8_t cizgiSayisi = 0, yolYok = 0;
+  for (int deneme = 0; deneme < 14; deneme++) {
     if (millis() - bas > 40000UL || cizgiSayisi >= 3) return false;
     odometriGuncelle();
-    float x = hx, y = hy;
-    bool araNokta = false;
-    if (yolEngelliMi(odoX, odoY, hx, hy, 180)) {
-      float ex = engelX[1] - engelX[0], ey = engelY[1] - engelY[0];
-      float boy = max(1.0, sqrt(ex * ex + ey * ey));
-      float enKisa = 1e9;
-      for (int8_t u = 0; u < 2; u++) {
-        float yon = u == 0 ? -1 : 1;
-        float ux = engelX[u] + yon * ex / boy * ENGEL_PAY_MM;
-        float uy = engelY[u] + yon * ey / boy * ENGEL_PAY_MM;
-        float yol = sqrt(sq(ux - odoX) + sq(uy - odoY)) + sqrt(sq(hx - ux) + sq(hy - uy));
-        if (yol < enKisa) {
-          enKisa = yol;
-          x = ux;
-          y = uy;
-        }
-      }
-      araNokta = true;
-    }
+    float x, y;
+    if (araNoktaBul(hx, hy, x, y) > 1e8 && ++yolYok >= 3) return false;
+    bool araNokta = x != hx || y != hy;
     float mesafe = sqrt(sq(x - odoX) + sq(y - odoY));
     if (!araNokta && mesafe < NOKTA_TOLERANS_MM) return true;
     yoneDon(atan2(y - odoY, x - odoX), HIZ_DONUS);
     HareketSonuc s = git((int)min(mesafe, (float)450), HIZ_NORMAL, true, true);
     if (s == CIZGI) {
       cizgiSayisi++;
+      cisimEkle(odoX + (CIZGI_ONDE_MM + 160) * cos(odoTeta), odoY + (CIZGI_ONDE_MM + 160) * sin(odoTeta));
       cizgidenKac();
     } else if (s == ENGEL) {
-      engeldenKac();
+      if (yolYok > 0) engeldenKac();
+      else engeliIsle();
     }
     if (sureDoldu()) return false;
   }

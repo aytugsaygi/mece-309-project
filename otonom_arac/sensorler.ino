@@ -7,20 +7,25 @@ void sensorBaslat() {
   pinMode(PIN_US_SOL_ECHO, INPUT);
   pinMode(PIN_US_SAG_TRIG, OUTPUT);
   pinMode(PIN_US_SAG_ECHO, INPUT);
+  pinMode(PIN_US_ARKA_TRIG, OUTPUT);
+  pinMode(PIN_US_ARKA_ECHO, INPUT);
   digitalWrite(PIN_US_SOL_TRIG, LOW);
   digitalWrite(PIN_US_SAG_TRIG, LOW);
+  digitalWrite(PIN_US_ARKA_TRIG, LOW);
 }
 
 // Açılışta robot düz zemin üzerindeyken zemin değerini ölç.
 void irKalibre() {
-  long s = 0, g = 0;
+  long s = 0, g = 0, a = 0;
   for (int i = 0; i < 50; i++) {
     s += analogRead(PIN_IR_SOL);
     g += analogRead(PIN_IR_SAG);
+    a += analogRead(PIN_IR_ARKA);
     delay(5);
   }
   irZeminSol = s / 50;
   irZeminSag = g / 50;
+  irZeminArka = a / 50;
   Serial.print(F("Zemin IR sol/sag: "));
   Serial.print(irZeminSol);
   Serial.print(F(" / "));
@@ -35,6 +40,21 @@ bool solCizgide() {
 bool sagCizgide() {
   int v = (analogRead(PIN_IR_SAG) + analogRead(PIN_IR_SAG)) / 2;
   return abs(v - irZeminSag) > IR_ESIK_FARK;
+}
+
+// Geri giderken: arka sensör çizgide mi, arkada yakın bir şey var mı?
+bool arkaKapaliMi() {
+#if ARKA_SENSOR_VAR
+  int v = (analogRead(PIN_IR_ARKA) + analogRead(PIN_IR_ARKA)) / 2;
+  if (abs(v - irZeminArka) > IR_ESIK_FARK) return true;
+  if (millis() - usArkaMs > 35) {
+    usArkaMs = millis();
+    usArkaCm = usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO);
+  }
+  return usArkaCm > 2 && usArkaCm < ARKA_MESAFE_CM;
+#else
+  return false;
+#endif
 }
 
 // Hangi sensörün gördüğünü kaçınma manevrası için saklar
@@ -65,11 +85,31 @@ void usGuncelle() {
   usSiradakiSol = !usSiradakiSol;
 }
 
-// Engel ya da duvar: ultrasonik yakın bir şey ölçtüyse veya kamera engel şeridini yolda gördüyse
+// Engel ya da duvar: ultrasonik yakın bir şey ölçtüyse veya kamera engel şeridini yolda gördüyse.
+// Gördüğümüz, haritadaki engelse ve önümüzdeki yol ondan yeterince açıksa dur demez:
+// yoksa planlı olarak yanından geçerken her seferinde geri çekilirdik.
 bool engelVarMi() {
   usGuncelle();
+  bool yolAcik = engelBiliniyor() &&
+                 parcaEngel(odoX, odoY, odoX + 330 * cos(odoTeta), odoY + 330 * sin(odoTeta)) > engelPayi() * 0.6;
+  return usEngelMi(usSolCm, 1, yolAcik) || usEngelMi(usSagCm, -1, yolAcik) ||
+         (kameraEngelKullan && !yolAcik && kameraEngelYakin());
+}
+
+bool usEngelMi(int cm, int yan, bool yolAcik) {
   int alt = kutuTasiniyor ? TASIMA_KOR_CM : 2;
-  bool sol = usSolCm > alt && usSolCm < ENGEL_MESAFE_CM;
-  bool sag = usSagCm > alt && usSagCm < ENGEL_MESAFE_CM;
-  return sol || sag || (kameraEngelKullan && kameraEngelYakin());
+  int esik = !engelBiliniyor() ? ENGEL_MESAFE_CM : kutuTasiniyor ? ENGEL_HARITALI_DOLU_CM : ENGEL_HARITALI_CM;
+  if (cm <= alt || cm >= esik) return false;
+  if (!yolAcik || cm < ENGEL_ACIL_CM) return true;
+  // Ölçülen nokta haritadaki engelin üstüne düşüyorsa yok say
+  float x, y;
+  usNoktasi(cm, yan, x, y);
+  return noktaEngel(x, y) > 180;
+}
+
+// Ön ultrasoniğin (yan: +1 sol, -1 sağ) ölçtüğü noktanın sahadaki yeri
+void usNoktasi(int cm, int yan, float &x, float &y) {
+  float aci = odoTeta + yan * US_ACI_DERECE * DEG_TO_RAD;
+  x = odoX + US_ONDE_MM * cos(odoTeta) - yan * US_YANDA_MM * sin(odoTeta) + cm * 10.0 * cos(aci);
+  y = odoY + US_ONDE_MM * sin(odoTeta) + yan * US_YANDA_MM * cos(odoTeta) + cm * 10.0 * sin(aci);
 }

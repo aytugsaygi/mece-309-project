@@ -47,7 +47,16 @@ void kalibrasyonDongusu() {
             Serial.print(F(" alt_y=")); Serial.print(engelBlok.y + engelBlok.h / 2);
             Serial.print(F(" yakin=")); Serial.println(kameraEngelYakin());
           }
-          if (kutuAdedi == 0 && !isaret.var && !engelBlok.var) Serial.println(F("(blok yok)"));
+          if (ucBlok.var) {
+            Serial.print(F("SILINDIR x=")); Serial.print(ucBlok.x);
+            Serial.print(F(" w=")); Serial.print(ucBlok.w);
+            Serial.print(F(" h=")); Serial.println(ucBlok.h);
+          }
+          if (engelUcVar[0] || engelUcVar[1]) {
+            Serial.print(F("ENGEL UCLARI (haritada) olcum sayisi: ")); Serial.print(engelUcSayi[0]);
+            Serial.print(F(" / ")); Serial.println(engelUcSayi[1]);
+          }
+          if (kutuAdedi == 0 && !isaret.var && !engelBlok.var && !ucBlok.var) Serial.println(F("(blok yok)"));
         } else {
           Serial.println(F("HuskyLens cevap vermiyor"));
         }
@@ -62,6 +71,8 @@ void kalibrasyonDongusu() {
         Serial.print(F(" (zemin ")); Serial.print(irZeminSol);
         Serial.print(F(")  sag=")); Serial.print(analogRead(PIN_IR_SAG));
         Serial.print(F(" (zemin ")); Serial.print(irZeminSag);
+        Serial.print(F(")  arka=")); Serial.print(analogRead(PIN_IR_ARKA));
+        Serial.print(F(" (zemin ")); Serial.print(irZeminArka);
         Serial.print(F(")  cizgi: ")); Serial.print(solCizgide());
         Serial.print(F(" ")); Serial.println(sagCizgide());
         delay(200);
@@ -74,6 +85,8 @@ void kalibrasyonDongusu() {
         Serial.print(F("US sol=")); Serial.print(usOlc(PIN_US_SOL_TRIG, PIN_US_SOL_ECHO));
         delay(30);
         Serial.print(F(" cm  sag=")); Serial.print(usOlc(PIN_US_SAG_TRIG, PIN_US_SAG_ECHO));
+        delay(30);
+        Serial.print(F(" cm  arka=")); Serial.print(usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO));
         Serial.println(F(" cm"));
         delay(200);
       }

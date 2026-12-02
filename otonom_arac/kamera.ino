@@ -9,9 +9,11 @@ bool kameraGuncelle() {
   kutuAdedi = 0;
   isaret.var = false;
   engelBlok.var = false;
+  ucBlok.var = false;
   if (!huskylens.request()) return false;
   sonKameraMs = millis();
 
+  odometriGuncelle();
   while (huskylens.available()) {
     HUSKYLENSResult r = huskylens.read();
     if (r.command != COMMAND_RETURN_BLOCK) continue;
@@ -27,10 +29,14 @@ bool kameraGuncelle() {
       isaret = b;
     } else if (r.ID == ENGEL_ID && (!engelBlok.var || b.w > engelBlok.w)) {
       engelBlok = b;
+    } else if (r.ID == UC_ID) {
+      ucBlok = b;
+      ucGoruldu(b);
     }
   }
 
   if (isaret.var) alanKonumunuGuncelle();
+  if (gorevBasladi) gorulenKutulariEkle();
   return true;
 }
 
@@ -53,10 +59,30 @@ void blokKonumu(const Blok &b, float k, float &x, float &y) {
   y = odoY + KAMERA_ONDE_MM * sin(odoTeta) + mesafe * sin(odoTeta + aci);
 }
 
+// Görevde görülen her kutuyu hatırla: sonraki kutuyu aramaya gerek kalmasın
+void gorulenKutulariEkle() {
+  for (uint8_t i = 0; i < kutuAdedi; i++) {
+    const Blok &b = kutular[i];
+    if (b.w < 16 || b.w > 100 || !kutuGecerli(b)) continue;
+    if (b.x - b.w / 2 < 4 || b.x + b.w / 2 > 2 * KAMERA_ORTA_X - 4) continue;   // kenarda kesilmiş
+    float x, y;
+    blokKonumu(b, KUTU_MESAFE_K, x, y);
+    haritayaKutuEkle(x, y);
+  }
+}
+
 // Kart her görüldüğünde yerini hatırla
 void alanKonumunuGuncelle() {
   blokKonumu(isaret, ISARET_MESAFE_K, alanX, alanY);
   alanBiliniyor = true;
+  // Alan haritadaysa kartın yeri kesin: odometriyi ona göre azar azar düzelt
+  if (alanHizali && isaret.h >= 12) {
+    float x, y;
+    Blok b = isaret;
+    b.w = isaret.h;
+    blokKonumu(b, ISARET_YUKSEK_K, x, y);
+    odometriDuzelt(x, y, alanOnX + ALAN_DERINLIK_MM * cos(alanTeta), alanOnY + ALAN_DERINLIK_MM * sin(alanTeta));
+  }
 }
 
 // Alana daha önce bırakılmış kutu mu? (onları tekrar almaya çalışmayalım)
@@ -94,6 +120,27 @@ bool enIyiKutuBul(Blok &sonuc) {
     if (enIyi < 0 || kutular[i].w > kutular[enIyi].w) enIyi = i;
   }
   if (enIyi < 0) return false;
+  // Peşinde olduğumuz bir kutu varsa en büyüğü değil onu izle
+  if (hedefSecili) {
+    float enYakin = 450;
+    int8_t bu = -1;
+    for (uint8_t i = 0; i < kutuAdedi; i++) {
+      if (!kutuGecerli(kutular[i])) continue;
+      float x, y;
+      blokKonumu(kutular[i], KUTU_MESAFE_K, x, y);
+      float d = sqrt(sq(x - hedefX) + sq(y - hedefY));
+      if (d < enYakin) {
+        enYakin = d;
+        bu = i;
+      }
+    }
+    if (bu >= 0) {
+      sonuc = kutular[bu];
+      return true;
+    }
+    if (kutular[enIyi].w < KUTU_US_KAPAT_GENISLIK) return false;   // hedefimiz görünmüyor, uzaktaki başkasına kayma
+    hedefSecili = false;
+  }
   sonuc = kutular[enIyi];
   return true;
 }

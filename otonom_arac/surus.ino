@@ -154,6 +154,7 @@ HareketSonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol) {
 
   while (fabs(odoYol - basYol) < abs(mm)) {
     if (millis() - bas > zamanAsimi) break;
+    if (yon < 0 && arkaKapaliMi()) break;       // arkada çizgi ya da engel var, dur
     if (cizgiKontrol && yon > 0 && cizgiVarMi()) { sonuc = CIZGI; break; }
     // Kameraya 100 ms'de bir bak ki engel şeridi de kontrol edilsin
     if (engelKontrol && yon > 0 && millis() - sonKameraMs > 100) kameraGuncelle();
@@ -170,6 +171,7 @@ HareketSonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol) {
 // Yerinde dön. derece > 0 sola, < 0 sağa.
 void don(float derece, int hiz) {
   if (fabs(derece) < 2) return;
+  if (fabs(derece) > 15) donmekIcinUzaklas();
   odometriGuncelle();
   float basDonus = odoDonus;
   float hedefAci = fabs(derece) * DEG_TO_RAD;

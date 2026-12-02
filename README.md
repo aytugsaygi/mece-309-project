@@ -18,11 +18,20 @@ Robot rastgele bir noktadan başlar, 3 kırmızı kutuyu kamerayla bulur, forkli
 | Otonom görev (Mega) | Yazıldı, derleniyor, simülasyonda çalışıyor. **Gerçek robotta denenmedi** |
 | Enkoder ve MPU6050 jiroskop | Kodda var |
 | Telefon kumandası (D1 mini, WiFi, Chrome) | Yazıldı. Görev sırasında da açık: DURDUR, elle sürme, devam etme. **Gerçek kartta denenmedi** |
-| Haritalama | Telefondan: alan, kutular, engel uçları. Görev sırasında kendiliğinden: yalnızca alan |
+| Haritalama | Görev sırasında kendiliğinden: alan, görülen kutular, engelin uçları (sarı silindirlerden). Telefondan da yapılabilir |
+| Yol planlama | Robot bilinen engelin, kutuların ve alanın etrafından planlı geçer |
+| Arka sensörler | Kodda var (`ARKA_SENSOR_VAR 1`): yedek TCRT5000 ve HC-SR04 arkaya takılır |
 | Kalibrasyon | **Yapılacak**, `ayarlar.h`'deki değerler tahmini |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
 
-Simülasyonda (4×4 m, 40 yeni saha) kusursuz tamamlama: engelsiz 37/40, engelli haritasız 27/40, engelli haritalı 31/40. Rastgele anlarda 680 uzaktan durdurmanın 680'i başarılı. Ayrıntılar ve sınırları: [rehber, bölüm 13](KURULUM_REHBERI.md#13-simülasyon-sonuçları).
+Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok):
+
+| Saha | Engelsiz | 1 m engel | 1 m engel, silindirsiz | 2 m engel |
+|---|---|---|---|---|
+| 4×4 m | %99 | **%97** | %83 | %73 |
+| 3×3 m | %99 | **%61** | | |
+
+3×3 m'de başarıyı belirleyen şey, alanın ön kenarının önündeki boşluk: 25 cm'den azsa robot kutuyla fiziken sığmıyor (bkz. [8. aşama](#8-huskylensi-eğitin)). Rastgele anlarda 550 uzaktan durdurmanın 550'si başarılı. Ayrıntılar ve sınırları: [rehber, bölüm 13](KURULUM_REHBERI.md#13-simülasyon-sonuçları).
 
 **Hocaya sorulacak:** manuel haritalama süreye dahil mi, robot sonra taşınacak mı; engelin ölçüsü ve yüksekliği.
 
@@ -293,28 +302,32 @@ Parçaları gövdeye nereye takacağınız:
 
 ![Çizgi](gorseller/05-cizgi-sensoru.png)
 
+Üç sensör var: ikisi önde, biri arkada ortada (geri giderken çizgiyi görmek için). Arkayı yedek TCRT5000'inizle yapın.
+
 `i` gönderin, sensörleri önce zemine, sonra siyah banda tutun.
 
-✅ `IR sol=201 (zemin 198) sag=204 (zemin 198) cizgi: 0 0` gibi satırlar. Siyah bantta sayı **belirgin değişmeli** (en az 200-300) ve sondaki `0`, `1` olmalı. Parçayı bağladıktan sonra Mega'yı **sensörler zemindeyken** yeniden başlatın, zemin değeri o an ölçülür.
+✅ `IR sol=201 (zemin 198) sag=204 (zemin 198) arka=199 (zemin 197) cizgi: 0 0` gibi satırlar. Arka sensörü de banda tutunca `arka=` değeri değişmeli. Siyah bantta sayı **belirgin değişmeli** (en az 200-300) ve sondaki `0`, `1` olmalı. Parçayı bağladıktan sonra Mega'yı **sensörler zemindeyken** yeniden başlatın, zemin değeri o an ölçülür.
 
 | Olmadıysa | Çözüm |
 |---|---|
 | Sayı hiç değişmiyor | DO'ya takılmış olabilir, **AO** olmalı |
 | Çok az değişiyor | Sensörü zemine 3-8 mm yaklaştırın |
 | Sol ile sağ ters | A0 ile A1 yer değiştirmiş |
+| Arka sensör takmayacaksanız | `ayarlar.h`'de `ARKA_SENSOR_VAR 0` (arka ultrasonik için de geçerli). Robot geri giderken körleşir; simülasyonda sahadan çıkmalar artıyor |
 
 ### 7.5 Ultrasonik sensörler
 
 ![Ultrasonik](gorseller/06-ultrasonik.png)
 
-`u` gönderin, elinizi 20 cm önüne koyun.
+Üç sensör: ön köşelerde iki, arkada ortada bir (elinizdeki 6 sensörden). `u` gönderin, elinizi önce öne, sonra arkaya 20 cm'ye koyun.
 
-✅ `US sol=20 cm sag=999 cm` gibi. **999 = 1 metreye kadar bir şey yok**, hata değil.
+✅ `US sol=20 cm sag=999 cm arka=999 cm` gibi. **999 = 1 metreye kadar bir şey yok**, hata değil.
 
 | Olmadıysa | Çözüm |
 |---|---|
 | Hep 999 | TRIG ile ECHO ters olabilir, VCC 5V'ta mı |
 | Sol ile sağ ters | D22/D23 ile D24/D25 yer değiştirmiş |
+| Arka hep 999 | D26 TRIG, D27 ECHO mu |
 
 ### 7.6 HuskyLens
 
@@ -359,15 +372,18 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ## 8. HuskyLens'i eğitin
 
-Önce kart ve şeridi hazırlayın:
+Önce kartı, şeridi ve iki sarı silindiri hazırlayın:
 
 ![Alan ve engel](gorseller/10-alan-ve-engel.png)
 
-Kart zorunlu: alanın bandı da sınır gibi siyah olduğu için robot ikisini karttan ayırır, alanın yönünü ve ortasını da karttan ölçer. Kart **15 × 10 cm, düz, dik ve arka kenarın tam ortasında** olmalı.
+- **Mavi kart (zorunlu):** alanın bandı da sınır gibi siyah olduğu için robot ikisini karttan ayırır, alanın yönünü ve ortasını da karttan ölçer. Kart **15 × 10 cm, düz, dik ve arka kenarın tam ortasında** olmalı.
+- **Kartı hangi kenara koyacağınızı siz seçersiniz. Kartın karşısındaki kenar "ön kenar" olur ve robot kutuları oraya dizer.** Ön kenarın önünde **en az 1 m boşluk** olsun, engele ve duvara bakmasın. Simülasyonda en çok bu belirledi başarıyı: arada 25 cm'den az boşluk kalınca robot, kutuyla birlikte (~37 cm) fiziken sığmıyor.
+- **Sarı silindirler (önerilir):** engelin iki ucuna birer tane. Çap ~8 cm, yükseklik 10 cm; sarı kâğıda sarılmış bir rulo ya da bardak olur. Silindir her yönden aynı göründüğü için kamera uçların yerini ölçer, robot engeli haritaya işler ve etrafından **planlı** geçer. Simülasyonda başarıyı %83'ten %97'ye çıkardı. Engelin rengi sarıya yakınsa başka bir renk seçin, kırmızı ve maviden uzak olsun.
+- **Yeşil şerit:** engelin üstünde, silindirlerin arasında.
 
 ### Öğretme sırası
 
-Sıra yanlış olursa baştan öğretin: **önce kutu, sonra mavi kart, sonra yeşil şerit.**
+Sıra yanlış olursa baştan öğretin: **önce kutu, sonra mavi kart, sonra yeşil şerit, sonra sarı silindir.**
 
 1. **General Settings → Protocol Type → I2C**, sonra **Save & Return**.
 2. **Color Recognition** moduna geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, kaydedin.
@@ -377,7 +393,7 @@ Sıra yanlış olursa baştan öğretin: **önce kutu, sonra mavi kart, sonra ye
 
 Düğme sırası ekrandaki yazılarla uyuşmazsa ekrandakini izleyin. Gösterim odasının ışığında eğitin; ışık değişirse yeniden eğitin.
 
-✅ Kamerayı kutuya tutunca ekranda **ID1**, karta tutunca **ID2**, şeride tutunca **ID3**. Mod 1'de `k` gönderince `KUTU x=160 y=120 w=59 h=59` gibi satırlar gelir. Burada `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
+✅ Kamerayı kutuya tutunca ekranda **ID1**, karta tutunca **ID2**, şeride tutunca **ID3**, silindire tutunca **ID4**. Silindiri öğretirken artıyı ortasına tutun; tahta engel ID4 görünmemeli. Mod 1'de `k` gönderince `KUTU x=160 y=120 w=59 h=59` gibi satırlar gelir. Burada `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
 
 ---
 
@@ -404,6 +420,8 @@ Adımları **sırayla** yapın. Tablodaki sol sütun adım numarası, ikinci sü
 | 13 | `k` | Kutu çatal ucunun ~3 cm önünde | `KUTU_YAKIN_GENISLIK` = w. Çatalın tam girmesi için kalan yol `SON_ITIS_MM` |
 | 14 | `k` | Çizgi sensörleri alanın ön çizgisinde | `ISARET_YAKIN_GENISLIK` = kart w × 0.8 |
 | 15 | `k` | Çatalda kutu var, engel **kutunun 15 cm önünde** | `ENGEL_YAKIN_ALT_Y` = ENGEL satırındaki `alt_y` |
+| 16 | `k` | Sarı silindir tam karşıda, kameradan 100 cm | `UC_YUKSEK_K` = SILINDIR satırındaki `h` × 1000 |
+| 17 | cetvel | Ön ultrasoniklerin teker eksenine göre yeri | `US_ONDE_MM` (ileri), `US_YANDA_MM` (orta eksenden yana) |
 
 Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşluk hassasiyetini doğrudan etkiler**, özenle yapın.
 
@@ -451,6 +469,8 @@ Ondalıkta **nokta** kullanın (67.6), virgül değil. Satır sonundaki **noktal
 | `KAMERA_ONDE_MM` | | `SON_ITIS_MM` | |
 | `FORK_ALT_DERECE` | | `ISARET_YAKIN_GENISLIK` | |
 | `FORK_UST_DERECE` | | `ENGEL_YAKIN_ALT_Y` | |
+| `US_ONDE_MM` | | `UC_YUKSEK_K` | |
+| `US_YANDA_MM` | | | |
 
 ---
 
@@ -538,7 +558,8 @@ Her aşamayı **en az 3 kez üst üste** başarmadan sonrakine geçmeyin. Bir ki
 | 2 | 1 kutu ve bırakma alanı, kart 2 m ötede tam karşıda | Alanı buluyor, çizgiye dik duruyor mu |
 | 3 | 3 kutu, engelsiz | Boşluklar 1-7 cm mi, açılar düzgün mü (cetvelle ölçün) |
 | 4 | Robot ve kutular rastgele yerde, engelsiz | Arama ve sınır |
-| 5 | Engelli | En zor aşama, buraya zaman ayırın |
+| 5 | Engelli, sarı silindirlerle | Robot engelin uçlarını görüp etrafından planlı geçiyor mu |
+| 6 | Engelli, silindirsiz | Silindirler bir şekilde görünmezse ne oluyor |
 
 Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı, süre. **Aynı anda tek bir ayar değiştirin**, yoksa neyin işe yaradığını bilemezsiniz.
 
@@ -578,13 +599,14 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 - [ ] Piller dolu, yedek pil hazır
 - [ ] Vidalar ve klemensler sıkı, sallanan kablo yok
 - [ ] Çalışan kodun yedeği alınmış, son gün kod değiştirilmiyor
-- [ ] Mavi kart, yeşil şerit, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
+- [ ] Mavi kart, yeşil şerit, iki sarı silindir, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
 
 **Salonda**
-- [ ] HuskyLens salonun ışığında yeniden eğitildi (ID1, ID2, ID3)
+- [ ] HuskyLens salonun ışığında yeniden eğitildi (ID1, ID2, ID3, ID4)
 - [ ] Zemin farklıysa `i` ile çizgi eşiği yeniden bakıldı
 - [ ] Alan ölçüldü, 50×50 değilse `ALAN_DERINLIK_MM` ve `ALAN_YARI_GENISLIK_MM` düzeltildi
-- [ ] Kart arka kenarın ortasında ve dik, şerit engelin üstünde
+- [ ] Kart arka kenarın ortasında ve dik; **ön kenarın önünde en az 1 m boşluk var**
+- [ ] Şerit engelin üstünde, sarı silindirler engelin iki ucunda
 - [ ] `CALISMA_MODU 2` yüklü
 
 **Her denemeden önce**

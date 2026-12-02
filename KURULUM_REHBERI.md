@@ -11,7 +11,7 @@ Elinizde parçalar ve boş bir gövde varken başlayın, sırayla gidin. Sonunda
 | 3 | Parçaları gövdeye yerleştirin | [5](#5-parçaların-yeri) |
 | 4 | Gücü bağlayın, voltajları ölçün | [6](#6-güç-bağlantısı) |
 | 5 | Kabloları bağlayın | [7](#7-kablo-bağlantıları) |
-| 6 | Mavi kartı ve yeşil şeridi hazırlayın, HuskyLens'i eğitin | [8](#8-mavi-kart-ve-yeşil-şerit), [9](#9-huskylens-eğitimi) |
+| 6 | Mavi kartı ve yeşil şeridi hazırlayın, HuskyLens'i eğitin | [8](#8-mavi-kart-yeşil-şerit-ve-sarı-silindirler), [9](#9-huskylens-eğitimi) |
 | 7 | Kalibrasyonu yapın | [10](#10-kalibrasyon) |
 | 8 | Telefondan sürün, isterseniz sahayı haritalayın | [11](#11-telefon-kumandası) |
 | 9 | Görevi çalıştırın | [12](#12-görevi-çalıştırma) |
@@ -51,9 +51,10 @@ Hocanın son mailine göre:
 | Sarhoş teker | 1 (gerekirse öne 1 daha) | Denge |
 | LM393 hız sensörü + 20 delikli disk | 2 | Enkoder: gidilen mesafe |
 | MPU6050 (GY-521) | 1 | Jiroskop: dönüş açısı |
-| TCRT5000, 4 pinli (AO çıkışlı) | 2 | Siyah bant |
-| HC-SR04 | 2 | Engel ve duvar |
-| HuskyLens | 1 | Kutu, kart ve engel şeridi |
+| TCRT5000, 4 pinli (AO çıkışlı) | 3 (2 önde, 1 arkada) | Siyah bant |
+| HC-SR04 | 3 (2 önde, 1 arkada) | Engel ve duvar |
+| HuskyLens | 1 | Kutu, kart, engel şeridi ve silindirler |
+| Sarı silindir (kâğıt rulo ya da bardak, ~8 cm çap, 10 cm boy) | 2 | Engelin iki ucu |
 | MG996R | 1 | Çatal |
 | XL4015, 5 A düşürücü | 1 | Servo beslemesi |
 | LM2596 düşürücü | 1 | HuskyLens ve D1 mini beslemesi |
@@ -194,20 +195,24 @@ Her resimde soldaki renkli kutu kablonun **nereden geldiğini**, sağdaki kutu m
 | D6 | L298N IN1 | | D21 | SCL: HuskyLens R, MPU6050 SCL |
 | D7 | L298N IN2 | | D22 / D23 | Sol HC-SR04 TRIG / ECHO |
 | D8 | L298N IN3 | | D24 / D25 | Sağ HC-SR04 TRIG / ECHO |
+| | | | D26 / D27 | Arka HC-SR04 TRIG / ECHO |
 | D9 | L298N IN4 | | A0 | Sol TCRT5000 AO |
 | D10 | L298N ENB | | A1 | Sağ TCRT5000 AO |
+| | | | A2 | Arka TCRT5000 AO |
 | D11 | MG996R sinyal | | VIN | Pil + |
 
 Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 3), ENA/ENB PWM pininde kalmalı. Görseller [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile üretilir.
 
 ---
 
-## 8. Mavi kart ve yeşil şerit
+## 8. Mavi kart, yeşil şerit ve sarı silindirler
 
 ![Alan, kart ve engel](gorseller/10-alan-ve-engel.png)
 
 - **Mavi kart zorunlu.** Alanın bandı da sınır gibi siyah olduğu için robot ikisini kartla ayırır. Alanın yönünü kartın **en-boy oranından**, yana uzaklığını kartın görüntüdeki yerinden ölçer. Bu yüzden kart **15 × 10 cm, düz, dik ve arka kenarın tam ortasında** olmalı.
-- **Yeşil şerit** engelin üstünde boydan boya olsun. Ultrasonik, ince ve eğik duran engeli kaçırabilir.
+- **Kartın karşısındaki kenar ön kenardır** ve kartı hangi kenara koyacağınızı siz seçersiniz: ön kenarın önünde en az 1 m boşluk olsun.
+- **Yeşil şerit** engelin üstünde olsun. Ultrasonik, ince ve eğik duran engeli kaçırabilir.
+- **Sarı silindirler** engelin iki ucunda: robot engeli haritaya işleyip etrafından planlı geçer. Ayrıntı ve gerekçe README'de, 8. aşamada.
 
 ---
 
@@ -237,19 +242,28 @@ Ayrıntısı README'de: [11. Görev denemeleri](README.md#11-görev-denemeleri)
 
 ## 13. Simülasyon sonuçları
 
-Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada çalıştırıldı (teker kayması, jiroskop ve kamera gürültüsüyle, 1 m engel, rastgele yerleşim). Ayar yaparken kullanılmayan 40 sahadaki sonuç:
+Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda sanal bir sahada çalıştırıldı: teker kayması, jiroskop ve kamera gürültüsü, kameranın nesneleri %6 kaçırması, eğik yüzeyden yankı vermeyen ultrasonik, rastgele robot, kutu ve engel yerleşimi. Kartın, ön kenarın önü en açık kenara konduğu varsayıldı. Sonuçlar, ayar yaparken **hiç kullanılmamış** 500'er sahadan:
 
-| Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve saha dışına çıkma yok) | 3 kutu alanda |
+| Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok) | Ortalama süre |
 |---|---|---|
-| Engelsiz, haritasız | 37 / 40 | 37 / 40 |
-| Engelli, haritasız | **27 / 40** | 33 / 40 |
-| Engelli, haritalı | **31 / 40** | 36 / 40 |
+| 4×4 m, engelsiz | 495 / 500 | 1.8 dk |
+| 4×4 m, 1 m engel, sarı silindirli | **483 / 500** | 2.3 dk |
+| 4×4 m, 1 m engel, telefonla haritalanmış | 486 / 500 | 1.9 dk |
+| 4×4 m, 1 m engel, silindirsiz | 414 / 500 | 4.6 dk |
+| 4×4 m, 2 m engel | 367 / 500 | 4.1 dk |
+| 3×3 m, engelsiz | 493 / 500 | 1.6 dk |
+| 3×3 m, 1 m engel | **304 / 500** | 4.7 dk |
+| 3×3 m, 2 m engel | 33 / 500 | |
 
-3 kutunun bırakıldığı denemelerde ortalama süre engelsiz ~2, engelli haritasız ~3.5, engelli haritalı ~3.3 dakika. Birkaç sahalık farklar rastlantı düzeyindedir.
+**Bozulmuş koşullarda** (4×4 m, 1 m engel, 500 saha): kamera nesneleri %25 kaçırırsa 467, kalibrasyon ±%5 hatalıysa 451, ±%10 hatalıysa 414. Kalibrasyonu özenle yapmak önemli.
 
-**Uzaktan durdurma:** görevin rastgele anlarında 680 kez DURDUR denendi, 680'inde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 32 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
+**3×3 m'de** başarıyı en çok ön kenarın önündeki boşluk belirliyor: 35 cm'den azsa neredeyse hiç başaramıyor, 45 cm'den fazlaysa çoğunlukla başarıyor. Kartı buna göre koyun.
 
-**Zayıf nokta engel.** Sanal sahada ışık, parlama, eksik algılama, eğik yüzeyden dönmeyen ultrasonik ve kutuya takılan çatal **yok**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi. 3×3 m saha denenmedi.
+**Mega'nın hız sınırı:** yol planlama bilgisayarda anında biter. Mega'da tek planlamanın tipik ~0.5 s, en fazla ~1 s süreceği tahmin ediliyor (bu sırada robot durur, DURDUR çalışır). 3×3 m'de görev başına toplam ~10 s eklenebilir.
+
+**Uzaktan durdurma:** görevin rastgele anlarında 550 kez DURDUR denendi, 550'sinde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 35 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
+
+**Zayıf nokta engel.** Sanal sahada ışık, parlama, eksik algılama, eğik yüzeyden dönmeyen ultrasonik ve kutuya takılan çatal **yok**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi.
 
 ---
 
@@ -261,10 +275,15 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda, 4×4 m sanal sahada �
 | `HIZ_MANUEL` | 60 | Telefondan sürüşte en yüksek hız |
 | `BIRAKMA_ARALIK_MM` | 140 | Kutu merkezleri arası. 110-170 arasında kalmalı |
 | `SERIT_TOLERANS_MM` | 8 | Robot çizgide çok tekrar yapıyorsa artırın |
-| `ENGEL_MESAFE_CM` | 32 | Engele çok yaklaşıyorsa artırın |
+| `ENGEL_MESAFE_CM` | 32 | Engelin yeri bilinmezken: engele çok yaklaşıyorsa artırın |
+| `ENGEL_HARITALI_CM`, `ENGEL_HARITALI_DOLU_CM` | 18, 25 | Engelin yeri haritadayken (duvarlara takılmamak için daha kısa) |
 | `KACINMA_YANA_MM`, `KACINMA_ILERI_MM` | 350, 450 | Engelin etrafından dolaşma adımları |
 | `KACINMA_GERI_DOLU_MM` | 220 | Taşınan kutu dönerken engele değiyorsa artırın |
-| `ENGEL_PAY_MM` | 280 | Haritalı çalışırken engelin ucundan ne kadar açıktan geçilecek |
+| `ENGEL_PAY_MM`, `ENGEL_PAY_DOLU_MM` | 290, 430 | Yol planlarken engelden uzak durulacak mesafe (boş / kutu taşırken). Dar yerde kod kendisi %30'a kadar küçültür |
+| `DONUS_YARICAP_MM`, `DONUS_YARICAP_DOLU_MM` | 225, 370 | Dönmeden önce engelden en az bu kadar uzaklaşır. Robotunuz büyükse artırın |
+| `ALAN_BEKLEME_MM` | 320 | Alana girmeden önce durulan noktanın çizgiye uzaklığı |
+| `UC_YUKSEK_K` | 27000 | Sarı silindirin mesafe sabiti (kalibrasyon 16) |
+| `ARKA_SENSOR_VAR` | 1 | Arka sensörleri takmadıysanız 0 |
 | `ALAN_DERINLIK_MM`, `ALAN_YARI_GENISLIK_MM` | 500, 250 | Alan 50×50 cm değilse **ölçüp yazın** |
 | `ISARET_GENISLIK_MM` | 150 | Kart 15 cm değilse |
 | `KESIF_ILERI_MM` | 700 | Saha küçükse azaltın |
@@ -281,7 +300,8 @@ Ayrıntısı README'de: [Sorun giderme](README.md#sorun-giderme)
 ## 16. Bilinen riskler
 
 - **Kod gerçek robotta denenmedi.** Kalibrasyon değerleri tahmini.
-- **Engel** en zayıf nokta ([bölüm 13](#13-simülasyon-sonuçları)).
+- **Engel ve dar saha** en zayıf nokta ([bölüm 13](#13-simülasyon-sonuçları)). 3×3 m'de başarı %61.
+- **Mega'da yol planlama** bilgisayardakinden yavaş; gerçek süre ölçülmeli.
 - **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Bu durum simülasyonda yok.
 - **Duvar dibindeki kutular** zor alınır.
 - **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.

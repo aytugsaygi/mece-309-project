@@ -70,11 +70,14 @@ D.push(baglanti("04-servo", "Forklift servosu (MG996R)", [
   ["Servoyu Mega'nın 5V pininden BESLEMEYİN, kart resetlenir.", "XL4015 çıkışına, servonun yakınına 1000 µF kondansatör (+ uç 5.0 V'a)."]));
 D.push(baglanti("05-cizgi-sensoru", "Çizgi sensörleri (TCRT5000)", [
   { ad: "SOL sensör", p: [["BES", "", "VCC", "kirmizi"], ["GND", "", "GND", "siyah"], ["MEGA", "A0", "AO", "mavi"], ["BOS", "", "DO", "gri"]] },
-  { ad: "SAĞ sensör", p: [["BES", "", "VCC", "kirmizi"], ["GND", "", "GND", "siyah"], ["MEGA", "A1", "AO", "yesil"], ["BOS", "", "DO", "gri"]] }],
+  { ad: "SAĞ sensör", p: [["BES", "", "VCC", "kirmizi"], ["GND", "", "GND", "siyah"], ["MEGA", "A1", "AO", "yesil"], ["BOS", "", "DO", "gri"]] },
+  { ad: "ARKA sensör", d: "#e7f5ff", p: [["BES", "", "VCC", "kirmizi"], ["GND", "", "GND", "siyah"], ["MEGA", "A2", "AO", "mor"], ["BOS", "", "DO", "gri"]] }],
   ["DO değil AO çıkışı kullanılır. Modüldeki ayar vidasıyla oynamanız gerekmez.", "Pin sırası farklı olabilir: modülün üstündeki YAZIYA göre bağlayın."]));
 D.push(baglanti("06-ultrasonik", "Ultrasonik sensörler (HC-SR04)", [
   { ad: "SOL ön köşe", p: [["BES", "", "VCC", "kirmizi"], ["MEGA", "D22", "TRIG", "sari"], ["MEGA", "D23", "ECHO", "mavi"], ["GND", "", "GND", "siyah"]] },
-  { ad: "SAĞ ön köşe", p: [["BES", "", "VCC", "kirmizi"], ["MEGA", "D24", "TRIG", "turuncu"], ["MEGA", "D25", "ECHO", "yesil"], ["GND", "", "GND", "siyah"]] }]));
+  { ad: "SAĞ ön köşe", p: [["BES", "", "VCC", "kirmizi"], ["MEGA", "D24", "TRIG", "turuncu"], ["MEGA", "D25", "ECHO", "yesil"], ["GND", "", "GND", "siyah"]] },
+  { ad: "ARKA (ortada)", d: "#e7f5ff", p: [["BES", "", "VCC", "kirmizi"], ["MEGA", "D26", "TRIG", "mor"], ["MEGA", "D27", "ECHO", "kahve"], ["GND", "", "GND", "siyah"]] }],
+  ["Arka sensör geriye bakar: robot geri giderken çizgiye ve engele çarpmasın diye."]));
 D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)", [
   { ad: "HuskyLens", d: "#e9ecff", p: [["MEGA", "D20 SDA", "T  (yeşil kablo)", "yesil"], ["MEGA", "D21 SCL", "R  (mavi kablo)", "mavi"], ["GND", "", "−  (siyah kablo)", "siyah"], ["LM", "", "+  (kırmızı kablo)", "kirmizi"]] },
   { ad: "MPU6050", d: "#e9ecff", p: [["BES", "", "VCC", "kirmizi"], ["GND", "", "GND", "siyah"], ["MEGA", "D21 SCL", "SCL", "mavi"], ["MEGA", "D20 SDA", "SDA", "yesil"], ["BOS", "", "XDA, XCL, AD0, INT", "gri"]] }],
@@ -115,10 +118,10 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   let g = T(700, 48, "Sistemin genel görünümü", { h: "middle", b: 36, k: 700 });
   g += K(520, 110, 360, 760, "#e3f4f6", "#0b7285", 18, 4) + T(700, 150, "ARDUINO MEGA 2560", { h: "middle", b: 28, k: 700, r: "#0b7285" });
   const s = (y, ad, alt, pin, sol, renk) => { const x = sol ? 40 : 1060; g += K(x, y, 300, 84, sol ? "#fff9db" : "#e7f5e9") + T(x + 150, y + 30, ad, { h: "middle", b: 22, k: 700 }) + T(x + 150, y + 60, alt, { h: "middle", b: 17, r: "#495057" }); g += sol ? C(`M340 ${y + 42} H518`, renk, 7) : C(`M882 ${y + 42} H1058`, renk, 7); g += T(sol ? 536 : 864, y + 42, pin, { h: sol ? "start" : "end", b: 20, k: 700 }); };
-  s(190, "HuskyLens", "kamera (I2C)", "D20, D21", 1, R.yesil); s(300, "MPU6050", "jiroskop (I2C)", "D20, D21", 1, R.yesil); s(410, "TCRT5000 × 2", "çizgi sensörü", "A0, A1", 1, R.mavi); s(520, "HC-SR04 × 2", "engel ve duvar", "D22 - D25", 1, R.mor); s(630, "LM393 × 2", "enkoder", "D2, D3", 1, R.sari);
+  s(190, "HuskyLens", "kamera (I2C)", "D20, D21", 1, R.yesil); s(300, "MPU6050", "jiroskop (I2C)", "D20, D21", 1, R.yesil); s(410, "TCRT5000 × 3", "çizgi: 2 önde, 1 arkada", "A0, A1, A2", 1, R.mavi); s(520, "HC-SR04 × 3", "2 önde, 1 arkada", "D22 - D27", 1, R.mor); s(630, "LM393 × 2", "enkoder", "D2, D3", 1, R.sari);
   s(190, "L298N + 2 motor", "sürüş", "D5 - D10", 0, R.turuncu); s(300, "MG996R", "çatal", "D11", 0, R.kirmizi); s(410, "Durum LED'i", "kart üstünde", "D13", 0, R.gri); s(520, "Wemos D1 mini", "telefon kumandası", "D18, D19", 0, R.mor);
   g += K(1060, 690, 300, 84, "#efe9ff", "#5f3dc4") + T(1210, 718, "iPhone", { h: "middle", b: 22, k: 700 }) + T(1210, 748, "Chrome: http://192.168.4.1", { h: "middle", b: 18 }) + C("M1210 612 V684", R.mor, 4, 'stroke-dasharray="4 14"') + T(1230, 648, "WiFi", { h: "start", b: 18, k: 700, r: R.mor });
-  g += T(700, 800, "Kullanılmayan: D4, D12 (kamera", { h: "middle", b: 17, r: "#495057" }) + T(700, 824, "servosu için ayrıldı), D26-D53", { h: "middle", b: 17, r: "#495057" });
+  g += T(700, 800, "Kullanılmayan: D4, D12 (kamera", { h: "middle", b: 17, r: "#495057" }) + T(700, 824, "servosu için ayrıldı), D28-D53", { h: "middle", b: 17, r: "#495057" });
   D.push(["00-genel", 1400, 900, g]);
 })();
 (function () { // Yerleşim
@@ -129,9 +132,10 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   g += `<g transform="rotate(-15 245 345)">${K(205, 325, 70, 34, "#d0ebff")}</g><g transform="rotate(15 455 345)">${K(425, 325, 70, 34, "#d0ebff")}</g>`;
   g += C("M225 320 L120 190 M225 320 L215 170", R.mavi, 2, 'stroke-dasharray="6 8"') + C("M475 320 L580 190 M475 320 L485 170", R.mavi, 2, 'stroke-dasharray="6 8"');
   g += `<circle cx="290" cy="385" r="12" fill="${R.yesil}"/><circle cx="410" cy="385" r="12" fill="${R.yesil}"/>` + C("M290 385 H410", R.yesil, 2, 'stroke-dasharray="5 6"') + T(350, 368, "~10 cm", { h: "middle", b: 15, r: R.yesil });
-  g += K(315, 410, 70, 44, "#7b3fb5") + T(350, 432, "kamera", { h: "middle", b: 15, r: "#fff" }) + K(320, 470, 60, 40, "#5f3dc4") + T(350, 490, "MPU", { h: "middle", b: 15, r: "#fff" }) + K(265, 560, 170, 70, "#fff3bf") + T(350, 595, "piller (arkada)", { h: "middle", b: 17 }) + `<circle cx="350" cy="675" r="20" fill="#adb5bd" stroke="#343a40" stroke-width="3"/>` + T(350, 735, "sarhoş teker", { h: "middle", b: 17 });
+  g += K(315, 410, 70, 44, "#7b3fb5") + T(350, 432, "kamera", { h: "middle", b: 15, r: "#fff" }) + K(320, 470, 60, 40, "#5f3dc4") + T(350, 490, "MPU", { h: "middle", b: 15, r: "#fff" }) + K(265, 560, 170, 70, "#fff3bf") + T(350, 595, "piller (arkada)", { h: "middle", b: 17 }) + `<circle cx="285" cy="680" r="20" fill="#adb5bd" stroke="#343a40" stroke-width="3"/>` + T(260, 735, "sarhoş teker", { h: "middle", b: 17 });
   g += C("M197 770 V795 M503 770 V795 M197 782 H503", R.kirmizi, 3) + T(350, 808, "TEKER_ARASI_MM (tekerlerin orta çizgileri arası)", { h: "middle", b: 16, r: R.kirmizi, k: 700 });
   g += T(40, 345, "HC-SR04", { b: 17, k: 700, r: R.mavi }) + T(40, 367, "15° dışa", { b: 15, r: R.mavi }) + T(590, 345, "HC-SR04", { b: 17, k: 700, r: R.mavi }) + T(590, 385, "● TCRT5000", { b: 17, k: 700, r: R.yesil });
+  g += `<circle cx="350" cy="645" r="12" fill="${R.yesil}"/>` + K(325, 705, 50, 28, "#d0ebff") + T(470, 646, "arka TCRT5000", { b: 16, k: 700, r: R.yesil }) + T(470, 720, "arka HC-SR04", { b: 16, k: 700, r: R.mavi });
   g += T(1050, 100, "YANDAN GÖRÜNÜŞ", { h: "middle", b: 24, k: 700 }) + C("M760 600 H1370", "#343a40", 4) + T(800, 630, "zemin", { b: 16 }) + T(1330, 132, "ÖN", { h: "end", b: 18, r: "#495057" });
   g += K(830, 470, 290, 60, "#f1f3f5") + `<circle cx="1000" cy="530" r="68" fill="#343a40"/><circle cx="1000" cy="530" r="14" fill="#fff"/><circle cx="860" cy="572" r="26" fill="#adb5bd" stroke="#343a40" stroke-width="3"/>` + K(840, 400, 110, 66, "#fff3bf") + T(895, 433, "piller", { h: "middle", b: 17 });
   g += K(1085, 250, 26, 220, "#dee2e6") + K(1070, 215, 64, 46, "#7b3fb5") + T(1102, 238, "kamera", { h: "middle", b: 14, r: "#fff" }) + C("M1134 245 L1360 330 M1134 250 L1290 560", "#7b3fb5", 2, 'stroke-dasharray="6 8"');
@@ -142,15 +146,17 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   D.push(["09-yerlesim", 1400, 840, g]);
 })();
 (function () { // Alan ve engel
-  let g = T(700, 46, "Bırakma alanı, mavi kart ve engel şeridi", { h: "middle", b: 36, k: 700 });
+  let g = T(700, 46, "Bırakma alanı, mavi kart, engel şeridi ve silindirler", { h: "middle", b: 36, k: 700 });
   g += T(340, 100, "ALAN (üstten)", { h: "middle", b: 24, k: 700 }) + K(140, 210, 400, 400, "#fff", "#111", 0, 16) + K(270, 176, 140, 18, R.mavi, R.mavi, 2) + T(340, 152, "mavi kart: arka kenarın ortasında", { h: "middle", b: 18, k: 700, r: R.mavi });
   [[198, "3"], [300, "2"], [402, "1"]].forEach(([x, n]) => g += K(x, 490, 80, 80, "#ffa8a8", R.kirmizi, 2) + T(x + 40, 530, n, { h: "middle", b: 26, k: 700 }));
   g += T(289, 470, "4 cm", { h: "middle", b: 15 }) + T(391, 470, "4 cm", { h: "middle", b: 15 }) + T(340, 400, "~50 × 50 cm, siyah bant", { h: "middle", b: 19 }) + T(340, 428, "kutular bu sırayla dizilir", { h: "middle", b: 17, r: "#495057" });
-  g += C("M340 740 V640", R.yesil, 8) + `<path d="M340 622 L322 652 L358 652 Z" fill="${R.yesil}"/>` + T(340, 762, "robot hep ön kenardan, dik gelir", { h: "middle", b: 19, k: 700, r: R.yesil }) + T(580, 602, "ön kenar", { b: 17 });
+  g += C("M340 740 V640", R.yesil, 8) + `<path d="M340 622 L322 652 L358 652 Z" fill="${R.yesil}"/>` + T(340, 762, "robot hep ön kenardan, dik gelir", { h: "middle", b: 19, k: 700, r: R.yesil }) + T(340, 790, "ön kenarın önünde en az 1 m boşluk olsun, engele bakmasın", { h: "middle", b: 17, k: 700, r: "#a61e1e" }) + T(580, 602, "ön kenar", { b: 17 });
   g += T(1050, 90, "KART (önden)", { h: "middle", b: 24, k: 700 }) + K(930, 140, 240, 160, R.mavi, R.mavi, 4) + T(1050, 220, "MAT MAVİ", { h: "middle", b: 26, k: 700, r: "#fff" }) + K(1040, 300, 20, 150, "#868e96") + C("M800 450 H1330", "#343a40", 4) + C("M930 122 H1170", "#343a40", 2) + K(1012, 110, 76, 24, "#fff", "#fff") + T(1050, 122, "15 cm", { h: "middle", b: 17, k: 700 }) + T(1190, 220, "10 cm", { b: 18, k: 700 }) + C("M900 300 V450", "#343a40", 2) + T(890, 375, "13 cm (kutudan yüksek)", { h: "end", b: 17, k: 700 });
   g += K(1180, 325, 125, 125, "#ffa8a8", R.kirmizi, 2) + T(1242, 388, "kutu 10 cm", { h: "middle", b: 17 }) + T(1050, 478, "Arka yüzü mavi OLMASIN. Parlak karton kullanmayın.", { h: "middle", b: 18, k: 600, r: "#a61e1e" });
-  g += T(1050, 560, "ENGEL (üstten)", { h: "middle", b: 24, k: 700 }) + K(780, 600, 540, 56, "#d9b38c", "#7a4a1f") + K(780, 616, 540, 24, R.yesil, R.yesil, 2) + T(1050, 628, "üstünde boydan boya MAT YEŞİL şerit", { h: "middle", b: 17, k: 700, r: "#fff" }) + T(1050, 690, "HuskyLens:  ID1 kırmızı kutu, ID2 mavi kart, ID3 yeşil şerit", { h: "middle", b: 20, k: 700 });
-  D.push(["10-alan-ve-engel", 1400, 800, g]);
+  g += T(1050, 560, "ENGEL (üstten)", { h: "middle", b: 24, k: 700 }) + K(800, 600, 500, 56, "#d9b38c", "#7a4a1f") + K(840, 616, 420, 24, R.yesil, R.yesil, 2) + T(1050, 628, "üstünde MAT YEŞİL şerit", { h: "middle", b: 17, k: 700, r: "#fff" });
+  [800, 1300].forEach(x => g += `<circle cx="${x}" cy="628" r="34" fill="#ffd43b" stroke="#a37b00" stroke-width="3"/>`);
+  g += T(1050, 700, "iki uçta SARI silindir: çap ~8 cm, yükseklik 10 cm, her yönden aynı görünür", { h: "middle", b: 17, k: 700 }) + T(1050, 740, "HuskyLens: ID1 kırmızı kutu, ID2 mavi kart, ID3 yeşil şerit, ID4 sarı silindir", { h: "middle", b: 19, k: 700 });
+  D.push(["10-alan-ve-engel", 1400, 820, g]);
 })();
 (function () { // Akış
   let g = T(700, 46, "Robot görevi nasıl yapıyor", { h: "middle", b: 36, k: 700 });

@@ -27,6 +27,11 @@
 #define JIROSKOP_VAR 1
 #endif
 
+// Arka sensörler (geri giderken çizgi ve engel görmek için): 1 takılı, 0 yok
+#ifndef ARKA_SENSOR_VAR
+#define ARKA_SENSOR_VAR 1
+#endif
+
 // ---------------------------------------------------------------------
 // PİNLER (Arduino Mega 2560)
 // ---------------------------------------------------------------------
@@ -54,9 +59,14 @@ const uint8_t PIN_US_SOL_ECHO = 23;
 const uint8_t PIN_US_SAG_TRIG = 24;
 const uint8_t PIN_US_SAG_ECHO = 25;
 
+// Arka HC-SR04 (ortada, geriye bakar)
+const uint8_t PIN_US_ARKA_TRIG = 26;
+const uint8_t PIN_US_ARKA_ECHO = 27;
+
 // TCRT5000 çizgi sensörleri - modülün AO (analog) çıkışı
 const uint8_t PIN_IR_SOL = A0;
 const uint8_t PIN_IR_SAG = A1;
+const uint8_t PIN_IR_ARKA = A2;  // arkada, ortada
 
 // D1 mini:            Serial1 -> D18 (TX1), D19 (RX1)
 // HuskyLens, MPU6050: I2C     -> D20 (SDA), D21 (SCL)
@@ -87,6 +97,9 @@ const float KP_DUZ = 150.0;
 const float TEKER_CAP_MM   = 65.0;   // KALİBRE: 500 mm ileri testinde düzeltin
 const float TEKER_ARASI_MM = 150.0;  // KALİBRE: tekerlerin yere değdiği noktalar arası
 const float CIZGI_ONDE_MM  = 90.0;   // ÖLÇÜN: teker ekseninden çizgi sensörlerine
+const float US_ONDE_MM     = 80.0;   // ÖLÇÜN: teker ekseninden ön ultrasoniklere
+const float US_YANDA_MM    = 95.0;   // ÖLÇÜN: orta eksenden ön ultrasoniklere
+const int   US_ACI_DERECE  = 15;     // ön ultrasoniklerin dışa açısı
 const float KAMERA_ONDE_MM = 40.0;   // ÖLÇÜN: teker ekseninden kameraya (öndeyse +)
 const int   ENK_DELIK      = 20;
 // CHANGE kesmesiyle her delik 2 sayım verir -> tur başına 40 sayım (~5 mm)
@@ -120,6 +133,10 @@ const int IR_ESIK_FARK = 150;     // KALİBRE: 0-1023 ölçeğinde
 // ULTRASONİK
 // ---------------------------------------------------------------------
 const int ENGEL_MESAFE_CM = 32;            // bundan yakın = engel (çataldaki kutu sensörden ~17 cm öndedir)
+const int ENGEL_HARITALI_CM = 18;          // engelin yeri haritadaysa bu yeter (duvarlara takılmayalım)
+const int ENGEL_HARITALI_DOLU_CM = 25;     // kutu taşırken (çataldaki kutu sensörden ~17 cm önde)
+const int ENGEL_ACIL_CM   = 13;            // bu kadar yakınsa haritaya bakmadan dur
+const int ARKA_MESAFE_CM  = 10;            // geri giderken bundan yakın = dur
 const int TASIMA_KOR_CM   = 12;            // kutu taşırken bundan yakını yoksay (kutunun yankısı)
 const unsigned long US_ZAMAN_ASIMI_US = 6000;  // ~1 m
 
@@ -129,6 +146,7 @@ const unsigned long US_ZAMAN_ASIMI_US = 6000;  // ~1 m
 const uint8_t KUTU_ID   = 1;     // ID1 = kırmızı kutu
 const uint8_t ISARET_ID = 2;     // ID2 = bırakma alanındaki mavi kart
 const uint8_t ENGEL_ID  = 3;     // ID3 = engelin üstündeki yeşil şerit
+const uint8_t UC_ID     = 4;     // ID4 = engelin iki ucundaki sarı silindirler
 const int KAMERA_ORTA_X = 160;   // görüntü 320x240
 
 // Engel şeridi: alt kenarı görüntüde bu y değerinden aşağıdaysa engel yakın sayılır
@@ -150,6 +168,7 @@ const unsigned long HEDEF_KAYIP_MS = 400;
 const float KUTU_MESAFE_K   = 27000.0;
 const float ISARET_MESAFE_K = 41000.0;
 const float ISARET_YUKSEK_K = 27000.0;    // KALİBRE: kartın yükseklik_px * mesafe_mm (çapraz bakışta da doğru)
+const float UC_YUKSEK_K     = 27000.0;    // KALİBRE: silindirin yükseklik_px * mesafe_mm
 const float ISARET_GENISLIK_MM = 150.0;   // mavi kartın gerçek genişliği
 const float KAMERA_DERECE_PIKSEL = 0.19;  // KALİBRE: yatay görüş açısı / 320
 
@@ -190,11 +209,25 @@ const unsigned long GOREV_SURESI_MS = 600000UL;  // 10 dakika
 const int ALAN_DERINLIK_MM   = 500;   // bırakma alanının ön çizgiden arkaya uzunluğu
 const int ALAN_YARI_GENISLIK_MM = 250;
 const int ALAN_PAY_MM        = 120;   // alana bu kadar yakın kırmızılar "bırakılmış kutu" sayılır
-const int ALAN_BEKLEME_MM    = 450;   // alana yaklaşmadan önce durulan nokta (çizgiden uzaklık)
-const int KART_KARSI_MM      = 1100;  // ilk gelişte karta bu kadar kala karşısına geç
+const int ALAN_BEKLEME_MM    = 320;   // alana yaklaşmadan önce durulan nokta (çizgiden uzaklık)
+const int KART_KARSI_MM      = 850;   // ilk gelişte karta bu kadar kala karşısına geç
 const int KUTU_BEKLEME_MM    = 450;   // haritadaki kutuya bu kadar kala kamerayla ara
 const int ENGEL_KAYIT_ONDE_MM = 250;  // engel ucu kaydedilirken uç, teker ekseninin bu kadar önünde
-const int ENGEL_PAY_MM       = 280;   // engelin ucundan bu kadar açıktan dolaş
+const int DONUS_YARICAP_MM   = 225;   // boşken dönmek için engelden gereken uzaklık (teker ekseninden)
+const int DONUS_YARICAP_DOLU_MM = 370; // kutu taşırken
+const int ENGEL_PAY_MM       = 290;   // boşken engelden uzak durulacak mesafe (teker ekseninden)
+const int ENGEL_PAY_DOLU_MM  = 430;   // kutu taşırken (çataldaki kutu dönerken geniş yer tarar)
+const int CISIM_PAY_MM       = 240;   // kutu gibi küçük cisimlerden uzak durulacak mesafe
+const int CISIM_PAY_DOLU_MM  = 310;   // kutu taşırken
+const int US_CISIM_PAY_MM    = 170;   // ultrasoniğin gördüğü nokta ve sınır için (boş / dolu)
+const int US_CISIM_PAY_DOLU_MM = 215;
+const int ALAN_CEMBER_MM     = 470;   // bırakma alanının ortasından uzak durulacak mesafe
+const uint8_t CISIM_HAFIZA   = 6;     // ultrasoniğin gördüğü, haritada olmayan cisimler
+const unsigned long CISIM_OMUR_MS = 45000;
+const uint8_t HARITA_KUTU    = 6;     // hatırlanan en fazla kutu
+const int UC_MIN_YUKSEKLIK   = 13;    // daha küçük görünen silindirin mesafesi güvenilmez (piksel)
+const float DUZELT_KONUM     = 0.06;  // bilinen işaretleri gördükçe odometriyi düzeltme oranı
+const float DUZELT_ACI       = 0.06;
 const int NOKTA_TOLERANS_MM  = 100;
 
 // ---------------------------------------------------------------------

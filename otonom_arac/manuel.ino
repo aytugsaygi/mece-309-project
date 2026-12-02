@@ -32,6 +32,7 @@ void kontroluAl() {
   motorYaz(PIN_SOL_PWM, PIN_SOL_IN1, PIN_SOL_IN2, 0, false);
   motorYaz(PIN_SAG_PWM, PIN_SAG_IN3, PIN_SAG_IN4, 0, false);
   kameraEngelKullan = true;
+  engelIcindeyiz = 0;
   if (gorevBasladi) duraklatildi = true;
   Serial.println(F("[TELEFON] durduruldu"));
   longjmp(kesmeNoktasi, 1);

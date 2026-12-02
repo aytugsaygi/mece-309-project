@@ -40,7 +40,7 @@ unsigned long gorevBaslangicMs = 0;
 unsigned long sonGorulmeMs = 0;
 unsigned long sonIsaretYakinMs = 0;
 int sonGorulenHata = 0;      // hedef en son görüntünün neresindeydi (+ sağ, - sol)
-uint8_t alanHataSayaci = 0, seritDenemesi = 0;
+uint8_t alanHataSayaci = 0, seritDenemesi = 0, alanDuzeltme = 0;
 float kesifX[KESIF_HAFIZA], kesifY[KESIF_HAFIZA];
 uint8_t kesifAdedi = 0;
 int8_t taramaYonu = 1;       // her taramada değişir: hep aynı yöne dönmek açı hatası biriktirir
@@ -85,10 +85,21 @@ bool kartKarsida = false;            // kartın karşısına geçildi
 bool alanHizali = false;             // ön çizgiye hizalanıldı, aşağıdakiler kesin
 float alanOnX = 0, alanOnY = 0;      // alanın ön çizgisinin ortası
 float alanTeta = 0;                  // alana dik bakış yönü
-HaritaKutu haritaKutu[KUTU_SAYISI];
+HaritaKutu haritaKutu[HARITA_KUTU];
 uint8_t haritaKutuAdedi = 0;
 bool engelUcVar[2] = {false, false};
 float engelX[2] = {0, 0}, engelY[2] = {0, 0};
+uint8_t engelUcSayi[2] = {0, 0};     // kaç kez ölçüldü
+float cisimX[CISIM_HAFIZA], cisimY[CISIM_HAFIZA];   // ultrasoniğin gördüğü cisimler
+unsigned long cisimMs[CISIM_HAFIZA] = {0};
+float payCarpan = 1;                 // dar yerde yol bulunamazsa güvenlik payı küçültülür
+uint8_t cisimSira = 0;
+bool hedefSecili = false;            // peşinde olduğumuz kutu: yolda hedef değiştirmeyelim
+float hedefX = 0, hedefY = 0;
+uint8_t ucAramaSayisi = 0;
+bool ilkTaramaYapildi = false;
+uint8_t ucUyumsuz = 0;
+uint8_t engelIcindeyiz = 0;
 
 // Telefon
 unsigned long sonManuelMs = 0, sonTelemetriMs = 0, sonKameraDenemeMs = 0;
@@ -96,7 +107,9 @@ uint8_t telemetriSira = 0;
 int sonSiraNo = -1;
 
 // Sensör önbellekleri
-int irZeminSol = 0, irZeminSag = 0;
+int irZeminSol = 0, irZeminSag = 0, irZeminArka = 0;
+int usArkaCm = 999;
+unsigned long usArkaMs = 0;
 bool sonCizgiSol = false, sonCizgiSag = false;
 int usSolCm = 999, usSagCm = 999;
 unsigned long usSonOlcumMs = 0;
@@ -108,6 +121,7 @@ Blok kutular[MAKS_KUTU];
 uint8_t kutuAdedi = 0;
 Blok isaret;
 Blok engelBlok;              // engel şeridi (görüntüdeki en büyüğü)
+Blok ucBlok;                 // son görülen sarı silindir (kalibrasyon için)
 Blok hedef;                  // en son seçilen kutu veya işaret
 unsigned long sonKameraMs = 0;
 bool kameraEngelKullan = true;
@@ -213,16 +227,20 @@ const __FlashStringHelper* durumAdi(Durum d) {
 // tam turda bulamazsa ileri keşfe çık.
 void kutuAraDurumu() {
   catalIndir();   // boşken çatal hep aşağıda, kutuya hazır
+  hedefSecili = false;
+  if (!ilkTaramaYapildi) {      // önce etrafa bir kez bak: kutular, kart ve engelin uçları haritaya girsin
+    ilkTaramaYapildi = true;
+    etrafiHaritala(360);
+  }
   int i = siradakiHaritaKutusu();
   if (i >= 0) {
-    haritaKutu[i].bakildi = true;
-    float dx = haritaKutu[i].x - odoX, dy = haritaKutu[i].y - odoY;
-    float mesafe = sqrt(dx * dx + dy * dy);
-    if (mesafe > KUTU_BEKLEME_MM) {
-      float oran = (mesafe - KUTU_BEKLEME_MM) / mesafe;
-      noktayaGit(odoX + dx * oran, odoY + dy * oran);
-    }
-    yoneDon(atan2(haritaKutu[i].y - odoY, haritaKutu[i].x - odoX), HIZ_DONUS);
+    float kx = haritaKutu[i].x, ky = haritaKutu[i].y;
+    haritaKutu[i].bakildi = true;        // bulunamazsa bir daha gelme (görülürse yeniden eklenir)
+    kutununOnuneGit(kx, ky);
+    yoneDon(atan2(ky - odoY, kx - odoX), HIZ_DONUS);
+    hedefSecili = true;
+    hedefX = kx;
+    hedefY = ky;
     if (cevreyeBak(true, 60)) {
       durumDegistir(KUTUYA_YAKLAS);
       return;
@@ -241,7 +259,7 @@ int siradakiHaritaKutusu() {
   float enYakin = 1e9;
   for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
     if (haritaKutu[i].bakildi) continue;
-    float d = sq(haritaKutu[i].x - odoX) + sq(haritaKutu[i].y - odoY);
+    float d = yolUzunlugu(haritaKutu[i].x, haritaKutu[i].y);
     if (d < enYakin) {
       enYakin = d;
       enIyi = i;
@@ -262,6 +280,27 @@ void kutuyaYaklasDurumu() {
   sonGorulmeMs = millis();
   int hata = hedef.x - KAMERA_ORTA_X;
   sonGorulenHata = hata;
+
+  // Kutuyla aramızda bilinen engel varsa üstüne gitme, etrafından dolaş
+  if (hedef.w < KUTU_US_KAPAT_GENISLIK && engelBiliniyor()) {
+    float kx, ky;
+    blokKonumu(hedef, KUTU_MESAFE_K, kx, ky);
+    if (parcaEngel(odoX, odoY, kx, ky) < 150 && noktaEngel(kx, ky) > 100) {
+      fren();
+      kutununOnuneGit(kx, ky);
+      yoneDon(atan2(ky - odoY, kx - odoX), HIZ_DONUS);
+      sonGorulmeMs = millis();
+      if (++kacisSayaci >= 4) {
+        kacisSayaci = 0;
+        kesifYap();
+      }
+      hedefSecili = true;
+      hedefX = kx;
+      hedefY = ky;
+      if (!cevreyeBak(true, 45)) durumDegistir(KUTU_ARA);
+      return;
+    }
+  }
 
   if (hedef.w >= KUTU_YAKIN_GENISLIK) {
     dur();
@@ -284,7 +323,16 @@ void kutuyaYaklasDurumu() {
   }
   // Kutu yakındayken ultrasonik kutunun kendisini görür, yoksay
   if (!yakin && engelVarMi()) {
-    engeldenKac();
+    float kx, ky;
+    blokKonumu(hedef, KUTU_MESAFE_K, kx, ky);
+    engeliIsle();
+    if (++kacisSayaci >= 4) {          // bu kutuya yol bulamıyoruz, sonra deneriz
+      kacisSayaci = 0;
+      haritadanKutuSil(kx, ky);
+      kesifYap();
+    } else {
+      haritayaKutuEkle(kx, ky);
+    }
     durumDegistir(KUTU_ARA);
     return;
   }
@@ -330,6 +378,7 @@ void kutuAlDurumu() {
     return;
   }
 
+  haritadanKutuSil(odoX + 330 * cos(odoTeta), odoY + 330 * sin(odoTeta));
   tasimaAyarla(true);       // kutunun çatalda olduğu doğrulanmadan "taşıyor" denmez
   durumDegistir(ALAN_ARA);
 }
@@ -361,6 +410,13 @@ void alanAraDurumu() {
       return;
     }
     yoneDon(alanTeta, HIZ_DONUS);
+    // Odometri kaymışsa kart burada beklenen yerde değildir: konumu karta göre düzelt
+    if (cevreyeBak(false, 60)) {
+      float ox = odoX, oy = odoY;
+      if (karttanKonumBul() && sq(odoX - ox) + sq(odoY - oy) > 100.0 * 100.0 && ++alanDuzeltme <= 2) return;
+    }
+    alanDuzeltme = 0;
+    yoneDon(alanTeta, HIZ_DONUS);
     float hata;
     if (seritHatasi(serit, hata)) {        // kart görünmüyorsa odometriye güven
       yanalDuzelt(serit - hata);
@@ -370,6 +426,12 @@ void alanAraDurumu() {
     return;
   }
   if (alanBiliniyor) {
+    // Kartla aramızda engel varsa önce yolun açıldığı noktaya geç
+    if (engelBiliniyor() && parcaEngel(odoX, odoY, alanX, alanY) < engelPayi() * 0.7) {
+      float ux, uy;
+      araNoktaBul(alanX, alanY, ux, uy);
+      noktayaGit(ux, uy);
+    }
     yoneDon(atan2(alanY - odoY, alanX - odoX), HIZ_DONUS);
     if (cevreyeBak(false, 60)) {
       durumDegistir(ALANA_YAKLAS);
@@ -501,7 +563,17 @@ void alanaYaklasDurumu() {
   sonGorulmeMs = millis();
 
   if (!alanYakin && engelVarMi()) {
-    engeldenKac();
+    engeliIsle();
+    // Kartın önüne planlı yoldan git
+    float d = sqrt(sq(alanX - odoX) + sq(alanY - odoY));
+    float oran = max((float)0.0, d - 1000) / max((float)1.0, d);
+    if (!noktayaGit(odoX + (alanX - odoX) * oran, odoY + (alanY - odoY) * oran)) kesifYap();
+    durumDegistir(ALAN_ARA);
+    return;
+  }
+
+  if (!alanYakin && engelBiliniyor() && parcaEngel(odoX, odoY, alanX, alanY) < 160) {
+    fren();
     durumDegistir(ALAN_ARA);
     return;
   }
@@ -517,7 +589,12 @@ void alanaYaklasDurumu() {
 // Alana varılamadı: geri çekil, yeniden dene. Üç kez olursa haritadaki yer yanlıştır.
 void alanBasarisiz() {
   git(-250, HIZ_YAVAS, false, false);
-  if (++alanHataSayaci >= 3) {
+  // Haritayı atma: kartı bul, konumu karta göre düzelt. Harita atılırsa robot alanın ortasına
+  // gelip bırakılmış kutulara çarpabilir.
+  if (++alanHataSayaci < 6) {
+    if (tara(false, 360 - TARAMA_ADIM_DERECE, taramaYonu = -taramaYonu)) karttanKonumBul();
+    else kesifYap();
+  } else {
     alanHataSayaci = 0;
     alanHizali = false;
     Serial.println(F("Alanin yeri kayboldu, yeniden aranacak"));
@@ -645,6 +722,18 @@ bool tara(bool kutuAraniyor, int toplamDerece, int yon) {
   return false;
 }
 
+// Dönerek etrafa bak: görülen kutular, kart ve engel uçları haritaya girer
+void etrafiHaritala(int derece) {
+  for (int d = 0; d < derece; d += TARAMA_ADIM_DERECE) {
+    bekle(TARAMA_BEKLEME_MS);
+    for (uint8_t i = 0; i < 3; i++) {
+      kameraGuncelle();
+      bekle(20);
+    }
+    don(TARAMA_ADIM_DERECE, HIZ_TARAMA);
+  }
+}
+
 // Önce karşıya, görünmüyorsa iki yana 'aci' derece bak
 bool cevreyeBak(bool kutuAraniyor, int aci) {
   bekle(TARAMA_BEKLEME_MS);
@@ -664,32 +753,38 @@ bool hedefGoruluyor(bool kutuAraniyor) {
   return false;
 }
 
-// Hiçbir şey görünmüyorsa, daha önce bakılmamış tarafa ilerle. Bakılan yerler ve
-// gidilemeyen noktalar hatırlanır; 12 yönden bunlara en uzak düşeni seçilir.
+// Hiçbir şey görünmüyorsa, daha önce bakılmamış bir yere planlı yoldan git. Bakılan yerler
+// ve gidilemeyen noktalar hatırlanır; çevredeki adaylardan bunlara en uzak düşeni seçilir.
 void kesifYap() {
   odometriGuncelle();
   kesifNoktasiEkle(odoX, odoY);
-  float enIyi = -1, yon = odoTeta;
-  for (int i = 0; i < 12; i++) {
-    float t = odoTeta + i * 30 * DEG_TO_RAD;
-    float x = odoX + KESIF_ILERI_MM * cos(t), y = odoY + KESIF_ILERI_MM * sin(t);
+  float enIyi = -1, hx = odoX, hy = odoY;
+  float gerek = kutuTasiniyor ? DONUS_YARICAP_DOLU_MM - 40 : DONUS_YARICAP_MM;
+  for (uint8_t i = 0; i < 36; i++) {
+    float t = odoTeta + (i % 12) * 30 * DEG_TO_RAD;
+    float u = i < 12 ? KESIF_ILERI_MM : i < 24 ? KESIF_ILERI_MM * 0.6 : KESIF_ILERI_MM * 1.6;
+    float x = odoX + u * cos(t), y = odoY + u * sin(t);
+    if (noktaEngel(x, y) < gerek || alandaMi(x, y)) continue;
     float enYakin = 1e9;
     for (uint8_t k = 0; k < kesifAdedi; k++) {
       enYakin = min(enYakin, sqrt(sq(kesifX[k] - x) + sq(kesifY[k] - y)));
     }
-    if (alandaMi(x, y) || yolEngelliMi(odoX, odoY, x, y, 180)) enYakin *= 0.2;
+    for (uint8_t k = 0; k < CISIM_HAFIZA; k++) {       // az önce çizgi ya da cisim gördüğümüz yere gitme
+      if (cisimMs[k] == 0 || millis() - cisimMs[k] > CISIM_OMUR_MS) continue;
+      enYakin = min(enYakin, (float)1.2 * sqrt(sq(cisimX[k] - x) + sq(cisimY[k] - y)));
+    }
+    if (parcaEngel(odoX, odoY, x, y) < gerek) enYakin *= 0.75;   // dolaşmak gerekecek
     if (enYakin > enIyi) {
       enIyi = enYakin;
-      yon = t;
+      hx = x;
+      hy = y;
     }
   }
-  float hx = odoX + KESIF_ILERI_MM * cos(yon), hy = odoY + KESIF_ILERI_MM * sin(yon);
-  yoneDon(yon, HIZ_DONUS);
-  HareketSonuc s = git(KESIF_ILERI_MM, HIZ_NORMAL, true, true);
-  if (s == TAMAM) return;
-  kesifNoktasiEkle(hx, hy);          // oraya gidilemiyor
-  if (s == CIZGI) cizgidenKac();
-  else engeldenKac();
+  if (enIyi < 0) {                     // sıkıştık: olduğumuz yerden uzaklaşmayı dene
+    engeldenKac();
+    return;
+  }
+  if (!noktayaGit(hx, hy)) kesifNoktasiEkle(hx, hy);
 }
 
 void kesifNoktasiEkle(float x, float y) {
@@ -717,6 +812,12 @@ void cizgidenKac() {
 
 // Engelin yanından dolaş: yana çekil, eski yöne dön, yol açıldıysa ileri geçip engeli arkada bırak.
 void engeldenKac() {
+  // Gördüğümüz, haritadaki engelse körlemesine dolaşma: geri çekil, yolu planlayan çağıran devam etsin
+  if (engelBiliniyor() && noktaEngel(odoX + 280 * cos(odoTeta), odoY + 280 * sin(odoTeta)) < 220) {
+    fren();
+    git(-(kutuTasiniyor ? KACINMA_GERI_DOLU_MM : KACINMA_GERI_MM), HIZ_NORMAL, false, false);
+    return;
+  }
   // Az önce de kaçtıysak aynı tarafa devam et: yoksa uzun engelin önünde gidip geliriz.
   // Değilse kamera şeridi görüyorsa görüntüde daha çok boşluk kalan tarafa (çubuğun yakın ucu),
   // görmüyorsa ultrasoniğin daha uzak ölçtüğü tarafa dön.
