@@ -6,6 +6,41 @@ Robot rastgele bir noktadan başlar, 3 kırmızı kutuyu kamerayla bulur, forkli
 
 **Önemli:** depo herkese açık. `wifi_kumanda.ino` içindeki WiFi şifresini yüklemeden önce değiştirin ve kendi şifrenizi GitHub'a göndermeyin.
 
+## ✅ Yapmanız gerekenler
+
+Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümünde. Bu liste, hiçbir şeyi unutmamanız için.
+
+**Hocaya sorun (cevaba göre nereye zaman harcayacağınız değişir)**
+- [ ] Saha 3×3 m mi, 4×4 m mi? Bırakma alanı nerede duracak?
+- [ ] Engelin ölçüsü ve yüksekliği ne? (Mail: 1 m × 5-10 cm. 19 Kasım tarihli Word dosyası: 1-2 m × 10-20 cm.)
+- [ ] Telefonla manuel haritalama süreye dahil mi, robot sonra başka yere taşınacak mı?
+- [ ] Uzaktan kumandanın serbest olduğunu mailde yazılı olarak teyit etsin.
+
+**Hazırlayacaklarınız**
+- [ ] Mat mavi kart, 15 × 10 cm, ayaklı: alanın arka kenarının ortasına, dik ([8. aşama](#8-huskylensi-eğitin))
+- [ ] Mat yeşil şerit: engelin üstüne
+- [ ] **İki sarı silindir** (~8 cm çap, 10 cm boy; sarı kâğıt sarılı rulo ya da bardak): engelin iki ucuna
+- [ ] **Kartı, önündeki kenarda en az 1 m boşluk kalacak şekilde koyun.** Kartın karşısındaki kenar "ön kenar"dır ve robot kutuları oraya dizer. Ön kenar engele ya da duvara bakmasın.
+
+**Robota yapacaklarınız**
+- [ ] Pil yatağını ölçün: 7-8.4 V ([6. aşama](#6-gücü-hazırlayın))
+- [ ] İki voltaj düşürücüyü hiçbir şey bağlamadan 5.0 V'a ayarlayın
+- [ ] **Çatal kalkarken yatay kalmalı** (paralel kol ya da ray); servo koluna doğrudan bağlanırsa kutu düşer
+- [ ] Robot kutuyla öne devrilmemeli: piller arkaya, gerekirse öne teker
+- [ ] HuskyLens yerden en az 15 cm yukarıda, tam ortada
+- [ ] **Arkaya ortaya bir çizgi sensörü (A2) ve bir ultrasonik (D26/D27) takın**, ikisi de elinizdeki yedeklerden. Takmayacaksanız `ayarlar.h`'de `ARKA_SENSOR_VAR 0` yapın
+- [ ] Kabloları [7. aşamadaki](#7-parçaları-tek-tek-bağlayıp-deneyin) resimlere göre, **tek tek deneyerek** bağlayın
+
+**Kod tarafında**
+- [ ] Kodu GitHub'dan **yeniden indirin**: eski sürümde görev sırasında DURDUR yok
+- [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
+- [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 mavi kart, ID3 yeşil şerit, ID4 sarı silindir
+- [ ] Kalibrasyonun 17 adımını yapın, bulduğunuz değerleri [tabloya](#değerlerinizi-buraya-not-edin) yazın
+- [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
+- [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
+
+---
+
 ## Sistem
 
 ![Sistemin genel görünümü](gorseller/00-genel.png)
@@ -31,7 +66,7 @@ Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu 
 | 4×4 m | %99 | **%97** | %83 | %73 |
 | 3×3 m | %99 | **%61** | | |
 
-3×3 m'de başarıyı belirleyen şey, alanın ön kenarının önündeki boşluk: 25 cm'den azsa robot kutuyla fiziken sığmıyor (bkz. [8. aşama](#8-huskylensi-eğitin)). Rastgele anlarda 550 uzaktan durdurmanın 550'si başarılı. Ayrıntılar ve sınırları: [rehber, bölüm 13](KURULUM_REHBERI.md#13-simülasyon-sonuçları).
+3×3 m'de başarıyı belirleyen şey, alanın ön kenarının önündeki boşluk: 25 cm'den azsa robot kutuyla fiziken sığmıyor (bkz. [8. aşama](#8-huskylensi-eğitin)). Rastgele anlarda 550 uzaktan durdurmanın 550'si başarılı. Ayrıntılar ve sınırları: [Ek E](#ek-e-simülasyon-sonuçları).
 
 **Hocaya sorulacak:** manuel haritalama süreye dahil mi, robot sonra taşınacak mı; engelin ölçüsü ve yüksekliği.
 
@@ -64,7 +99,7 @@ Daha önce hiç Arduino kullanmadıysanız buradan başlayın. **Sırayı bozmay
 | [11](#11-görev-denemeleri) | Görev denemeleri | Evet |
 | [12](#12-gösterim-günü) | Gösterim günü | Evet |
 
-Ayarların tam listesi, kurallar ve simülasyon ayrıntıları: [KURULUM_REHBERI.md](KURULUM_REHBERI.md)
+Kurallar, malzemeler, pin özeti, ayarlar, simülasyon sonuçları ve riskler sayfanın sonundaki [eklerde](#ek-a-görev-kuralları).
 
 ---
 
@@ -251,6 +286,16 @@ Her parça için aynı sıra: **gücü kapat → resimdeki gibi bağla → kablo
 Parçaları gövdeye nereye takacağınız:
 
 ![Yerleşim](gorseller/09-yerlesim.png)
+
+- **Ön = çatalın olduğu taraf. Sol/sağ = robotun arkasından bakınca.**
+- **Çatal paralel kol ya da rayla kalkmalı.** Servo koluna doğrudan bağlanırsa kalkarken döner, kutu eğilip düşer. Kalınlık 15 mm'den az, genişlik ~40 mm, ucu sivri olsun (kutunun kanalı 60 × 20 mm).
+- **Robot yükle öne devrilmemeli.** Pilleri arkaya koyup kutuyla deneyin, devriliyorsa öne teker ekleyin.
+- **HuskyLens** tam orta eksende, yerden en az 15 cm yukarıda, hafif aşağı bakar. Taşınan kutunun üstünden mavi kartı görebilmeli.
+- **MPU6050** yatay ve sıkıca vidalı olsun.
+- **Ön çizgi sensörleri** tekerleklerin önünde, aralarında ~10 cm, zeminden 3-8 mm yukarıda olsun.
+- **Ön ultrasonikler** ön köşelerde, taşınan kutunun genişliğinin dışında, ~15° dışa dönük, yerden ~5 cm yukarıda olsun.
+- **Arka çizgi sensörü ve arka ultrasonik** arkada, ortada, geriye bakacak şekilde.
+- **Ölçün ve yazın:** teker ekseninden çizgi sensörüne, kameraya ve ön ultrasoniklere olan uzaklıklar ([9. aşama](#9-kalibrasyon), 6. ve 17. adım).
 
 ### 7.1 Motorlar
 
@@ -630,3 +675,129 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 5. Bağlantıların net bir fotoğrafı ve ölçtüğünüz voltajlar
 
 > Kod bilgisayarda simülasyonla denendi, **gerçek robotta henüz denenmedi**. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve çıktıyı yazın.
+
+---
+
+# Ekler
+
+## Ek A: Görev kuralları
+
+Hocanın son mailine göre:
+
+- **Saha:** 3×3 ya da 4×4 m. Sınırı siyah bant ve binanın duvarı.
+- **Bırakma alanı:** ~50×50 cm, siyah bantla çevrili.
+- **Seçtiğimiz görev:** 3 kutuyu yan yana dizmek. Boşluk 1-7 cm, açı farkı en fazla 10°. Kutular alanın içinde ya da bandının üstünde olabilir.
+- **Başlangıç:** robot da kutular da herhangi bir yerde olabilir.
+- **Engel:** ortada tek engel, 1 m uzunluğunda, 5-10 cm genişliğinde.
+- **Serbest olanlar:** engelin, kutuların ve alanın üstüne istediğimizi koymak; her kamera ve sensör; kablosuz ekipman.
+- **Yasak olan:** çevreden robota kablo.
+
+Önceki sözlü cevaplara göre süre 10 dakika, 3 deneme hakkı var.
+
+**Uzaktan kontrol:** hoca sözlü olarak uzaktan kumandanın serbest olduğunu, yalnızca robota kablo bağlanamayacağını söyledi. Bu yüzden telefon **görev sırasında da açık**. (Dönem başındaki ilk proje tanımında kablosuz bağlantı da yasaktı; son mail ve hocanın sözü geçerli sayıldı.)
+
+## Ek B: Malzemeler
+
+| Parça | Adet | Görevi |
+|---|---|---|
+| Arduino Mega 2560 | 1 | Ana kart |
+| Wemos D1 mini (ESP8266) | 1 | Telefonla WiFi bağlantısı |
+| L298N | 1 | Motor sürücü |
+| TT motor + 65 mm teker | 2 | Sürüş |
+| Sarhoş teker | 1 (gerekirse öne 1 daha) | Denge |
+| LM393 hız sensörü + 20 delikli disk | 2 | Enkoder: gidilen mesafe |
+| MPU6050 (GY-521) | 1 | Jiroskop: dönüş açısı |
+| TCRT5000, 4 pinli (AO çıkışlı) | 3 (2 önde, 1 arkada) | Siyah bant |
+| HC-SR04 | 3 (2 önde, 1 arkada) | Engel ve duvar |
+| HuskyLens | 1 | Kutu, kart, engel şeridi ve silindirler |
+| Sarı silindir (kâğıt rulo ya da bardak, ~8 cm çap, 10 cm boy) | 2 | Engelin iki ucu |
+| MG996R | 1 | Çatal |
+| XL4015, 5 A düşürücü | 1 | Servo beslemesi |
+| LM2596 düşürücü | 1 | HuskyLens ve D1 mini beslemesi |
+| 2S pil yatağı, 2S BMS, 18650 piller | 1 | Güç |
+| 5 A sigorta, anahtar | 1 | Güvenlik |
+| 1000 µF / 16 V kondansatör | 2 | Düşürücü çıkışları |
+| 100 nF kondansatör | 4 | 2'si enkoder DO-GND arası, 2'si motor uçları |
+| 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
+| Mat mavi ve mat yeşil karton | | Alan kartı ve engel şeridi |
+
+Uno artık kullanılmıyor, pinleri yetmiyor. Eldeki SG90 servolar şimdilik boşta: kamerayı döndürmek için D12 ayrıldı ama **bunun kodu yok**.
+
+## Ek C: Pin özeti
+
+| Mega | Bağlanan | | Mega | Bağlanan |
+|---|---|---|---|---|
+| D2 | Sol enkoder DO | | D18 | D1 mini D5 (1k/2k ile) |
+| D3 | Sağ enkoder DO | | D19 | D1 mini D6 |
+| D5 | L298N ENA | | D20 | SDA: HuskyLens T, MPU6050 SDA |
+| D6 | L298N IN1 | | D21 | SCL: HuskyLens R, MPU6050 SCL |
+| D7 | L298N IN2 | | D22 / D23 | Sol HC-SR04 TRIG / ECHO |
+| D8 | L298N IN3 | | D24 / D25 | Sağ HC-SR04 TRIG / ECHO |
+| | | | D26 / D27 | Arka HC-SR04 TRIG / ECHO |
+| D9 | L298N IN4 | | A0 | Sol TCRT5000 AO |
+| D10 | L298N ENB | | A1 | Sağ TCRT5000 AO |
+| | | | A2 | Arka TCRT5000 AO |
+| D11 | MG996R sinyal | | VIN | Pil + |
+
+Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 3), ENA/ENB PWM pininde kalmalı.
+
+Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile üretilir: pin değişirse oradaki tabloyu düzeltip `node gorseller/kaynak/ciz.js` çalıştırın.
+
+## Ek D: Sık değiştirilen ayarlar (`ayarlar.h`)
+
+| Ayar | Varsayılan | Ne zaman |
+|---|---|---|
+| `HIZ_NORMAL`, `HIZ_YAVAS`, `HIZ_INCE` | 70, 45, 35 | Güvenilir çalışınca artırın. Tekerler dönmüyorsa `PWM_MIN` ya da `HIZ_INCE`'yi artırın |
+| `HIZ_MANUEL` | 60 | Telefondan sürüşte en yüksek hız |
+| `BIRAKMA_ARALIK_MM` | 140 | Kutu merkezleri arası. 110-170 arasında kalmalı |
+| `SERIT_TOLERANS_MM` | 8 | Robot çizgide çok tekrar yapıyorsa artırın |
+| `ENGEL_MESAFE_CM` | 32 | Engelin yeri bilinmezken: engele çok yaklaşıyorsa artırın |
+| `ENGEL_HARITALI_CM`, `ENGEL_HARITALI_DOLU_CM` | 18, 25 | Engelin yeri haritadayken (duvarlara takılmamak için daha kısa) |
+| `KACINMA_YANA_MM`, `KACINMA_ILERI_MM` | 350, 450 | Engelin etrafından dolaşma adımları |
+| `KACINMA_GERI_DOLU_MM` | 220 | Taşınan kutu dönerken engele değiyorsa artırın |
+| `ENGEL_PAY_MM`, `ENGEL_PAY_DOLU_MM` | 290, 430 | Yol planlarken engelden uzak durulacak mesafe (boş / kutu taşırken). Dar yerde kod kendisi %30'a kadar küçültür |
+| `DONUS_YARICAP_MM`, `DONUS_YARICAP_DOLU_MM` | 225, 370 | Dönmeden önce engelden en az bu kadar uzaklaşır. Robotunuz büyükse artırın |
+| `ALAN_BEKLEME_MM` | 320 | Alana girmeden önce durulan noktanın çizgiye uzaklığı |
+| `UC_YUKSEK_K` | 27000 | Sarı silindirin mesafe sabiti (kalibrasyon 16) |
+| `ARKA_SENSOR_VAR` | 1 | Arka sensörleri takmadıysanız 0 |
+| `ALAN_DERINLIK_MM`, `ALAN_YARI_GENISLIK_MM` | 500, 250 | Alan 50×50 cm değilse **ölçüp yazın** |
+| `ISARET_GENISLIK_MM` | 150 | Kart 15 cm değilse |
+| `KESIF_ILERI_MM` | 700 | Saha küçükse azaltın |
+| `GOREV_SURESI_MS` | 600000 | Süre sınırı |
+
+## Ek E: Simülasyon sonuçları
+
+Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda sanal bir sahada çalıştırıldı: teker kayması, jiroskop ve kamera gürültüsü, kameranın nesneleri %6 kaçırması, eğik yüzeyden yankı vermeyen ultrasonik, rastgele robot, kutu ve engel yerleşimi. Kartın, ön kenarın önü en açık kenara konduğu varsayıldı. Sonuçlar, ayar yaparken **hiç kullanılmamış** 500'er sahadan:
+
+| Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok) | Ortalama süre |
+|---|---|---|
+| 4×4 m, engelsiz | 495 / 500 | 1.8 dk |
+| 4×4 m, 1 m engel, sarı silindirli | **483 / 500** | 2.3 dk |
+| 4×4 m, 1 m engel, telefonla haritalanmış | 486 / 500 | 1.9 dk |
+| 4×4 m, 1 m engel, silindirsiz | 414 / 500 | 4.6 dk |
+| 4×4 m, 2 m engel | 367 / 500 | 4.1 dk |
+| 3×3 m, engelsiz | 493 / 500 | 1.6 dk |
+| 3×3 m, 1 m engel | **304 / 500** | 4.7 dk |
+| 3×3 m, 2 m engel | 33 / 500 | |
+
+**Bozulmuş koşullarda** (4×4 m, 1 m engel, 500 saha): kamera nesneleri %25 kaçırırsa 467, kalibrasyon ±%5 hatalıysa 451, ±%10 hatalıysa 414. Kalibrasyonu özenle yapmak önemli.
+
+**3×3 m'de** başarıyı en çok ön kenarın önündeki boşluk belirliyor: 35 cm'den azsa neredeyse hiç başaramıyor, 45 cm'den fazlaysa çoğunlukla başarıyor. Kartı buna göre koyun.
+
+**Mega'nın hız sınırı:** yol planlama bilgisayarda anında biter. Mega'da tek planlamanın tipik ~0.5 s, en fazla ~1 s süreceği tahmin ediliyor (bu sırada robot durur, DURDUR çalışır). 3×3 m'de görev başına toplam ~10 s eklenebilir.
+
+**Uzaktan durdurma:** görevin rastgele anlarında 550 kez DURDUR denendi, 550'sinde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 35 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
+
+**Zayıf nokta engel.** Sanal sahada ışık değişimi, parlama, çapraz duran kutu ve kutuya takılan çatal **yok**; kameranın nesneleri bazen kaçırması ve ultrasoniğin eğik yüzeyden yankı alamaması **var**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi.
+
+## Ek F: Bilinen riskler
+
+- **Kod gerçek robotta denenmedi.** Kalibrasyon değerleri tahmini.
+- **Engel ve dar saha** en zayıf nokta ([Ek E](#ek-e-simülasyon-sonuçları)). 3×3 m'de başarı %61.
+- **Mega'da yol planlama** bilgisayardakinden yavaş; gerçek süre ölçülmeli.
+- **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Bu durum simülasyonda yok.
+- **Duvar dibindeki kutular** zor alınır.
+- **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.
+- **Işık ve kırmızı nesneler:** gösterim odasında yeniden eğitin, saha çevresinde kırmızı eşya bırakmayın.
+- **WiFi koparsa uzaktan durdurma çalışmaz**, görev sürer. Geriye güç anahtarı kalır.
+- **Manuel haritalama** hocanın cevabına bağlı.
