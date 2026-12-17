@@ -37,6 +37,15 @@ void kartinKarsisinaGec() {
     float kx, ky, oran;
     if (!kartOlc(kx, ky, oran)) return;
     float aci = acos(oran);
+    float yakin = sqrt(sq(kx - odoX) + sq(ky - odoY));
+    if (yakin < KART_KARSI_MM * 0.75) {            // alanın içindeyiz: önce düz geri çık
+      yoneDon(atan2(ky - odoY, kx - odoX), HIZ_DONUS);
+      arkaCizgiYoksay = true;
+      git(-(int)(KART_KARSI_MM * 0.85 - yakin), HIZ_YAVAS, false, false);
+      arkaCizgiYoksay = false;
+      if (aci < 15 * DEG_TO_RAD) return;
+      continue;
+    }
     if (aci < 15 * DEG_TO_RAD) return;
     if (aci > oncekiAci) yon = -yon;
     oncekiAci = aci;
@@ -48,7 +57,11 @@ void kartinKarsisinaGec() {
     // Alanın içine girmişsek önce çık
     float uzak = sqrt(sq(kx - odoX) + sq(ky - odoY));
     yoneDon(atan2(ky - odoY, kx - odoX), HIZ_DONUS);
-    if (uzak < KART_KARSI_MM * 0.75) git(-(int)(KART_KARSI_MM * 0.85 - uzak), HIZ_YAVAS, false, false);
+    if (uzak < KART_KARSI_MM * 0.75) {
+      arkaCizgiYoksay = true;      // alanın ön çizgisinde durmasın
+      git(-(int)(KART_KARSI_MM * 0.85 - uzak), HIZ_YAVAS, false, false);
+      arkaCizgiYoksay = false;
+    }
     yoneDon(atan2(ky - odoY, kx - odoX), HIZ_DONUS);
     if (!isaret.var && !cevreyeBak(false, 45)) return;
   }

@@ -46,7 +46,7 @@ bool sagCizgide() {
 bool arkaKapaliMi() {
 #if ARKA_SENSOR_VAR
   int v = (analogRead(PIN_IR_ARKA) + analogRead(PIN_IR_ARKA)) / 2;
-  if (abs(v - irZeminArka) > IR_ESIK_FARK) return true;
+  if (!arkaCizgiYoksay && abs(v - irZeminArka) > IR_ESIK_FARK) return true;
   if (millis() - usArkaMs > 35) {
     usArkaMs = millis();
     usArkaCm = usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO);

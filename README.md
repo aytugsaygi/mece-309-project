@@ -288,7 +288,7 @@ Parçaları gövdeye nereye takacağınız:
 ![Yerleşim](gorseller/09-yerlesim.png)
 
 - **Ön = çatalın olduğu taraf. Sol/sağ = robotun arkasından bakınca.**
-- **Çatal paralel kol ya da rayla kalkmalı.** Servo koluna doğrudan bağlanırsa kalkarken döner, kutu eğilip düşer. Kalınlık 15 mm'den az, genişlik ~40 mm, ucu sivri olsun (kutunun kanalı 60 × 20 mm).
+- **Çatal paralel kol ya da rayla kalkmalı.** Servo koluna doğrudan bağlanırsa kalkarken döner, kutu eğilip düşer. Kalınlık 15 mm'den az, genişlik ~50 mm, ucu sivri olsun (kutunun kanalı 60 × 20 mm).
 - **Robot yükle öne devrilmemeli.** Pilleri arkaya koyup kutuyla deneyin, devriliyorsa öne teker ekleyin.
 - **HuskyLens** tam orta eksende, yerden en az 15 cm yukarıda, hafif aşağı bakar. Taşınan kutunun üstünden mavi kartı görebilmeli.
 - **MPU6050** yatay ve sıkıca vidalı olsun.
@@ -433,8 +433,8 @@ Sıra yanlış olursa baştan öğretin: **önce kutu, sonra mavi kart, sonra ye
 1. **General Settings → Protocol Type → I2C**, sonra **Save & Return**.
 2. **Color Recognition** moduna geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, kaydedin.
 3. Artıyı **kırmızı kutuya** tutup öğrenme düğmesini basılı tutun, bırakın → **ID1**. Geri sayım bitmeden öğrenme düğmesine kısa basın.
-4. Aynı şekilde **mavi kart** → **ID2**, sonra **yeşil şerit** → **ID3**.
-5. Fonksiyon düğmesine basıp bitirin. Kutu ID1, kart ID2, şerit ID3 görünmeli.
+4. Aynı şekilde **mavi kart** → **ID2**, sonra **yeşil şerit** → **ID3**, sonra **sarı silindir** → **ID4**.
+5. Fonksiyon düğmesine basıp bitirin. Kutu ID1, kart ID2, şerit ID3, silindir ID4 görünmeli.
 
 Düğme sırası ekrandaki yazılarla uyuşmazsa ekrandakini izleyin. Gösterim odasının ışığında eğitin; ışık değişirse yeniden eğitin.
 
@@ -625,7 +625,7 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 | Servo kalkınca Mega resetleniyor | Servo XL4015'ten mi besleniyor, kondansatör takılı mı, GND ortak mı |
 | Enkoder teker dururken sayıyor | DO-GND arasına 100 nF, `ENK_DEBOUNCE_US`'i artırın |
 | Boş zeminde çizgi görüyor | `IR_ESIK_FARK`'ı artırın, sensörü 3-8 mm'ye indirin |
-| Sınırı geçiyor | `IR_ESIK_FARK`'ı azaltın, hızı düşürün. Robotun **arkasında sensör yok**, geri giderken çizgiyi göremez |
+| Sınırı geçiyor | `IR_ESIK_FARK`'ı azaltın, hızı düşürün. Geri giderken geçiyorsa arka çizgi sensörü (A2) takılı mı, `ARKA_SENSOR_VAR 1` mi, kalibrasyon 8'de arka değeri de değişiyor mu |
 | "Bu cizgi alan kenari degil" deyip duruyor | Kart ortada ve dik mi, `ISARET_*` ve `ALAN_*` ölçüleri doğru mu |
 | "Alanin yeri kayboldu" | Kart taşınan kutunun üstünden görünüyor mu? Kamerayı yükseltin |
 | Boşluklar yanlış | Kalibrasyon 11, 12 ve 6 |

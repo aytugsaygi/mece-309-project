@@ -125,6 +125,7 @@ Blok ucBlok;                 // son görülen sarı silindir (kalibrasyon için)
 Blok hedef;                  // en son seçilen kutu veya işaret
 unsigned long sonKameraMs = 0;
 bool kameraEngelKullan = true;
+bool arkaCizgiYoksay = false;  // true: alanın içinden geri çıkarken ön çizgide durma
 
 // ---------------------------------------------------------------------
 void setup() {
@@ -390,10 +391,14 @@ void tasimaAyarla(bool tasiyor) {
 
 // Görüntünün ortasındaki en geniş kırmızı (piksel), yoksa 0
 int enGenisKutu() {
-  if (!kameraGuncelle()) return 0;
   int w = 0;
-  for (uint8_t i = 0; i < kutuAdedi; i++) {
-    if (abs(kutular[i].x - KAMERA_ORTA_X) < 60) w = max(w, (int)kutular[i].w);
+  for (uint8_t k = 0; k < 5; k++) {          // kamera bazen bir kareyi kaçırır: 5 kareye bak
+    if (kameraGuncelle()) {
+      for (uint8_t i = 0; i < kutuAdedi; i++) {
+        if (abs(kutular[i].x - KAMERA_ORTA_X) < 60) w = max(w, (int)kutular[i].w);
+      }
+    }
+    bekle(30);
   }
   return w;
 }
