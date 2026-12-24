@@ -1,5 +1,65 @@
 # MECE-309 Otonom Araç
 
+## 🚀 Hızlı kurulum: kodu karta yükleme
+
+İki kart var: **Mega** robotu, **D1 mini** telefon bağlantısını çalıştırır. Her birine ayrı kod yüklenir. Resimli ve ayrıntılı anlatım aşağıdaki [Adım adım](#adım-adım) bölümünde.
+
+### Kodu indirin
+
+1. Bu sayfada yeşil **Code** → **Download ZIP**.
+2. Zip'e sağ tıklayın → **Tümünü ayıkla**. Dosyaları zip'in içinden açmayın, klasör adlarını değiştirmeyin.
+
+### Bilgisayarı hazırlayın (bir kez)
+
+1. **Arduino IDE 2**'yi kurun: https://www.arduino.cc/en/software
+2. Soldaki **Boards Manager**'dan **Arduino AVR Boards**'u kurun.
+3. D1 mini için **File → Preferences → Additional boards manager URLs** kutusuna şunu yapıştırın, sonra Boards Manager'dan **esp8266**'yı kurun:
+   ```
+   https://arduino.esp8266.com/stable/package_esp8266com_index.json
+   ```
+4. **Library Manager**'dan **Servo**'yu kurun.
+5. HuskyLens kütüphanesini elle kurun: https://github.com/HuskyLens/HUSKYLENSArduino → **Download ZIP** → ayıklayın. İçindeki `HUSKYLENS` klasörünü `Belgeler/Arduino/libraries` içine kopyalayın, IDE'yi kapatıp açın. Listedeki `HuskylensV2`'yi kurmayın.
+
+### Mega'ya yükleyin
+
+1. Pil anahtarı **kapalı**, Mega'yı USB ile takın.
+2. `otonom_arac/otonom_arac.ino`'yu açın, üstteki **`ayarlar.h`** sekmesine geçin.
+3. Robotun kendi değerlerini girin, **Ctrl+S** ile kaydedin. Repodaki değerler başlangıç değeridir:
+
+   | Satır | Ne yazılacak |
+   |---|---|
+   | `CALISMA_MODU` | `1` test, `2` telefon, `0` açılınca görev |
+   | `FORK_ALT_DERECE`, `FORK_UST_DERECE` | Çatalın alt ve üst açısı |
+   | `IR_ESIK_FARK` | Çizgi sensörü eşiği |
+   | `ENKODER_VAR`, `JIROSKOP_VAR`, `ARKA_SENSOR_VAR` | Takılıysa `1`, değilse `0` |
+
+4. **Tools → Board → Arduino AVR Boards → Arduino Mega or Mega 2560**, sonra **Tools → Port**'tan Mega'nın portunu seçin.
+5. **→** düğmesine basın, "Done uploading" yazmasını bekleyin.
+
+> `CALISMA_MODU 0` yüklüyse robot pil açılınca birkaç saniye sonra **kendi başına yürür**. İlk yüklemede `1` kalsın.
+
+### D1 mini'ye yükleyin
+
+1. Pil kapalı, bu kez D1 mini'yi USB ile takın.
+2. `wifi_kumanda/wifi_kumanda.ino`'yu açın, `AG_SIFRE` satırındaki şifreyi değiştirin (en az 8 karakter). Kendi şifrenizi GitHub'a göndermeyin.
+3. Kart: **Tools → Board → esp8266 → LOLIN(WEMOS) D1 R2 & mini**. Portu seçin, **→** ile yükleyin.
+
+### Kontrol edin
+
+- **Mod 1:** Seri Monitör'ü **115200 baud** açın, kalibrasyon menüsü gelmeli.
+- **Mod 2:** USB'yi çıkarın, pili açın. Telefonda `MECE309-Robot` ağına bağlanıp `http://192.168.4.1` adresini açın. Üstte "Manuel" yazmalı.
+
+| Hata | Çözüm |
+|---|---|
+| `HUSKYLENS.h: No such file` | HuskyLens kütüphanesi yanlış klasörde, 5. adımı yeniden yapın |
+| `cannot set com-state`, port görünmüyor | Mega'ya bağlı kabloları söküp başka USB kablosu ve girişi deneyin. Düzelmezse CH340 sürücüsünü eski sürüme alın |
+| `timed out`, `not in sync` | Yanlış kart ya da port seçili |
+| `Mega'dan veri gelmiyor` | Mega'da mod 2 yüklü mü, D1 mini kabloları ve ortak GND tamam mı |
+
+---
+
+## Proje
+
 Robot rastgele bir noktadan başlar, 3 kırmızı kutuyu kamerayla bulur, forkliftle alır ve ~50×50 cm'lik bırakma alanına aralarında 1-7 cm boşlukla yan yana dizer. Ortadaki engelden ve saha sınırından kaçmaya çalışır. Telefondan sürülüp sahası haritalanabilir.
 
 **Yeni başlıyorsanız [Adım adım](#adım-adım) bölümünden başlayıp sırayla inin.** Her adımda ne yapacağınız, ne görmeniz gerektiği ve olmazsa ne yapacağınız yazıyor.
