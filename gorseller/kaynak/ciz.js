@@ -1,15 +1,16 @@
 // Rehberdeki bağlantı görsellerini üretir.  Çalıştırma: node gorseller/kaynak/ciz.js
 // Pin değişirse aşağıdaki tabloyu düzeltip yeniden çalıştırın (Google Chrome gerekir).
+// Yalnız bazılarını üretmek için adının başını yazın: node gorseller/kaynak/ciz.js 10 11
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const CIKTI = path.join(__dirname, "..");
-const CHROME = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(fs.existsSync);
+const CHROME = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find(fs.existsSync);
 const R = { kirmizi: "#d62828", siyah: "#222", turuncu: "#f08c00", mavi: "#1c6dd0", yesil: "#2b8a3e", sari: "#d9a400", mor: "#7b3fb5", kahve: "#7a4a1f", gri: "#777" };
 const KAYNAK = { MEGA: ["#0b7285", "Mega"], BES: ["#d62828", "Mega 5V"], GND: ["#222", "Ortak GND"], XL: ["#e8590c", "XL4015 5.0 V"], LM: ["#c2255c", "LM2596 5.0 V"], PIL: ["#a61e4d", "Pil + (sigorta ve anahtardan sonra)"], MOTOR: ["#495057", "Motor"], D1: ["#5f3dc4", "D1 mini"], BOS: ["#adb5bd", "BOŞ"], DIR: ["#5f3dc4", ""] };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-size="${o.b || 20}" font-weight="${o.k || 400}" fill="${o.r || "#1b1f23"}" text-anchor="${o.h || "start"}" dominant-baseline="middle">${esc(s)}</text>`;
 const K = (x, y, w, h, d, c = "#343a40", r = 12, sw = 2.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${d}" stroke="${c}" stroke-width="${sw}"/>`;
 const C = (p, c, w = 6, e = "") => `<path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
-const svg = (w, h, g) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Segoe UI, Arial, sans-serif"><rect width="${w}" height="${h}" fill="#fff"/>${g}</svg>`;
+const svg = (w, h, g) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Segoe UI, Open Sans, Arial, sans-serif"><rect width="${w}" height="${h}" fill="#fff"/>${g}</svg>`;
 
 // Mega'nın üstten görünüşü (USB solda). vurgu: {pin: renk}
 function mega(x, y, vurgu) {
@@ -153,9 +154,9 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   g += C("M340 740 V640", R.yesil, 8) + `<path d="M340 622 L322 652 L358 652 Z" fill="${R.yesil}"/>` + T(340, 762, "robot hep ön kenardan, dik gelir", { h: "middle", b: 19, k: 700, r: R.yesil }) + T(340, 790, "ön kenarın önünde en az 1 m boşluk olsun, engele bakmasın", { h: "middle", b: 17, k: 700, r: "#a61e1e" }) + T(580, 602, "ön kenar", { b: 17 });
   g += T(1050, 90, "KART (önden)", { h: "middle", b: 24, k: 700 }) + K(930, 140, 240, 160, R.mavi, R.mavi, 4) + T(1050, 220, "MAT MAVİ", { h: "middle", b: 26, k: 700, r: "#fff" }) + K(1040, 300, 20, 150, "#868e96") + C("M800 450 H1330", "#343a40", 4) + C("M930 122 H1170", "#343a40", 2) + K(1012, 110, 76, 24, "#fff", "#fff") + T(1050, 122, "15 cm", { h: "middle", b: 17, k: 700 }) + T(1190, 220, "10 cm", { b: 18, k: 700 }) + C("M900 300 V450", "#343a40", 2) + T(890, 375, "13 cm (kutudan yüksek)", { h: "end", b: 17, k: 700 });
   g += K(1180, 325, 125, 125, "#ffa8a8", R.kirmizi, 2) + T(1242, 388, "kutu 10 cm", { h: "middle", b: 17 }) + T(1050, 478, "Arka yüzü mavi OLMASIN. Parlak karton kullanmayın.", { h: "middle", b: 18, k: 600, r: "#a61e1e" });
-  g += T(1050, 560, "ENGEL (üstten)", { h: "middle", b: 24, k: 700 }) + K(800, 600, 500, 56, "#d9b38c", "#7a4a1f") + K(840, 616, 420, 24, R.yesil, R.yesil, 2) + T(1050, 628, "üstünde MAT YEŞİL şerit", { h: "middle", b: 17, k: 700, r: "#fff" });
+  g += T(1050, 560, "ENGEL (üstten)", { h: "middle", b: 24, k: 700 }) + K(800, 600, 500, 56, "#d9b38c", "#7a4a1f") + K(840, 616, 420, 24, R.yesil, R.yesil, 2) + T(1050, 628, "üstünde MAT YEŞİL şerit (isteğe bağlı)", { h: "middle", b: 17, k: 700, r: "#fff" });
   [800, 1300].forEach(x => g += `<circle cx="${x}" cy="628" r="34" fill="#ffd43b" stroke="#a37b00" stroke-width="3"/>`);
-  g += T(1050, 700, "iki uçta SARI silindir: çap ~8 cm, yükseklik 10 cm, her yönden aynı görünür", { h: "middle", b: 17, k: 700 }) + T(1050, 740, "HuskyLens: ID1 kırmızı kutu, ID2 mavi kart, ID3 yeşil şerit, ID4 sarı silindir", { h: "middle", b: 19, k: 700 });
+  g += T(1050, 700, "iki uçta SARI silindir (isteğe bağlı): çap ~8 cm, yükseklik 10 cm", { h: "middle", b: 17, k: 700 }) + T(1050, 740, "HuskyLens sırası: ID1 kutu, ID2 engel, ID3 mavi kart,", { h: "middle", b: 19, k: 700 }) + T(1050, 768, "ID4 farklı renkli kutu, ID5 sarı silindir", { h: "middle", b: 19, k: 700 });
   D.push(["10-alan-ve-engel", 1400, 820, g]);
 })();
 (function () { // Akış
@@ -164,17 +165,19 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   g += `<defs><marker id="o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#495057"/></marker></defs>`;
   const ok = p => g += C(p, "#495057", 5, 'marker-end="url(#o)"');
   ok("M310 158 H396"); ok("M670 158 H756"); ok("M1030 158 H1100 V290"); ok("M965 342 H674"); ok("M400 342 H314"); ok("M175 394 V476"); ok("M310 528 H396"); ok("M535 576 V640 H20 V158 H36"); ok("M670 528 H756");
-  k(40, 110, "KUTU_ARA", "haritaya git ya da dönerek tara", "#fff9db"); k(400, 110, "KUTUYA_YAKLAS", "kamerayla ortala", "#fff9db"); k(760, 110, "KUTU_AL", "hizala, çatalı sok, kaldır", "#ffe8cc");
+  k(40, 110, "KUTU_ARA", "önüne bak, harita, sonra tara", "#fff9db"); k(400, 110, "KUTUYA_YAKLAS", "kamerayla ortala", "#fff9db"); k(760, 110, "KUTU_AL", "hizala, çatalı sok, kaldır", "#ffe8cc");
   k(965, 294, "ALAN_ARA", "şeridin karşısına geç", "#d0ebff"); k(400, 294, "ALANA_YAKLAS", "çizgiye kadar dümdüz", "#d0ebff"); k(40, 294, "ALAN_HIZALAN", "çizgiye dik dur, konumu sıfırla", "#d0ebff");
-  k(40, 480, "Şerit tam mı?", "kartla ölç, 8 mm'den fazlaysa tekrar", "#f3f0ff"); k(400, 480, "KUTU_BIRAK", "indir, geri çekil", "#d3f9d8"); k(760, 480, "BITTI", "3 kutu ya da 10 dakika", "#e9ecef");
+  k(40, 480, "Şerit tam mı?", "kartla ölç, gerekirse tekrar", "#f3f0ff"); k(400, 480, "KUTU_BIRAK", "indir, geri çekil", "#d3f9d8"); k(760, 480, "BITTI", "3 kutu ya da 10 dakika", "#e9ecef");
   g += T(535, 660, "sıradaki kutu", { h: "middle", b: 17 }) + T(713, 508, "3. kutu", { h: "middle", b: 16 });
   D.push(["11-akis", 1300, 690, g]);
 })();
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ciz-"));
+const secilen = process.argv.slice(2), kok = process.getuid && process.getuid() === 0 ? ["--no-sandbox"] : [];
 for (const [ad, w, h, g] of D) {
+  if (secilen.length && !secilen.some(x => ad.startsWith(x))) continue;
   const html = path.join(tmp, ad + ".html");
   fs.writeFileSync(html, `<meta charset="utf-8"><style>body{margin:0}</style>` + svg(w, h, g));
-  cp.spawnSync(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + path.join(tmp, "p"), `--window-size=${w},${h}`, "--screenshot=" + path.join(CIKTI, ad + ".png"), "file:///" + html.replace(/\\/g, "/")], { timeout: 40000 });
+  cp.spawnSync(CHROME, [...kok, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--user-data-dir=" + path.join(tmp, "p"), `--window-size=${w},${h}`, "--screenshot=" + path.join(CIKTI, ad + ".png"), "file:///" + html.replace(/\\/g, "/")], { timeout: 40000 });
   console.log(ad, w + "x" + h, fs.existsSync(path.join(CIKTI, ad + ".png")));
 }

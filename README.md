@@ -54,7 +54,7 @@ Bir kez yapılır, `wifi_kumanda` değişmedikçe tekrar gerekmez.
 
 ## Proje
 
-Robot rastgele bir noktadan başlar, 3 kırmızı kutuyu kamerayla bulur, forkliftle alır ve ~50×50 cm'lik bırakma alanına aralarında 1-7 cm boşlukla yan yana dizer. Ortadaki engelden ve saha sınırından kaçmaya çalışır. Telefondan sürülüp sahası haritalanabilir.
+Robot rastgele bir noktadan başlar, 3 kutuyu (ikisi aynı, biri farklı renkte) kamerayla bulur, forkliftle alır ve ~50×50 cm'lik bırakma alanına aralarında 1-7 cm boşlukla yan yana dizer. Ortadaki engelden ve saha sınırından kaçmaya çalışır. Sürüş, haritalama, testler, ayarlar ve görev tek bir telefon arayüzünden yönetilir.
 
 **Yeni başlıyorsanız [Adım adım](#adım-adım) bölümünden başlayıp sırayla inin.** Her adımda ne yapacağınız, ne görmeniz gerektiği ve olmazsa ne yapacağınız yazıyor.
 
@@ -72,8 +72,8 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 
 **Hazırlayacaklarınız**
 - [ ] Mat mavi kart, 15 × 10 cm, ayaklı: alanın arka kenarının ortasına, dik ([8. aşama](#8-huskylensi-eğitin))
-- [ ] Mat yeşil şerit: engelin üstüne
-- [ ] **İki sarı silindir** (~8 cm çap, 10 cm boy; sarı kâğıt sarılı rulo ya da bardak): engelin iki ucuna
+- [ ] İsteğe bağlı: engelin üstüne mat yeşil şerit, iki ucuna sarı silindir (~8 cm çap, 10 cm boy). Engelin tamamını öğretip uçlarını telefondan haritaya kaydettiyseniz gerekmez
+- [ ] Haritalama yapacaksanız yere başlangıç noktası için bant
 - [ ] **Kartı, önündeki kenarda en az 1 m boşluk kalacak şekilde koyun.** Kartın karşısındaki kenar "ön kenar"dır ve robot kutuları oraya dizer. Ön kenar engele ya da duvara bakmasın.
 
 **Robota yapacaklarınız**
@@ -82,14 +82,15 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 - [ ] **Çatal kalkarken yatay kalmalı** (paralel kol ya da ray); servo koluna doğrudan bağlanırsa kutu düşer
 - [ ] Robot kutuyla öne devrilmemeli: piller arkaya, gerekirse öne teker
 - [ ] HuskyLens yerden en az 15 cm yukarıda, tam ortada
-- [ ] **Arkaya ortaya bir çizgi sensörü (A2) ve bir ultrasonik (D26/D27) takın**, ikisi de elinizdeki yedeklerden. Takmayacaksanız `ayarlar.h`'de `ARKA_SENSOR_VAR 0` yapın
+- [ ] **Arkaya ortaya bir çizgi sensörü (A2) ve bir ultrasonik (D26/D27) takın**, ikisi de elinizdeki yedeklerden. Takılı değillerse kod bunu açılışta anlar
 - [ ] Kabloları [7. aşamadaki](#7-parçaları-tek-tek-bağlayıp-deneyin) resimlere göre, **tek tek deneyerek** bağlayın
 
 **Kod tarafında**
-- [ ] Kodu GitHub'dan **yeniden indirin**: eski sürümde görev sırasında DURDUR yok
+- [ ] Kodu GitHub'dan **yeniden indirip iki karta da** yükleyin: arayüz ve Mega kodu birlikte değişti
 - [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
 - [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 engel, ID3 mavi kart, ID4 farklı renkli kutu, ID5 sarı silindir
 - [ ] [Kalibrasyonun](#9-kalibrasyon) 11 adımını telefondan yapın
+- [ ] Sahayı telefondan [haritalayın](#sahayı-haritalama-hoca-izin-verirse) ve haritayı kaydedin
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
 
@@ -99,19 +100,30 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 
 ![Sistemin genel görünümü](gorseller/00-genel.png)
 
-## Durum (2 Aralık 2026)
+## Durum (24 Aralık 2026)
 
 | Konu | Durum |
 |---|---|
-| Parçalar | Alındı |
-| Otonom görev (Mega) | Yazıldı, derleniyor, simülasyonda çalışıyor. **Gerçek robotta denenmedi** |
-| Enkoder ve MPU6050 jiroskop | Kodda var |
-| Telefon kumandası (D1 mini, WiFi, Chrome) | Yazıldı. Görev sırasında da açık: DURDUR, elle sürme, devam etme. **Gerçek kartta denenmedi** |
-| Haritalama | Görev sırasında kendiliğinden: alan, görülen kutular, engelin uçları (sarı silindirlerden). Telefondan da yapılabilir, kalıcı kaydedilebilir, sayfada çizim olarak görünür |
+| Robotta denenenler | Motorlar, HuskyLens, çatal ve çizgi sensörleri çalışıyor |
+| Otonom görev | Robotta bir kez denendi: robot yürüdü ama kutuya gitmeyip kendi etrafında döndü. Kod bunun üzerine düzeltildi. **Yeni sürüm henüz robotta denenmedi** |
+| Telefon arayüzü (D1 mini, WiFi, Chrome) | Yazıldı, tarayıcıda denendi. **Gerçek D1 mini'de denenmedi** |
+| Haritalama | Telefondan kaydedilir, robotun hafızasında kalır, sayfada çizim olarak görünür. Robot görev sırasında gördüklerini de ekler |
+| Ayarlar | Telefondan değişir, robotun hafızasında kalır |
 | Yol planlama | Robot bilinen engelin, kutuların ve alanın etrafından planlı geçer |
-| Arka sensörler | Kodda var (`ARKA_SENSOR_VAR 1`): yedek TCRT5000 ve HC-SR04 arkaya takılır |
-| Kalibrasyon | **Yapılacak**, varsayılan değerler tahmini. Telefondan yapılır |
+| Eksik sensörler | Enkoder, jiroskop ya da arka çizgi sensörü yoksa kod anlar ve onsuz devam eder. Enkoder ve jiroskoptan **en az biri** çalışmalı |
+| Kalibrasyon | **Sürüyor**, telefondan yapılır |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
+
+**24 Aralık sürümü**, simülasyonda engelin tamamı öğretilmişken, 4×4 m sahada kusursuz tamamlama:
+
+| Durum | Başarı |
+|---|---|
+| Önceki sürüm | %40 |
+| Haritasız | %80 |
+| Haritalı (kutular, engel uçları ve alan kayıtlı) | **%98** |
+| Haritalı ama enkoder ve jiroskop yok | %7 |
+
+**2 Aralık sürümünün** daha ayrıntılı simülasyonu (engelde yeşil şerit ve sarı silindirlerle):
 
 Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok):
 
@@ -122,14 +134,14 @@ Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu 
 
 3×3 m'de başarıyı belirleyen şey, alanın ön kenarının önündeki boşluk: 25 cm'den azsa robot kutuyla fiziken sığmıyor (bkz. [8. aşama](#8-huskylensi-eğitin)). Rastgele anlarda 550 uzaktan durdurmanın 550'si başarılı. Ayrıntılar ve sınırları: [Ek E](#ek-e-simülasyon-sonuçları).
 
-**Hocaya sorulacak:** manuel haritalama süreye dahil mi, robot sonra taşınacak mı; engelin ölçüsü ve yüksekliği.
+**Hocaya sorulacak:** önceden haritalama serbest mi, süreye dahil mi, robot sabit bir noktadan başlayabilir mi. Engelin ölçüsü ve yüksekliği.
 
 ## Klasörler
 
 | Klasör | İçerik |
 |---|---|
 | [`otonom_arac/`](otonom_arac/) | Arduino Mega kodu. Varsayılan ayarlar [`ayarlar.h`](otonom_arac/ayarlar.h) içinde |
-| [`wifi_kumanda/`](wifi_kumanda/) | Wemos D1 mini kodu ve telefon sayfası |
+| [`wifi_kumanda/`](wifi_kumanda/) | Wemos D1 mini kodu ve telefon arayüzü (`sayfa.h`) |
 | [`gorseller/`](gorseller/) | Bağlantı resimleri |
 
 ---
@@ -345,7 +357,7 @@ Parçaları gövdeye nereye takacağınız:
 - **Ön çizgi sensörleri** tekerleklerin önünde, aralarında ~10 cm, zeminden 3-8 mm yukarıda olsun.
 - **Ön ultrasonikler** ön köşelerde, taşınan kutunun genişliğinin dışında, ~15° dışa dönük, yerden ~5 cm yukarıda olsun.
 - **Arka çizgi sensörü ve arka ultrasonik** arkada, ortada, geriye bakacak şekilde.
-- **Ölçün ve yazın:** teker ekseninden çizgi sensörüne, kameraya ve ön ultrasoniklere olan uzaklıklar ([9. aşama](#9-kalibrasyon), 6. ve 17. adım).
+- **Ölçün ve yazın:** teker ekseninden çizgi sensörüne, kameraya ve ön ultrasoniklere olan uzaklıklar ([9. aşamadaki](#9-kalibrasyon) "cetvelle ölçülenler").
 
 ### 7.1 Motorlar
 
@@ -361,9 +373,9 @@ Parçaları gövdeye nereye takacağınız:
 | Ters dönüyor | Kabloya dokunmayın. Telefonda **Ayar → Sol / Sağ motoru ters çevir** |
 | "Sol" derken sağ dönüyor | OUT1/OUT2 ile OUT3/OUT4 yer değiştirmiş |
 | Hiç dönmüyor | Anahtar açık mı, L298N ışığı yanıyor mu, GND ortak mı, ENA/ENB doğru pimde mi |
-| Vızıldıyor ama dönmüyor | Pil zayıf ya da `PWM_MIN` düşük (110 deneyin) |
+| Vızıldıyor ama dönmüyor | Pil zayıf ya da güç düşük: telefonda **Ayar → En düşük güç** (110 deneyin) |
 
-> Bu modda (1) telefondan DURDUR **çalışmaz**. Durdurmak için anahtarı kapatın.
+> D1 mini henüz bağlı değilse DURDUR yoktur, durdurmak için anahtarı kapatın. Bağlandıktan sonra DURDUR testlerde de çalışır.
 
 ### 7.2 Enkoderler
 
@@ -391,7 +403,7 @@ Parçaları gövdeye nereye takacağınız:
 |---|---|
 | `MPU6050 bulunamadi` | SDA D20'de, SCL D21'de mi, VCC ve GND takılı mı, pinler lehimli mi |
 | `Robotu kipirdatmayin` | Açılışta kıpırdadı, yeniden başlatın |
-| Sola çevirince azalıyor | `JIRO_TERS` → `true` |
+| Sola çevirince azalıyor | Telefonda **Ayar → Jiroskopu ters çevir** |
 
 ### 7.4 Çizgi sensörleri
 
@@ -408,7 +420,8 @@ Parçaları gövdeye nereye takacağınız:
 | Sayı hiç değişmiyor | DO'ya takılmış olabilir, **AO** olmalı |
 | Çok az değişiyor | Sensörü zemine 3-8 mm yaklaştırın |
 | Sol ile sağ ters | A0 ile A1 yer değiştirmiş |
-| Arka sensör takmayacaksanız | `ayarlar.h`'de `ARKA_SENSOR_VAR 0` (arka ultrasonik için de geçerli). Robot geri giderken körleşir; simülasyonda sahadan çıkmalar artıyor |
+| Bantta `0`, zeminde `1` yazıyor | Robot bandın üstünde açılmış. Düz zemine koyup RESET'e basın |
+| Arka sensör takmayacaksanız | Bir şey yapmanız gerekmez, açılışta "bagli degil" yazar ve kullanılmaz. Robot geri giderken çizgiyi göremez |
 
 ### 7.5 Ultrasonik sensörler
 
@@ -439,11 +452,11 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ![Servo](gorseller/04-servo.png)
 
-> ⚠️ Servo, güç gelince **70°'ye** gider. **Çatalı servoya henüz vidalamayın**, yoksa mekanizmayı zorlayabilir.
+> ⚠️ Servo, güç gelince **üst açıya** gider (başlangıçta 70°). **Çatalı servoya henüz vidalamayın**, yoksa mekanizmayı zorlayabilir.
 
 1. `s90`, sonra `s45` gönderin, servo dönmeli.
 2. `s70` gönderip çatalı **yukarıda** olacak şekilde takın.
-3. `s65`, `s60`, `s55` ... diye küçük adımlarla çatalın alt konumunu bulun.
+3. `s65`, `s60`, `s55` ... diye küçük adımlarla çatalın alt konumunu bulun. Bulduğunuz iki açıyı telefonda **Ayar → Çatal** kısmına girin.
 
 ✅ Servo titremeden gitmeli, Mega resetlenmemeli (menü yeniden yazılıyorsa resetlenmiştir: servo XL4015'ten mi besleniyor, kondansatör takılı mı).
 
@@ -466,14 +479,14 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ## 8. HuskyLens'i eğitin
 
-Önce kartı, şeridi ve iki sarı silindiri hazırlayın:
+Önce kartı, kullanacaksanız şeridi ve silindirleri hazırlayın:
 
 ![Alan ve engel](gorseller/10-alan-ve-engel.png)
 
 - **Mavi kart (zorunlu):** alanın bandı da sınır gibi siyah olduğu için robot ikisini karttan ayırır, alanın yönünü ve ortasını da karttan ölçer. Kart **15 × 10 cm, düz, dik ve arka kenarın tam ortasında** olmalı.
 - **Kartı hangi kenara koyacağınızı siz seçersiniz. Kartın karşısındaki kenar "ön kenar" olur ve robot kutuları oraya dizer.** Ön kenarın önünde **en az 1 m boşluk** olsun, engele ve duvara bakmasın. Simülasyonda en çok bu belirledi başarıyı: arada 25 cm'den az boşluk kalınca robot, kutuyla birlikte (~37 cm) fiziken sığmıyor.
-- **Sarı silindirler (önerilir):** engelin iki ucuna birer tane. Çap ~8 cm, yükseklik 10 cm; sarı kâğıda sarılmış bir rulo ya da bardak olur. Silindir her yönden aynı göründüğü için kamera uçların yerini ölçer, robot engeli haritaya işler ve etrafından **planlı** geçer. Simülasyonda başarıyı %83'ten %97'ye çıkardı. Engelin rengi sarıya yakınsa başka bir renk seçin, kırmızı ve maviden uzak olsun.
-- **Yeşil şerit:** engelin üstünde, silindirlerin arasında.
+- **Sarı silindirler (isteğe bağlı):** engelin uçlarını telefondan haritaya kaydettiyseniz gerekmez. Kullanacaksanız engelin iki ucuna birer tane. Çap ~8 cm, yükseklik 10 cm; sarı kâğıda sarılmış bir rulo ya da bardak olur. Silindir her yönden aynı göründüğü için kamera uçların yerini ölçer, robot engeli haritaya işler ve etrafından **planlı** geçer. Engelin rengi sarıya yakınsa başka bir renk seçin, kırmızı ve maviden uzak olsun.
+- **Engel (zorunlu):** engelin tamamını ya da üstüne yapıştırdığınız yeşil şeridi öğretebilirsiniz. Hangisini öğrettiyseniz telefonda **Ayar → Engel sınırı** ona uymalı: tamamı için 195, yalnız şerit için 125. Yanlış olursa robot uzaktaki engelden kaçıp kutuya gidemez.
 
 ### Öğretme sırası
 
@@ -603,9 +616,6 @@ Robot önce kamerasına bakar: kutu önündeyse ona gider, görmüyorsa haritada
 
 Varsayılan olarak robot kutuyu gördüğü anda ona gider (`GORUNCE_GIT 1`, `otonom_arac.ino`'nun başında). Kalibrasyon bitince `0` yaparsanız önce tam tur atıp harita çıkarır. Enkoder ayarda açık olduğu halde sayım gelmiyorsa kod uyarı yazıp mesafeyi süreden tahmin eder.
 
-24 Aralık'ta yeni ve daha basit bir simülasyonda, engelin **tamamı** ID2 öğretilmişken 4×4 m sahada kusursuz tamamlama: önceki kod %40, şimdiki kod haritasız %80, alan dahil haritalıyken %98 (150-200 deneme). Enkoder ve jiroskopun ikisi de yoksa %7'ye düşüyor. Gerçek robot değildir, karşılaştırma için kullanın.
-
-
 ### Görevi başlatma
 
 1. USB'yi çıkarın.
@@ -635,8 +645,9 @@ Her aşamayı **en az 3 kez üst üste** başarmadan sonrakine geçmeyin. Bir ki
 | 2 | 1 kutu ve bırakma alanı, kart 2 m ötede tam karşıda | Alanı buluyor, çizgiye dik duruyor mu |
 | 3 | 3 kutu, engelsiz | Boşluklar 1-7 cm mi, açılar düzgün mü (cetvelle ölçün) |
 | 4 | Robot ve kutular rastgele yerde, engelsiz | Arama ve sınır |
-| 5 | Engelli, sarı silindirlerle | Robot engelin uçlarını görüp etrafından planlı geçiyor mu |
-| 6 | Engelli, silindirsiz | Silindirler bir şekilde görünmezse ne oluyor |
+| 5 | Engelli, haritalanmış | Robot engelin etrafından planlı geçiyor mu |
+| 6 | Engelli, haritasız | Harita olmadan ne oluyor |
+| 7 | Robotu kapatıp başlangıç işaretinde açın, **Haritayı yükle** | Kayıtlı harita doğru yere oturuyor mu |
 
 Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı, süre. **Aynı anda tek bir ayar değiştirin**, yoksa neyin işe yaradığını bilemezsiniz.
 
@@ -648,25 +659,28 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 |---|---|
 | `HUSKYLENS.h: No such file` | [3.4](#34-kütüphaneler). Klasör yolu doğru mu? |
 | Yükleme hatası | Kart ve port seçimi, Seri Monitör'ü kapatın, CH340 sürücüsü |
+| `cannot set com-state` | Mega'ya bağlı kabloları söküp yeniden deneyin. Olmazsa Aygıt Yöneticisi'nden CH340 sürücüsünü eski sürüme alın |
+| Kutuyu görüyor ama gitmiyor, dönüp duruyor | Test → **Kutuyu takip et** deneyin. Çalışıyorsa **Ayar → Engel sınırı** küçük kalmıştır ya da enkoder ve jiroskop çalışmıyordur |
+| Haritadaki yerlere gitmiyor, hep kaymış | Robot başlangıç işaretinde ve aynı yöne bakarken mi yüklendi? Enkoder ya da jiroskop çalışıyor mu? |
 | LED sürekli hızlı yanıp sönüyor | HuskyLens: I2C ayarı, D20/D21 (T ve R ters olabilir), LM2596 5.0 V mu |
 | "MPU6050 bulunamadi" | D20/D21 ve VCC. Robot yine çalışır ama dönüşleri daha az hassas olur |
 | "Robotu kipirdatmayin" | Açılışta robota dokunmayın |
 | Motorlar hep tam hızda | ENA/ENB jumper'larını çıkarın |
 | Robot yerinde dönüyor | Bir motor ters: kalibrasyon 1 |
-| Robot yanlış açıyla dönüyor, kendi etrafında dönüp duruyor | `JIRO_TERS`, `JIRO_CARPAN`: kalibrasyon 3 ve 5 |
+| Robot yanlış açıyla dönüyor, kendi etrafında dönüp duruyor | Jiroskopun yönü ve çarpanı: kalibrasyon 2 ve 6 |
 | Servo kalkınca Mega resetleniyor | Servo XL4015'ten mi besleniyor, kondansatör takılı mı, GND ortak mı |
 | Enkoder teker dururken sayıyor | DO-GND arasına 100 nF, `ENK_DEBOUNCE_US`'i artırın |
-| Boş zeminde çizgi görüyor | `IR_ESIK_FARK`'ı artırın, sensörü 3-8 mm'ye indirin |
-| Sınırı geçiyor | `IR_ESIK_FARK`'ı azaltın, hızı düşürün. Geri giderken geçiyorsa arka çizgi sensörü (A2) takılı mı, `ARKA_SENSOR_VAR 1` mi, kalibrasyon 8'de arka değeri de değişiyor mu |
+| Boş zeminde çizgi görüyor | Robot bandın üstünde açılmış olabilir, düz zeminde yeniden açın. Değilse **Çizgi eşiği**'ni artırın, sensörü 3-8 mm'ye indirin |
+| Sınırı geçiyor | **Çizgi eşiği**'ni azaltın, hızı düşürün. Geri giderken geçiyorsa Test sekmesinde arka çizgi sensörü "takılı değil" mi yazıyor bakın |
 | "Bu cizgi alan kenari degil" deyip duruyor | Kart ortada ve dik mi, `ISARET_*` ve `ALAN_*` ölçüleri doğru mu |
 | "Alanin yeri kayboldu" | Kart taşınan kutunun üstünden görünüyor mu? Kamerayı yükseltin |
-| Boşluklar yanlış | Kalibrasyon 11, 12 ve 6 |
-| Çatal kutuya çarpıyor | Kalibrasyon 13, kamera tam ortada mı |
+| Boşluklar yanlış | Kalibrasyon 8 ve cetvelle ölçülenler |
+| Çatal kutuya çarpıyor | Kalibrasyon 9, kamera tam ortada mı |
 | Bıraktığı kutuyu geri alıyor | `ALAN_*` ölçüleri, `ALAN_PAY_MM`'i artırın |
 | Telefonda "Mega cevap vermiyor" | Mega'ya güncel kod yüklü mü, D18-D5 ve D19-D6 kabloları, dirençler, GND |
 | Chrome'da sayfa açılmıyor | iPhone: Ayarlar → Gizlilik ve Güvenlik → **Yerel Ağ → Chrome** açık mı? `http://` yazın, hücresel veriyi kapatın, doğru ağa bağlı mısınız |
-| Görev kendiliğinden "DURDURULDU" oldu | Kola dokunulmuş. Kol oynayınca kontrol telefona geçer |
-| Devam edince robot yanlış işe başlıyor | "Çatalda kutu" ve "Bırakılan" değerlerini düzeltip yeniden devam edin |
+| Görev kendiliğinden "Duraklatıldı" oldu | Kola dokunulmuş. Kol oynayınca kontrol telefona geçer |
+| Devam edince robot yanlış işe başlıyor | **Çatalda kutu var / Çatal boş** ve **Bırakılan kutu** değerlerini düzeltip yeniden devam edin |
 
 ---
 
@@ -676,22 +690,23 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 - [ ] Piller dolu, yedek pil hazır
 - [ ] Vidalar ve klemensler sıkı, sallanan kablo yok
 - [ ] Çalışan kodun yedeği alınmış, son gün kod değiştirilmiyor
-- [ ] Mavi kart, yeşil şerit, iki sarı silindir, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
+- [ ] Mavi kart, bant, kullanıyorsanız yeşil şerit ve sarı silindirler, multimetre, tornavida, USB kabloları, bilgisayar çantada
 
 **Salonda**
-- [ ] HuskyLens salonun ışığında yeniden eğitildi (ID1-ID5)
-- [ ] Zemin farklıysa `i` ile çizgi eşiği yeniden bakıldı
+- [ ] HuskyLens salonun ışığında yeniden eğitildi, Test sekmesinde her nesne doğru adla görünüyor
+- [ ] Zemin farklıysa Test → **Çizgi eşiği** yeniden ayarlandı
 - [ ] Alan ölçüldü, 50×50 değilse `ALAN_DERINLIK_MM` ve `ALAN_YARI_GENISLIK_MM` düzeltildi
 - [ ] Kart arka kenarın ortasında ve dik; **ön kenarın önünde en az 1 m boşluk var**
-- [ ] Şerit engelin üstünde, sarı silindirler engelin iki ucunda
+- [ ] Başlangıç noktası bantla işaretlendi, saha haritalandı ve **Haritayı kaydet**'e basıldı
+- [ ] Kullanıyorsanız şerit engelin üstünde, sarı silindirler iki ucunda
 - [ ] İki kartta da güncel kod yüklü, telefonda sayfa açılıyor
 
 **Her denemeden önce**
 - [ ] Robot düz zeminde (çizgide değil) açıldı, 3 saniye dokunulmadı
-- [ ] Telefonda **Jiroskop: hazır**, sensörler akıyor
+- [ ] Sür sekmesindeki listede kırmızı kalan yok
+- [ ] Haritayla çalışılacaksa robot başlangıç işaretinde, **Haritayı yükle**'ye basıldı
 - [ ] **DURDUR bir kez denendi**
 - [ ] Otomatik kilit kapalı, telefon şarjlı
-- [ ] "Bırakılan kutu" 0, "Çatalda kutu" yok
 - [ ] **Görevi başlat**
 
 ---
@@ -703,10 +718,10 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 1. Hangi aşama ve adımdasınız
 2. Ne yaptınız, ne bekliyordunuz, ne oldu
 3. Derleme ya da yükleme hatasıysa **hata yazısının tamamı** (ekran fotoğrafı değil, kopyalanmış metin)
-4. Seri Monitör çıktısı
+4. Telefondaki Test sekmesinin ekran görüntüsü, USB takılıysa Seri Monitör çıktısı
 5. Bağlantıların net bir fotoğrafı ve ölçtüğünüz voltajlar
 
-> Kod bilgisayarda simülasyonla denendi, **gerçek robotta henüz denenmedi**. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve çıktıyı yazın.
+> Kodun son sürümü simülasyonla denendi, **görevin tamamı robotta henüz başarılmadı**. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve çıktıyı yazın.
 
 ---
 
@@ -741,8 +756,8 @@ Hocanın son mailine göre:
 | MPU6050 (GY-521) | 1 | Jiroskop: dönüş açısı |
 | TCRT5000, 4 pinli (AO çıkışlı) | 3 (2 önde, 1 arkada) | Siyah bant |
 | HC-SR04 | 3 (2 önde, 1 arkada) | Engel ve duvar |
-| HuskyLens | 1 | Kutu, kart, engel şeridi ve silindirler |
-| Sarı silindir (kâğıt rulo ya da bardak, ~8 cm çap, 10 cm boy) | 2 | Engelin iki ucu |
+| HuskyLens | 1 | Kutular, engel ve kart |
+| Sarı silindir (kâğıt rulo ya da bardak, ~8 cm çap, 10 cm boy) | 2, isteğe bağlı | Engelin iki ucu |
 | MG996R | 1 | Çatal |
 | XL4015, 5 A düşürücü | 1 | Servo beslemesi |
 | LM2596 düşürücü | 1 | HuskyLens ve D1 mini beslemesi |
@@ -751,7 +766,7 @@ Hocanın son mailine göre:
 | 1000 µF / 16 V kondansatör | 2 | Düşürücü çıkışları |
 | 100 nF kondansatör | 4 | 2'si enkoder DO-GND arası, 2'si motor uçları |
 | 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
-| Mat mavi ve mat yeşil karton | | Alan kartı ve engel şeridi |
+| Mat mavi karton, isteğe bağlı mat yeşil karton | | Alan kartı ve engel şeridi |
 
 Uno artık kullanılmıyor, pinleri yetmiyor. Eldeki SG90 servolar şimdilik boşta: kamerayı döndürmek için D12 ayrıldı ama **bunun kodu yok**.
 
@@ -775,7 +790,9 @@ Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 
 
 Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile üretilir: pin değişirse oradaki tabloyu düzeltip `node gorseller/kaynak/ciz.js` çalıştırın.
 
-## Ek D: Sık değiştirilen ayarlar (`ayarlar.h`)
+## Ek D: Koddan değiştirilen ayarlar (`ayarlar.h`)
+
+Robota özel değerler telefondaki **Ayar** sekmesindedir. Buradakiler seyrek değişir ve kodu yeniden yüklemeyi gerektirir.
 
 | Ayar | Varsayılan | Ne zaman |
 |---|---|---|
@@ -790,7 +807,11 @@ Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile ü
 | `DONUS_YARICAP_MM`, `DONUS_YARICAP_DOLU_MM` | 225, 370 | Dönmeden önce engelden en az bu kadar uzaklaşır. Robotunuz büyükse artırın |
 | `ALAN_BEKLEME_MM` | 320 | Alana girmeden önce durulan noktanın çizgiye uzaklığı |
 | `UC_YUKSEK_K` | 27000 | Sarı silindirin mesafe sabiti: silindir kameradan 100 cm uzaktayken `k` komutundaki `h` × 1000 |
-| `ARKA_SENSOR_VAR` | 1 | Arka sensörleri takmadıysanız 0 |
+| `KUTU_SAYISI`, `BIRAKMA_SIRASI` | 3 | Kutu sayısı değişirse ikisini birlikte düzeltin |
+| `HUSKY_MOD` | Color Recognition | HuskyLens'te hangi modda öğrettiyseniz |
+| `OTOMATIK_BASLA` | 0 | Telefon yoksa 1: pil açılınca görev kendiliğinden başlar |
+| `GORUNCE_GIT` (`otonom_arac.ino`) | 1 | 0 yaparsanız robot önce tam tur atıp etrafını haritaya işler |
+| `ENKODER_VAR`, `JIROSKOP_VAR`, `ARKA_SENSOR_VAR` | 1 | Takılı olmayanı kod kendisi anlar. Bozuk sensörü zorla kapatmak için 0 |
 | `ALAN_DERINLIK_MM`, `ALAN_YARI_GENISLIK_MM` | 500, 250 | Alan 50×50 cm değilse **ölçüp yazın** |
 | `ISARET_GENISLIK_MM` | 150 | Kart 15 cm değilse |
 | `KESIF_ILERI_MM` | 700 | Saha küçükse azaltın |
@@ -798,7 +819,7 @@ Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile ü
 
 ## Ek E: Simülasyon sonuçları
 
-Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda sanal bir sahada çalıştırıldı: teker kayması, jiroskop ve kamera gürültüsü, kameranın nesneleri %6 kaçırması, eğik yüzeyden yankı vermeyen ultrasonik, rastgele robot, kutu ve engel yerleşimi. Kartın, ön kenarın önü en açık kenara konduğu varsayıldı. Sonuçlar, ayar yaparken **hiç kullanılmamış** 500'er sahadan:
+**Bu bölümdeki tablolar 2 Aralık sürümüne aittir.** O sürüm engelde yeşil şerit ve sarı silindirlerle, bilgisayarda sanal bir sahada çalıştırıldı: teker kayması, jiroskop ve kamera gürültüsü, kameranın nesneleri %6 kaçırması, eğik yüzeyden yankı vermeyen ultrasonik, rastgele robot, kutu ve engel yerleşimi. Kartın, ön kenarın önü en açık kenara konduğu varsayıldı. Sonuçlar, ayar yaparken **hiç kullanılmamış** 500'er sahadan:
 
 | Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok) | Ortalama süre |
 |---|---|---|
@@ -819,16 +840,30 @@ Kod **gerçek robotta denenmedi**. Aynı kod bilgisayarda sanal bir sahada çal�
 
 **Uzaktan durdurma:** görevin rastgele anlarında 550 kez DURDUR denendi, 550'sinde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 35 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
 
+**24 Aralık sürümü** ayrı ve daha basit bir simülasyonla denendi (4×4 m, 1 m engel, engelin tamamı öğretilmiş, silindirsiz, durum başına 100-200 deneme):
+
+| Durum | Kusursuz |
+|---|---|
+| Önceki sürüm | %40 |
+| Haritasız | %74-80 |
+| Haritalı, alan dahil | %98 |
+| Haritalı, enkoder yok | %95 |
+| Haritalı, jiroskop yok | %84 |
+| Haritalı, ikisi de yok | %7 |
+
+Aynı sürümde görevin rastgele anlarında basılan 192 DURDUR'un 192'si robotu durdurdu.
+
 **Zayıf nokta engel.** Sanal sahada ışık değişimi, parlama, çapraz duran kutu ve kutuya takılan çatal **yok**; kameranın nesneleri bazen kaçırması ve ultrasoniğin eğik yüzeyden yankı alamaması **var**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi.
 
 ## Ek F: Bilinen riskler
 
-- **Kod gerçek robotta denenmedi.** Kalibrasyon değerleri tahmini.
-- **Engel ve dar saha** en zayıf nokta ([Ek E](#ek-e-simülasyon-sonuçları)). 3×3 m'de başarı %61.
+- **Görevin tamamı robotta henüz başarılmadı.** Son sürüm yalnız simülasyonda denendi.
+- **Engel ve dar saha** en zayıf nokta ([Ek E](#ek-e-simülasyon-sonuçları)).
+- **Kayıtlı harita başlangıç noktasına bağlı.** Robot başka yerden ya da yanlış yöne bakarak başlarsa harita kayar.
 - **Mega'da yol planlama** bilgisayardakinden yavaş; gerçek süre ölçülmeli.
 - **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Bu durum simülasyonda yok.
 - **Duvar dibindeki kutular** zor alınır.
 - **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.
-- **Işık ve kırmızı nesneler:** gösterim odasında yeniden eğitin, saha çevresinde kırmızı eşya bırakmayın.
+- **Işık ve renkler:** gösterim odasında yeniden eğitin, saha çevresinde kutularla aynı renkte eşya bırakmayın.
 - **WiFi koparsa uzaktan durdurma çalışmaz**, görev sürer. Geriye güç anahtarı kalır.
-- **Manuel haritalama** hocanın cevabına bağlı.
+- **Önceden haritalama ve sabit başlangıç noktası** hocanın cevabına bağlı.
