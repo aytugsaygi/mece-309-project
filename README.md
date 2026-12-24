@@ -585,6 +585,11 @@ Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Deva
 
 ## 11. Görev denemeleri
 
+**Göreve geçmeden önce kutu takibini deneyin:** mod 1'de robotu yere, kutuyu 1 m önüne koyup `t` gönderin. Robot yalnız kamerayla kutuya dönüp yaklaşmalı. Kutudan **uzağa** dönüyorsa sol ve sağ motor yer değiştirmiştir (`m` ile bakın) ya da kamera ters takılmıştır.
+
+Varsayılan olarak robot kutuyu gördüğü anda ona gider (`GORUNCE_GIT 1`, `otonom_arac.ino`'nun başında). Kalibrasyon bitince `0` yaparsanız önce tam tur atıp harita çıkarır. Enkoder ayarda açık olduğu halde sayım gelmiyorsa kod uyarı yazıp mesafeyi süreden tahmin eder.
+
+
 ### Görevi başlatma
 
 1. `CALISMA_MODU 2` yükleyin (ya da açılınca hemen başlasın isterseniz `0`), USB'yi çıkarın.

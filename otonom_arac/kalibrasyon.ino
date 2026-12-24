@@ -7,6 +7,7 @@ void kalibrasyonYardim() {
   Serial.println(F("\n=== KALIBRASYON MENUSU ==="));
   Serial.println(F("k : kamera bloklarini yazdir (5 s)"));
   Serial.println(F("n : kameranin gordugu her seyi ID ile yazdir (10 s)"));
+  Serial.println(F("t : kutuyu takip et (15 s, tekerler doner!)"));
   Serial.println(F("i : cizgi sensorleri (5 s)"));
   Serial.println(F("u : ultrasonik (5 s)"));
   Serial.println(F("e : enkoder sayaclari (10 s, tekeri elle cevirin)"));
@@ -65,6 +66,8 @@ void kalibrasyonDongusu() {
         delay(200);
       }
       break;
+
+    case 't': kutuTakipTesti(); break;
 
     case 'n':                          // ID ayarlarından bağımsız: öğretme doğru mu diye bakmak için
       bas = millis();
@@ -161,6 +164,48 @@ void kalibrasyonDongusu() {
     case 'h': kalibrasyonYardim(); break;
     default: break;
   }
+}
+
+// Harita, enkoder ve jiroskop olmadan yalnız kamerayla kutuya döner ve yaklaşır.
+// Robot kutudan uzağa dönüyorsa sol/sağ motor yer değiştirmiş ya da kamera ters takılmıştır.
+void kutuTakipTesti() {
+  Serial.println(F("Takip basladi, durdurmak icin bir tusa basip gonderin"));
+  while (Serial.available()) Serial.read();
+  unsigned long bas = millis(), sonYazi = 0, sonGorme = millis();
+  hedefSecili = false;
+  while (millis() - bas < 15000 && !Serial.available()) {
+    kameraGuncelle();
+    int sol = 0, sag = 0;
+    bool var = enIyiKutuBul(hedef);
+    if (var) {
+      sonGorme = millis();
+      if (hedef.w >= KUTU_YAKIN_GENISLIK) {
+        fren();
+        Serial.println(F("Kutuya ulasildi"));
+        return;
+      }
+      int hata = hedef.x - KAMERA_ORTA_X;
+      int taban = abs(hata) > 70 ? 0 : HIZ_YAVAS;
+      int fark = constrain((int)(hata * KP_HIZALAMA), -40, 40);
+      sol = taban + fark;
+      sag = taban - fark;
+    }
+    if (var || millis() - sonGorme > 300) motorlar(sol, sag);
+    if (millis() - sonYazi > 300) {
+      sonYazi = millis();
+      if (!var) Serial.println(F("kutu gorunmuyor"));
+      else {
+        Serial.print(F("kutu ")); Serial.print(hedef.x < KAMERA_ORTA_X ? F("SOLDA") : F("SAGDA"));
+        Serial.print(F(" x=")); Serial.print(hedef.x);
+        Serial.print(F(" w=")); Serial.print(hedef.w);
+        Serial.print(F("  motor sol=")); Serial.print(sol);
+        Serial.print(F(" sag=")); Serial.println(sag);
+      }
+    }
+    bekle(20);
+  }
+  dur();
+  Serial.println(F("Takip bitti"));
 }
 
 void odometriYazdir() {

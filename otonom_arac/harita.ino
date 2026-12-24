@@ -331,6 +331,9 @@ void cisimEkle(float x, float y) {
 // Engelin uçları henüz bilinmiyorsa bir kez etrafa bakıp onları arar.
 void engeliIsle() {
   fren();
+  Serial.print(F("Engel goruldu, us sol/sag cm: "));
+  Serial.print(usSolCm); Serial.print(F(" ")); Serial.print(usSagCm);
+  Serial.print(F(" kamera: ")); Serial.println(kameraEngelYakin());
   odometriGuncelle();
   payCarpan = 1.0;
   bool bilinen = engelBiliniyor() && noktaEngel(odoX + 300 * cos(odoTeta), odoY + 300 * sin(odoTeta)) < 220;

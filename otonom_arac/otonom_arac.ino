@@ -28,6 +28,13 @@
 #include "HUSKYLENS.h"
 #include "ayarlar.h"
 
+// 1: kutu görünüyorsa etrafı taramadan, haritaya bakmadan doğrudan ona git
+// 0: önce tam tur atıp harita çıkar (kalibrasyonu bitmiş robot için)
+#ifndef GORUNCE_GIT
+#define GORUNCE_GIT 1
+#endif
+const unsigned long KUTU_KAYIP_MS = 800;   // kutu bu kadar süre görünmezse yeniden ara
+
 // ---------------------------- Global durum ----------------------------
 HUSKYLENS huskylens;
 Servo catal;
@@ -62,6 +69,9 @@ bool sonKacinmaSola = false;
 volatile long solSayac = 0, sagSayac = 0;
 volatile int8_t solYon = 1, sagYon = 1;
 volatile unsigned long solSonKesme = 0, sagSonKesme = 0;
+bool enkSolCalisti = false, enkSagCalisti = false;   // açılıştan beri en az bir sayım geldi mi
+bool enkoderYok = !ENKODER_VAR;      // true: mesafe süreden tahmin edilir (enkoder sayım vermezse kendiliğinden)
+unsigned long enkBosMs = 0;          // motorlar çalıştığı halde sayım gelmeyen toplam süre
 
 // Odometri (başlangıç noktası = 0,0; başlangıç yönü = 0 rad; sola dönüş +)
 float odoX = 0, odoY = 0, odoTeta = 0;
@@ -229,6 +239,15 @@ const __FlashStringHelper* durumAdi(Durum d) {
 void kutuAraDurumu() {
   catalIndir();   // boşken çatal hep aşağıda, kutuya hazır
   hedefSecili = false;
+#if GORUNCE_GIT
+  // Kutu zaten önümüzdeyse hemen git. Yoksa dönerek ara, ilk görülen kutuda dur.
+  bekle(TARAMA_BEKLEME_MS);
+  if (hedefGoruluyor(true) || tara(true, 360 - TARAMA_ADIM_DERECE, taramaYonu = -taramaYonu)) {
+    durumDegistir(KUTUYA_YAKLAS);
+    return;
+  }
+  ilkTaramaYapildi = true;
+#endif
   if (!ilkTaramaYapildi) {      // önce etrafa bir kez bak: kutular, kart ve engelin uçları haritaya girsin
     ilkTaramaYapildi = true;
     etrafiHaritala(360);
@@ -275,7 +294,12 @@ void kutuyaYaklasDurumu() {
   kameraGuncelle();
   if (!enIyiKutuBul(hedef)) {
     dur();
-    if (millis() - sonGorulmeMs > HEDEF_KAYIP_MS) durumDegistir(KUTU_ARA);
+    if (millis() - sonGorulmeMs > KUTU_KAYIP_MS) {
+      // Aramaya kutunun kaybolduğu taraftan başla (kutuAraDurumu yönü bir kez çevirir)
+      taramaYonu = sonGorulenHata > 0 ? 1 : -1;
+      Serial.println(F("Kutu gorunmuyor, yeniden aranacak"));
+      durumDegistir(KUTU_ARA);
+    }
     return;
   }
   sonGorulmeMs = millis();
@@ -749,11 +773,15 @@ bool cevreyeBak(bool kutuAraniyor, int aci) {
 }
 
 bool hedefGoruluyor(bool kutuAraniyor) {
-  if (!kameraGuncelle()) return false;
-  if (kutuAraniyor) return enIyiKutuBul(hedef);
-  if (isaret.var) {
-    hedef = isaret;
-    return true;
+  for (uint8_t i = 0; i < 4; i++) {        // kamera bazen bir kareyi kaçırır
+    if (i > 0) bekle(35);
+    if (!kameraGuncelle()) continue;
+    if (kutuAraniyor) {
+      if (enIyiKutuBul(hedef)) return true;
+    } else if (isaret.var) {
+      hedef = isaret;
+      return true;
+    }
   }
   return false;
 }
@@ -808,6 +836,8 @@ void kesifNoktasiEkle(float x, float y) {
 void cizgidenKac() {
   bool sol = sonCizgiSol, sag = sonCizgiSag;
   dur();
+  Serial.print(F("Cizgi goruldu, sol/sag: "));
+  Serial.print(sol); Serial.print(F(" ")); Serial.println(sag);
   git(-KACINMA_GERI_MM, HIZ_NORMAL, false, false);
   float aci = 180;
   if (sol && !sag) aci = -135;        // çizgi solda -> sağa dön

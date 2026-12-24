@@ -104,25 +104,43 @@ float aciNormalize(float a) {
   return a;
 }
 
-// Odometri: mesafe enkoderden, dönüş jiroskoptan (yoksa enkoderden)
+// Enkoder ayarda açık ama sayım gelmiyorsa (takılı değil, kablosu çıkmış) süre tahminine geç.
+// Yoksa don() ve git() hedefe hiç varamaz, robot zaman aşımına kadar dönüp durur.
+void enkoderDenetle(long fSol, long fSag, unsigned long gecenMs) {
+  if (fSol != 0) enkSolCalisti = true;
+  if (fSag != 0) enkSagCalisti = true;
+  if (enkSolCalisti && enkSagCalisti) return;
+  if (abs(solKomut) < HIZ_INCE || abs(sagKomut) < HIZ_INCE) return;
+  enkBosMs += min(gecenMs, 50UL);
+  if (enkBosMs > 400) {
+    enkoderYok = true;
+    Serial.println(F("DIKKAT: enkoder sayim vermiyor, mesafe sureden tahmin edilecek"));
+  }
+}
+
+// Odometri: mesafe enkoderden (yoksa süreden), dönüş jiroskoptan (yoksa tekerlerden)
 void odometriGuncelle() {
-  float dSol, dSag;
+  float dSol = 0, dSag = 0;
+  unsigned long simdi = millis();
+  unsigned long gecen = simdi - oncekiOdoMs;
+  oncekiOdoMs = simdi;
 #if ENKODER_VAR
   noInterrupts();
   long s = solSayac;
   long g = sagSayac;
   interrupts();
-  dSol = (s - oncekiSol) * MM_PER_SAYIM;
-  dSag = (g - oncekiSag) * MM_PER_SAYIM;
+  if (!enkoderYok) {
+    enkoderDenetle(s - oncekiSol, g - oncekiSag, gecen);
+    dSol = (s - oncekiSol) * MM_PER_SAYIM;
+    dSag = (g - oncekiSag) * MM_PER_SAYIM;
+  }
   oncekiSol = s;
   oncekiSag = g;
-#else
-  unsigned long simdi = millis();
-  float dt = (simdi - oncekiOdoMs) / 1000.0;
-  oncekiOdoMs = simdi;
-  dSol = solKomut / 100.0 * TAM_HIZ_MM_S * dt;
-  dSag = sagKomut / 100.0 * TAM_HIZ_MM_S * dt;
 #endif
+  if (enkoderYok) {
+    dSol = solKomut / 100.0 * TAM_HIZ_MM_S * gecen / 1000.0;
+    dSag = sagKomut / 100.0 * TAM_HIZ_MM_S * gecen / 1000.0;
+  }
   float ds = (dSol + dSag) / 2.0;
   float dTeta = (dSag - dSol) / TEKER_ARASI_MM;
 
