@@ -13,12 +13,12 @@
 
 1. Robotun **pil anahtarını kapatın**, tekerler havada olsun.
 2. USB kablosunun bir ucunu **Mega'ya**, öbür ucunu bilgisayara takın. Robotun diğer kabloları takılı kalabilir.
-3. `otonom_arac.ino`'yu açın. `ayarlar.h` sekmesinde `CALISMA_MODU` satırını seçin: `1` test, `2` telefon, `0` açılınca görev. **Ctrl+S**.
+3. `otonom_arac.ino`'yu açın. Değiştirmeniz gereken bir şey yok.
 4. **Tools → Board**'dan Mega'yı, **Tools → Port**'tan portunu seçin. Hangi port olduğunu bilmiyorsanız USB'yi çekin, listeden kaybolan odur.
 5. **→** düğmesine basın, "Done uploading" yazmasını bekleyin.
 6. USB'yi çıkarın, robotu yere koyun, pili açın.
 
-> Mod `0` yüklüyse robot pil açılınca birkaç saniye sonra **kendi başına yürür**.
+> Robot açılınca **bekler**, görevi siz telefondan başlatırsınız. Çatal açıları, eşikler, HuskyLens ID'leri gibi değerler de telefondan ayarlanır ve robotta kalır, kod yeniden atılınca silinmez.
 
 ### D1 mini'ye kod atma
 
@@ -32,8 +32,17 @@ Bir kez yapılır, `wifi_kumanda` değişmedikçe tekrar gerekmez.
 
 ### Çalıştığını kontrol etme
 
-- **Mod 1:** USB takılıyken Seri Monitör'ü **115200 baud** açın, menü gelmeli.
-- **Mod 2:** pili açın, telefonda `MECE309-Robot` ağına bağlanıp `http://192.168.4.1` adresini açın. Üstte "Manuel" yazmalı.
+1. Robotu düz zemine koyup pili açın, 3 saniye dokunmayın.
+2. Telefonda `MECE309-Robot` ağına bağlanıp Chrome'da `http://192.168.4.1` adresini açın. Üstte **"Hazır, kontrol sende"** yazmalı.
+
+![Telefon arayüzü](gorseller/12-arayuz.png)
+
+| Sekme | Ne yapılır |
+|---|---|
+| **Sür** | Robotu sürme, çatal, görevi başlatma |
+| **Harita** | Sahayı gezip alanı, kutuları ve engeli kaydetme, haritayı saklama |
+| **Test** | Kameranın ve sensörlerin canlı görüntüsü, hareket testleri, ölçerek ayarlama |
+| **Ayar** | Robotun bütün değerleri |
 
 | Hata | Çözüm |
 |---|---|
@@ -80,7 +89,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 - [ ] Kodu GitHub'dan **yeniden indirin**: eski sürümde görev sırasında DURDUR yok
 - [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
 - [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 engel, ID3 mavi kart, ID4 farklı renkli kutu, ID5 sarı silindir
-- [ ] Kalibrasyonun 17 adımını yapın, bulduğunuz değerleri [tabloya](#değerlerinizi-buraya-not-edin) yazın
+- [ ] [Kalibrasyonun](#9-kalibrasyon) 11 adımını telefondan yapın
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
 
@@ -101,7 +110,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 | Haritalama | Görev sırasında kendiliğinden: alan, görülen kutular, engelin uçları (sarı silindirlerden). Telefondan da yapılabilir, kalıcı kaydedilebilir, sayfada çizim olarak görünür |
 | Yol planlama | Robot bilinen engelin, kutuların ve alanın etrafından planlı geçer |
 | Arka sensörler | Kodda var (`ARKA_SENSOR_VAR 1`): yedek TCRT5000 ve HC-SR04 arkaya takılır |
-| Kalibrasyon | **Yapılacak**, `ayarlar.h`'deki değerler tahmini |
+| Kalibrasyon | **Yapılacak**, varsayılan değerler tahmini. Telefondan yapılır |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
 
 Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok):
@@ -119,7 +128,7 @@ Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu 
 
 | Klasör | İçerik |
 |---|---|
-| [`otonom_arac/`](otonom_arac/) | Arduino Mega kodu. Bütün ayarlar [`ayarlar.h`](otonom_arac/ayarlar.h) içinde |
+| [`otonom_arac/`](otonom_arac/) | Arduino Mega kodu. Varsayılan ayarlar [`ayarlar.h`](otonom_arac/ayarlar.h) içinde |
 | [`wifi_kumanda/`](wifi_kumanda/) | Wemos D1 mini kodu ve telefon sayfası |
 | [`gorseller/`](gorseller/) | Bağlantı resimleri |
 
@@ -197,7 +206,7 @@ Kurallar, malzemeler, pin özeti, ayarlar, simülasyon sonuçları ve riskler sa
 3. İnen dosyaya sağ tıklayıp **Tümünü ayıkla** deyin. ZIP'in içindeyken dosya açmayın, çalışmaz.
 4. Klasörde `otonom_arac` ve `wifi_kumanda` klasörlerini görmelisiniz. **Adlarını değiştirmeyin.**
 
-> ⚠️ **Kod güncellenince:** ZIP'i yeniden indirirseniz `ayarlar.h` içindeki kalibrasyon değerleriniz **silinir**. Bulduğunuz değerleri [9. aşamadaki tabloya](#değerlerinizi-buraya-not-edin) not edin ve yeni dosyaya elle yazın. Eski `ayarlar.h` dosyasını yenisinin üstüne kopyalamayın, yeni ayarlar eksik kalır.
+> **Kod güncellenince** iki klasörü de yenisiyle değiştirip iki karta da yeniden yükleyin. Telefondan yaptığınız ayarlar ve kaydettiğiniz harita robotta kalır. Eski `ayarlar.h` dosyasını yenisinin üstüne kopyalamayın.
 
 ---
 
@@ -254,7 +263,7 @@ Robot gerekmez. D1 mini'yi **hiçbir kablo bağlı değilken** USB ile bilgisaya
 7. Telefonda **Ayarlar → Wi-Fi → MECE309-Robot**, belirlediğiniz şifre. "İnternet yok" uyarısında bağlı kalın.
 8. Chrome'da **`http://192.168.4.1`** açın. iPhone'da Chrome yerel ağ izni isterse **İzin Ver** deyin.
 
-✅ **Olması gereken:** siyah kumanda sayfası açılır, üstte **"Mega'dan veri gelmiyor"** yazar. Mega bağlı olmadığı için bu normaldir.
+✅ **Olması gereken:** arayüz açılır, üstte **"Mega cevap vermiyor"** yazar. Mega bağlı olmadığı için bu normaldir.
 
 | Olmadıysa | Çözüm |
 |---|---|
@@ -294,15 +303,11 @@ Komut göndermek için üstteki kutuya harfi yazıp Enter'a basın. `h` menüyü
 | `avrdude ... timed out / not in sync` | Yanlış kart ya da port |
 | `access denied / port busy` | Seri Monitör'ü ya da öbür Arduino penceresini kapatın |
 
-### Ayar değiştirmeyi öğrenin
+### Ayarlar nerede?
 
-Bütün ayarlar `ayarlar.h` sekmesinde. Örneğin çalışma modu:
+Robota özel değerler telefondaki **Ayar** ve **Test** sekmelerinden değişir ve robotun hafızasında kalır. Kodu yeniden atsanız da silinmez. Koddaki varsayılanlar `ayarlar.h` içindeki `AYAR_TANIM` tablosundadır: telefondan bir şey değiştirdikten sonra bu tabloyu düzenlemenin etkisi olmaz, önce **Ayar → Varsayılana dön** gerekir.
 
-```cpp
-#define CALISMA_MODU 1
-```
-
-Sondaki sayıyı değiştirir, **Ctrl+S** ile kaydeder ve **yeniden yüklersiniz**. Yüklemeden değişiklik karta geçmez. `0` görev, `1` kalibrasyon, `2` telefon kumandası. **Şimdilik 1 kalsın.**
+Telefon yoksa ve robot pil açılınca göreve kendisi başlasın istiyorsanız `ayarlar.h`'de `OTOMATIK_BASLA 1` yapın.
 
 ---
 
@@ -347,13 +352,13 @@ Parçaları gövdeye nereye takacağınız:
 ![Motor](gorseller/02-motor-surucu.png)
 
 - L298N'de ENA ve ENB jumper'larını **çıkarın**, 5V-EN jumper'ı **kalsın**.
-- **Tekerler havada.** Seri Monitör'den `m` gönderin.
+- **Tekerler havada.** Seri Monitör'den `m` gönderin ya da telefonda **Test → Motorlar**.
 
 ✅ Sırayla `Sol ileri`, `Sol geri`, `Sag ileri`, `Sag geri` yazar ve o teker döner. "İleri" derken teker, robotu **çatal tarafına** götürecek yönde dönmeli.
 
 | Olmadıysa | Çözüm |
 |---|---|
-| Ters dönüyor | Kabloya dokunmayın. `ayarlar.h`'de `SOL_MOTOR_TERS` ya da `SAG_MOTOR_TERS` → `true` |
+| Ters dönüyor | Kabloya dokunmayın. Telefonda **Ayar → Sol / Sağ motoru ters çevir** |
 | "Sol" derken sağ dönüyor | OUT1/OUT2 ile OUT3/OUT4 yer değiştirmiş |
 | Hiç dönmüyor | Anahtar açık mı, L298N ışığı yanıyor mu, GND ortak mı, ENA/ENB doğru pimde mi |
 | Vızıldıyor ama dönmüyor | Pil zayıf ya da `PWM_MIN` düşük (110 deneyin) |
@@ -448,14 +453,13 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 1. 1 kΩ ve 2 kΩ dirençleri resimdeki gibi bağlayın. Direnç renkleri: **1 kΩ** kahverengi-siyah-kırmızı, **2 kΩ** kırmızı-siyah-kırmızı (4 bantlı). 5 bantlıysa multimetreyle ölçün.
 2. D1 mini'yi bağlamadan önce, Mega açıkken iki direncin birleştiği nokta ile GND arasını ölçün: **3.2-3.4 V** olmalı. 5 V ise bağlamayın, dirençler yanlıştır.
-3. `ayarlar.h`'de `CALISMA_MODU 2` yapıp Mega'ya yükleyin.
-4. Telefondan sayfayı açın.
+3. Robotu açıp telefondan sayfayı açın.
 
-✅ Üstte **"Manuel"** yazmalı ve sensör değerleri akmalı.
+✅ Üstte **"Hazır, kontrol sende"** yazmalı, **Test** sekmesinde sensör değerleri akmalı.
 
 | Olmadıysa | Çözüm |
 |---|---|
-| `Mega'dan veri gelmiyor` | Mod 2 yüklü mü, D18 → D5 ve D6 → D19 doğru mu, GND ortak mı |
+| `Mega cevap vermiyor` | Mega'ya güncel kod yüklü mü, D18 → D5 ve D6 → D19 doğru mu, GND ortak mı |
 | Değerler geliyor ama düğmeler çalışmıyor | D18 → D5 hattı sağlam, D6 → D19 kablosu kopuk olabilir |
 
 ---
@@ -475,7 +479,7 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 Sıra yanlış olursa baştan öğretin: **önce kutu, sonra engel, sonra alan kartı, sonra farklı renkli kutu, en son (varsa) silindir.**
 
-| ID | Ne | `ayarlar.h` |
+| ID | Ne | Koddaki adı |
 |---|---|---|
 | 1 | Alınacak kutu | `KUTU_ID_A` |
 | 2 | Engel | `ENGEL_ID` |
@@ -494,90 +498,41 @@ Sıra yanlış olursa baştan öğretin: **önce kutu, sonra engel, sonra alan k
 
 Gösterim odasının ışığında eğitin. Işık değişirse yeniden eğitin.
 
-✅ Mod 1'de `n` gönderin: kameranın gördüğü her şey ID'siyle yazılır (`ID=1 x=160 y=120 w=59 h=59`). Her nesneyi farklı uzaklık ve açılardan tek tek gösterin, hep doğru ID gelmeli. Sonra `k` gönderin: kutular `KUTU id=1` ya da `KUTU id=4`, engel `ENGEL`, kart `ISARET` diye çıkmalı. `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
+Sırayı farklı öğrettiyseniz baştan başlamanız gerekmez: telefonda **Ayar → HuskyLens ID numaraları**'nı ekrandaki numaralara göre değiştirin.
+
+✅ Telefonda **Test → Kameranın gördüğü** kısmına bakın. Her nesneyi farklı uzaklık ve açılardan gösterin: kutu kırmızı, engel sarı, kart yeşil çerçeveyle ve doğru adla çıkmalı. Boş zeminde hiçbir şey çıkmamalı.
 
 ---
 
 ## 9. Kalibrasyon
 
-Adımları **sırayla** yapın. Tablodaki sol sütun adım numarası, ikinci sütun Seri Monitör'e yazacağınız harf.
+Hepsi telefondan yapılır, kodu yeniden yüklemek gerekmez. Robotu düz zemine koyup açın ve **ilk 3 saniye dokunmayın** (zemin ve jiroskop ölçülür). Pil dolu olsun.
 
-`CALISMA_MODU 1` ile yükleyin, Seri Monitör'ü **115200 baud** açın. Robotu düz zemine koyup açın ve **ilk 3 saniye dokunmayın** (zemin ve jiroskop ölçülür). "Jiroskop hazir" yazmalı.
+| # | Nerede | Ne yapılır |
+|---|---|---|
+| 1 | Test → **Motorlar** | Tekerler havada. Ters dönen varsa **Ayar → Motoru ters çevir** |
+| 2 | Test → **Sensörler** | Tekerleri elle bir tur çevirin, enkoder ~40 değişmeli. Robotu elle **sola** çevirin, jiroskop açısı artmalı, azalıyorsa **Ayar → Jiroskopu ters çevir** |
+| 3 | Test → **Çizgi eşiği** | Üç sensörü de bandın üstüne getirip **Ayarla** |
+| 4 | Ayar → **Çatal** | Alt ve üst açıyı birer derece değiştirin, çatal hemen gider. Zorlanırsa geri alın |
+| 5 | Test → **Düz gitme** | Robot 500 mm gider. Ölçtüğünüzü yazıp **Düzelt**, sonra bir daha deneyin |
+| 6 | Test → **Dönüş** | Tam tur atar. İlk 2-3 dönüşte frenini öğrenir, sonrakini ölçüp yazın ve **Düzelt** |
+| 7 | Test → **Kamera mesafesi, Kutu** | Kutu kameranın tam 50 cm önünde, **Ayarla** |
+| 8 | Test → **Kamera mesafesi, Kart** | Kart kameranın tam 100 cm önünde ve karşısında, **Ayarla** |
+| 9 | Ayar → **Kutuya son yaklaşma** | Kutu çatal ucunun ~3 cm önündeyken ekrandaki genişlik. Çatalın tam girmesi için kalan yol **Son ilerleme** |
+| 10 | Test → **Engel sınırı** | Çatalda kutu varken engeli kutunun 15 cm önüne koyup **Ayarla** |
+| 11 | Test → **Kutuyu takip et** | Kutu 1 m önde. Robot ona dönüp yaklaşmalı. **Uzağa** dönüyorsa sol ve sağ motor yer değiştirmiştir ya da kamera ters takılmıştır |
 
-| # | Komut | Ne yapılır | Değişecek ayar |
-|---|---|---|---|
-| 1 | `m` | Tekerler sırayla ileri/geri döner | Ters dönen için `SOL_MOTOR_TERS` ya da `SAG_MOTOR_TERS` → `true` |
-| 2 | `e` | Tekerleri elle çevirin, tur başına ~40 değişmeli. Artması ya da azalması önemli değil | Değişmiyorsa kablo ve disk |
-| 3 | `j` | Robotu elle **sola** çevirin, açı artmalı | Azalıyorsa `JIRO_TERS = true` |
-| 4 | `f` | 500 mm gider, metreyle ölçün | `TEKER_CAP_MM = eski × ölçülen / 500` |
-| 5 | `d` | 360° döner, gerçek açıyı ölçün. İlk 2-3 dönüşte frenin kaymasını öğrenir, sonrakini ölçün | `JIRO_CARPAN = eski × gerçek / 360` |
-| 6 | cetvel | Teker arası, çizgi sensörü ve kameranın teker eksenine uzaklığı | `TEKER_ARASI_MM`, `CIZGI_ONDE_MM`, `KAMERA_ONDE_MM` |
-| 7 | `s20`, `s70` … | Servo açıları | `FORK_ALT_DERECE`, `FORK_UST_DERECE` |
-| 8 | `i` | Sensörü zemine ve banda tutun | `IR_ESIK_FARK` = farkın yarısı |
-| 9 | `u` | Çatalda kutu varken ölçün | Okunan değer `TASIMA_KOR_CM`'den küçük olmalı |
-| 10 | `k` | Kutu tam karşıda, kameradan 50 cm | `KUTU_MESAFE_K = w × 500` |
-| 11 | `k` | Kart tam karşıda, kameradan 100 cm | `ISARET_MESAFE_K = w × 1000`, `ISARET_YUKSEK_K = h × 1000` |
-| 12 | `k` | Kutu 100 cm ileride ve 30 cm **sağda** | `KAMERA_DERECE_PIKSEL = 16.7 / (x − 160)` |
-| 13 | `k` | Kutu çatal ucunun ~3 cm önünde | `KUTU_YAKIN_GENISLIK` = w. Çatalın tam girmesi için kalan yol `SON_ITIS_MM` |
-| 14 | `k` | Çizgi sensörleri alanın ön çizgisinde | `ISARET_YAKIN_GENISLIK` = kart w × 0.8 |
-| 15 | `k` | Çatalda kutu var, engel **kutunun 15 cm önünde** | `ENGEL_YAKIN_ALT_Y` = ENGEL satırındaki `alt_y`. Engelin tamamı öğretildiyse ~195, yalnız şerit öğretildiyse ~125 |
-| 16 | `k` | Sarı silindir tam karşıda, kameradan 100 cm | `UC_YUKSEK_K` = SILINDIR satırındaki `h` × 1000 |
-| 17 | cetvel | Ön ultrasoniklerin teker eksenine göre yeri | `US_ONDE_MM` (ileri), `US_YANDA_MM` (orta eksenden yana) |
+**Cetvelle ölçülüp `ayarlar.h`'ye yazılanlar** (bir kez, kodu yeniden yükleyin): `CIZGI_ONDE_MM`, `KAMERA_ONDE_MM`, `US_ONDE_MM`, `US_YANDA_MM`, `TASIMA_KOR_CM`, `KAMERA_DERECE_PIKSEL`. Kutu 100 cm ileride ve 30 cm sağdayken `KAMERA_DERECE_PIKSEL = 16.7 / (x − 160)`.
 
-Her değişiklikten sonra kodu yeniden yükleyin. **11, 12 ve 6. adımlar boşluk hassasiyetini doğrudan etkiler**, özenle yapın.
+**Bozulan sensörler:** enkoder saymıyorsa kod mesafeyi süreden, jiroskop yoksa açıyı enkoderden hesaplar. Takılı olmayan arka çizgi sensörü açılışta anlaşılır ve kullanılmaz. İkisi de (enkoder ve jiroskop) yoksa görevi tamamlaması beklenmez.
 
-**Yedek modlar:** enkoder bozulursa `ENKODER_VAR 0` (4. adımda `TAM_HIZ_MM_S = eski × ölçülen / 500`, dolu pille). Jiroskop bozulursa `JIROSKOP_VAR 0` (5. adımda `TEKER_ARASI_MM = eski × 360 / gerçek`). Jiroskop çalışırken koparsa kod kendiliğinden enkodere geçer.
-
-### Yaparken
-
-Yere bant yapıştırıp metreyle ölçün. USB kablosu yetmiyorsa komutu gönderip kabloyu elinizde taşıyın, **çıkarmayın** (pil bağlı olduğu için robot çalışmaya devam eder ama çıktıyı göremezsiniz).
-
-### Örnek hesaplar
-
-**Adım 4, mesafe.** `f` gönderdiniz, robot 500 mm yerine **520 mm** gitti. `TEKER_CAP_MM` 65.0 idi:
-```
-65.0 × 520 / 500 = 67.6   →   const float TEKER_CAP_MM = 67.6;
-```
-
-**Adım 5, dönüş.** `d` gönderdiniz, robot 360° yerine **350°** döndü. `JIRO_CARPAN` 1.000 idi:
-```
-1.000 × 350 / 360 = 0.972   →   const float JIRO_CARPAN = 0.972;
-```
-
-**Adım 8, çizgi.** Zeminde 200, bantta 800 okudunuz:
-```
-(800 − 200) / 2 = 300   →   const int IR_ESIK_FARK = 300;
-```
-
-**Adım 10, kutu mesafesi.** Kutu kameradan 50 cm uzakta, `w=54` okudunuz:
-```
-54 × 500 = 27000   →   const float KUTU_MESAFE_K = 27000.0;
-```
-
-Ondalıkta **nokta** kullanın (67.6), virgül değil. Satır sonundaki **noktalı virgülü** silmeyin.
-
-### Değerlerinizi buraya not edin
-
-| Ayar | Bulduğunuz değer | Ayar | Bulduğunuz değer |
-|---|---|---|---|
-| `SOL_MOTOR_TERS` | | `IR_ESIK_FARK` | |
-| `SAG_MOTOR_TERS` | | `TASIMA_KOR_CM` | |
-| `JIRO_TERS` | | `KUTU_MESAFE_K` | |
-| `TEKER_CAP_MM` | | `ISARET_MESAFE_K` | |
-| `JIRO_CARPAN` | | `ISARET_YUKSEK_K` | |
-| `TEKER_ARASI_MM` | | `KAMERA_DERECE_PIKSEL` | |
-| `CIZGI_ONDE_MM` | | `KUTU_YAKIN_GENISLIK` | |
-| `KAMERA_ONDE_MM` | | `SON_ITIS_MM` | |
-| `FORK_ALT_DERECE` | | `ISARET_YAKIN_GENISLIK` | |
-| `FORK_UST_DERECE` | | `ENGEL_YAKIN_ALT_Y` | |
-| `US_ONDE_MM` | | `UC_YUKSEK_K` | |
-| `US_YANDA_MM` | | | |
+**USB ile test:** telefon olmadan denemek için Seri Monitör'ü **115200 baud** açın. `h` menüyü gösterir, `m`, `k`, `i`, `u`, `e`, `j`, `f`, `d`, `t` aynı testleri yapar ve sayıları yazar.
 
 ---
 
 ## 10. Telefonla ilk sürüş
 
-1. D1 mini'ye `wifi_kumanda`, Mega'ya `CALISMA_MODU 2` yükleyin.
+1. İki karta da güncel kodu yükleyin.
 2. Robotu düz zemine koyup açın, 3 saniye dokunmayın.
 3. iPhone'da **Ayarlar → Wi-Fi → MECE309-Robot**. "İnternet bağlantısı yok" uyarısında bağlı kalın.
 4. **Chrome**'da **http://192.168.4.1** açın (başında `http` olsun). Chrome "yerel ağdaki cihazlara bağlanmak istiyor" diye sorarsa **İzin Ver** deyin. Sormadıysa ve sayfa açılmıyorsa: **Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ → Chrome**'u açın. Yine olmazsa hücresel veriyi kapatın.
@@ -592,10 +547,10 @@ Safari, Android ve bilgisayardaki Chrome da çalışır. Bilgisayarda **ok tuşl
 | **DURDUR** | Robot ne yapıyor olursa olsun hemen durur, kontrol size geçer. Bağlı **her** telefon basabilir |
 | **Kolu oynatmak** | Aynı şekilde kontrol size geçer ve robot kolu izler |
 | **Göreve devam et** | Onay sorar. Çatalda kutu varsa alana, yoksa yeni kutuya gider. Kaydedilen harita korunur |
-| **Görevi bitir** | Manuel modda kalır |
+| **Görevi bitir** | Görev kapanır, kontrol sizde kalır. Yeni görev sıfırdan başlatılabilir |
 | **Hiçbir şey yapmamak** | Robot durdurulduktan sonra kendiliğinden **asla** devam etmez |
 
-Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Devam etmeden önce **"Çatalda kutu"** ve **"Bırakılan"** değerlerinin doğru olduğuna bakın, yanlışsa düğmeleriyle düzeltin. Robotu **elle kaldırıp taşımayın**, konumunu kaybeder. 10 dakikalık süre durdurulmuşken de işler.
+Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Devam etmeden önce **Çatalda kutu var / Çatal boş** ve **Bırakılan kutu** değerlerinin doğru olduğuna bakın, yanlışsa düğmeleriyle düzeltin. Robotu **elle kaldırıp taşımayın**, konumunu kaybeder. 10 dakikalık süre durdurulmuşken de işler.
 
 ### Bağlantı koparsa
 
@@ -606,24 +561,25 @@ Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Deva
 
 ### Sahayı haritalama (hoca izin verirse)
 
+**Harita** sekmesinde sürüş kolu ve kaydet düğmeleri aynı ekrandadır. Kaydettiğiniz her şey üstteki planda görünür.
+
 | Düğme | Önce ne yapmalı |
 |---|---|
-| **Alanı kaydet** | Alanın **ön kenarına**, karta bakacak şekilde, çizgiye ~10 cm kala durun. Robot çizgiye hizalanır, kaydeder, geri çekilir |
-| **Kutuyu kaydet** | Kutu kamerada görünsün, ~50 cm uzakta. Her kutu için tekrarlayın |
-| **Engel 1. uç / 2. uç** | Engelin ucu, teker ekseninin **25 cm önünde** olacak şekilde durun |
-| **Haritayı sil** | Baştan başlamak için |
-| **Görevi başlat** | Robot haritayla otonom göreve geçer. DURDUR her an çalışır |
+| **Alan** | Alanın **ön kenarına**, ortasında ve alana bakacak şekilde, çizgiye ~10 cm kala durun. Robot çizgiye hizalanır, kaydeder, geri çekilir |
+| **Kutu** | Kutu kamerada görünsün, ~50 cm uzakta. Her kutu için tekrarlayın |
+| **Engel ucu / Öbür ucu** | Engelin ucu, tekerlerin **25 cm önünde** olacak şekilde durun |
 | **Haritayı kaydet** | Haritayı kalıcı hafızaya yazar, robot kapansa da silinmez. Robotun **o an durduğu yer ve yön** başlangıç noktası olur |
-| **Kayıtlı haritayı yükle** | Robot başlangıç noktasında ve **aynı yöne bakarken** basın |
+| **Haritayı yükle** | Robot başlangıç noktasında ve **aynı yöne bakarken** basın |
+| **Ekranı temizle** | Baştan başlamak için. Hafızadaki kayıt durur |
 
-Kart kullanmıyorsanız **Alanı kaydet**'e basmadan önce robotu ön çizginin **tam ortasına** getirin. Kod kartı göremezse durduğu yeri ortası sayar.
+Kart kullanmıyorsanız **Alan**'a basmadan önce robotu ön çizginin **tam ortasına** getirin. Kod kartı göremezse durduğu yeri ortası sayar.
 
 **Haritayı kapanıp açılınca da kullanmak**
 
 1. Yere bir başlangıç noktası işaretleyin: tekerlerin yeri ve robotun baktığı yön bantla belli olsun.
-2. Robotu bu noktada açın, `CALISMA_MODU 2` yüklü olsun. Sürüp alanı, kutuları ve engelin iki ucunu kaydedin.
+2. Robotu bu noktada açın. Sürüp alanı, kutuları ve engelin iki ucunu kaydedin.
 3. Robotu **sürerek** başlangıç noktasına geri getirin, aynı yöne baktırın, **Haritayı kaydet**'e basın.
-4. Sonraki açılışta robotu işarete koyun, **Kayıtlı haritayı yükle**, sonra **Görevi başlat**.
+4. Sonraki açılışta robotu işarete koyun, **Haritayı yükle**, sonra Sür sekmesinden **Görevi başlat**.
 
 > Robot nerede olduğunu kendi bulamaz. İşaretten 10 derece yanlış yöne bakarsa 2 m ötedeki kutunun yerini 35 cm şaşırır. Kutular ya da engel yer değiştirdiyse yeniden haritalayın. Harita yüklendikten sonra robotu elle taşımayın.
 
@@ -643,7 +599,7 @@ Robot önce kamerasına bakar: kutu önündeyse ona gider, görmüyorsa haritada
 
 ## 11. Görev denemeleri
 
-**Göreve geçmeden önce kutu takibini deneyin:** mod 1'de robotu yere, kutuyu 1 m önüne koyup `t` gönderin. Robot yalnız kamerayla kutuya dönüp yaklaşmalı. Kutudan **uzağa** dönüyorsa sol ve sağ motor yer değiştirmiştir (`m` ile bakın) ya da kamera ters takılmıştır.
+**Göreve geçmeden önce** Test sekmesindeki **Kutuyu takip et** denemesi düzgün çalışmalı.
 
 Varsayılan olarak robot kutuyu gördüğü anda ona gider (`GORUNCE_GIT 1`, `otonom_arac.ino`'nun başında). Kalibrasyon bitince `0` yaparsanız önce tam tur atıp harita çıkarır. Enkoder ayarda açık olduğu halde sayım gelmiyorsa kod uyarı yazıp mesafeyi süreden tahmin eder.
 
@@ -652,14 +608,14 @@ Varsayılan olarak robot kutuyu gördüğü anda ona gider (`GORUNCE_GIT 1`, `ot
 
 ### Görevi başlatma
 
-1. `CALISMA_MODU 2` yükleyin (ya da açılınca hemen başlasın isterseniz `0`), USB'yi çıkarın.
+1. USB'yi çıkarın.
 2. Robotu çizginin üstüne değil, düz zemine koyun.
 3. Anahtarı açın, 3 saniye dokunmayın.
-4. Chrome'da kumanda sayfasını açın, sensör değerlerinin geldiğini görün ve **DURDUR'u bir kez deneyin**.
-5. Mod 2'de **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun.
+4. Sayfayı açın, **Sür** sekmesindeki listede kırmızı kalan var mı bakın ve **DURDUR'u bir kez deneyin**.
+5. **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun.
 6. WiFi kopmuşsa tek çare güç anahtarı. Anahtarı gövdenin **arkasına, çataldan ve tekerlerden uzağa**, kolay basılacak yere takın.
 
-**LED:** hızlı yanıp sönme = HuskyLens bekleniyor, sürekli = kutu taşıyor, yavaş yanıp sönme = görev bitti.
+**LED:** hızlı yanıp sönme = HuskyLens bekleniyor, sürekli = kutu taşıyor. Görev bitince söner, telefonda "Görev bitti" yazar ve yeni görev başlatılabilir.
 
 ![Akış](gorseller/11-akis.png)
 
@@ -707,7 +663,7 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 | Boşluklar yanlış | Kalibrasyon 11, 12 ve 6 |
 | Çatal kutuya çarpıyor | Kalibrasyon 13, kamera tam ortada mı |
 | Bıraktığı kutuyu geri alıyor | `ALAN_*` ölçüleri, `ALAN_PAY_MM`'i artırın |
-| Telefonda "Mega'dan veri gelmiyor" | Mega mod 0 ya da 2'de mi (mod 1'de telefon çalışmaz), D18-D5 ve D19-D6 kabloları, dirençler, GND |
+| Telefonda "Mega cevap vermiyor" | Mega'ya güncel kod yüklü mü, D18-D5 ve D19-D6 kabloları, dirençler, GND |
 | Chrome'da sayfa açılmıyor | iPhone: Ayarlar → Gizlilik ve Güvenlik → **Yerel Ağ → Chrome** açık mı? `http://` yazın, hücresel veriyi kapatın, doğru ağa bağlı mısınız |
 | Görev kendiliğinden "DURDURULDU" oldu | Kola dokunulmuş. Kol oynayınca kontrol telefona geçer |
 | Devam edince robot yanlış işe başlıyor | "Çatalda kutu" ve "Bırakılan" değerlerini düzeltip yeniden devam edin |
@@ -728,7 +684,7 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 - [ ] Alan ölçüldü, 50×50 değilse `ALAN_DERINLIK_MM` ve `ALAN_YARI_GENISLIK_MM` düzeltildi
 - [ ] Kart arka kenarın ortasında ve dik; **ön kenarın önünde en az 1 m boşluk var**
 - [ ] Şerit engelin üstünde, sarı silindirler engelin iki ucunda
-- [ ] `CALISMA_MODU 2` yüklü
+- [ ] İki kartta da güncel kod yüklü, telefonda sayfa açılıyor
 
 **Her denemeden önce**
 - [ ] Robot düz zeminde (çizgide değil) açıldı, 3 saniye dokunulmadı
@@ -823,8 +779,7 @@ Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile ü
 
 | Ayar | Varsayılan | Ne zaman |
 |---|---|---|
-| `HIZ_NORMAL`, `HIZ_YAVAS`, `HIZ_INCE` | 70, 45, 35 | Güvenilir çalışınca artırın. Tekerler dönmüyorsa `PWM_MIN` ya da `HIZ_INCE`'yi artırın |
-| `HIZ_MANUEL` | 60 | Telefondan sürüşte en yüksek hız |
+| `HIZ_NORMAL`, `HIZ_YAVAS`, `HIZ_INCE` | 70, 45, 35 | Güvenilir çalışınca artırın. Tekerler dönmüyorsa telefondan **En düşük güç**'ü artırın |
 | `BIRAKMA_ARALIK_MM` | 140 | Kutu merkezleri arası. 110-170 arasında kalmalı |
 | `SERIT_TOLERANS_MM` | 8 | Robot çizgide çok tekrar yapıyorsa artırın |
 | `ENGEL_MESAFE_CM` | 32 | Engelin yeri bilinmezken: engele çok yaklaşıyorsa artırın |
@@ -834,7 +789,7 @@ Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile ü
 | `ENGEL_PAY_MM`, `ENGEL_PAY_DOLU_MM` | 290, 430 | Yol planlarken engelden uzak durulacak mesafe (boş / kutu taşırken). Dar yerde kod kendisi %30'a kadar küçültür |
 | `DONUS_YARICAP_MM`, `DONUS_YARICAP_DOLU_MM` | 225, 370 | Dönmeden önce engelden en az bu kadar uzaklaşır. Robotunuz büyükse artırın |
 | `ALAN_BEKLEME_MM` | 320 | Alana girmeden önce durulan noktanın çizgiye uzaklığı |
-| `UC_YUKSEK_K` | 27000 | Sarı silindirin mesafe sabiti (kalibrasyon 16) |
+| `UC_YUKSEK_K` | 27000 | Sarı silindirin mesafe sabiti: silindir kameradan 100 cm uzaktayken `k` komutundaki `h` × 1000 |
 | `ARKA_SENSOR_VAR` | 1 | Arka sensörleri takmadıysanız 0 |
 | `ALAN_DERINLIK_MM`, `ALAN_YARI_GENISLIK_MM` | 500, 250 | Alan 50×50 cm değilse **ölçüp yazın** |
 | `ISARET_GENISLIK_MM` | 150 | Kart 15 cm değilse |

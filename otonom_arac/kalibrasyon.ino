@@ -1,5 +1,5 @@
 // =====================================================================
-//  KALİBRASYON MENÜSÜ  (ayarlar.h içinde CALISMA_MODU 1 yapın)
+//  TESTLER: telefondaki Test sekmesinden ya da USB ile Seri Monitör'den
 //  Seri Monitör: 115200 baud, satır sonu "Yok" ya da "Yeni satır"
 // =====================================================================
 
@@ -17,7 +17,7 @@ void kalibrasyonYardim() {
   Serial.println(F("d : 360 derece don       r : 90 derece sola don"));
   Serial.println(F("a : catal asagi          y : catal yukari"));
   Serial.println(F("s<aci> : servoyu aciya gotur (ornek: s45)"));
-  Serial.println(F("o : odometriyi yazdir    h : bu menu"));
+  Serial.println(F("o : odometriyi yazdir    v : ayarlari varsayilana dondur    h : bu menu"));
 }
 
 void kalibrasyonDongusu() {
@@ -63,7 +63,7 @@ void kalibrasyonDongusu() {
         } else {
           Serial.println(F("HuskyLens cevap vermiyor"));
         }
-        delay(200);
+        bekle(200);
       }
       break;
 
@@ -86,7 +86,7 @@ void kalibrasyonDongusu() {
             Serial.print(F(" h=")); Serial.println(r.height);
           }
         }
-        delay(300);
+        bekle(300);
       }
       break;
 
@@ -101,7 +101,7 @@ void kalibrasyonDongusu() {
         Serial.print(F(" (zemin ")); Serial.print(irZeminArka);
         Serial.print(F(")  cizgi: ")); Serial.print(solCizgide());
         Serial.print(F(" ")); Serial.println(sagCizgide());
-        delay(200);
+        bekle(200);
       }
       break;
 
@@ -109,12 +109,12 @@ void kalibrasyonDongusu() {
       bas = millis();
       while (millis() - bas < 5000) {
         Serial.print(F("US sol=")); Serial.print(usOlc(PIN_US_SOL_TRIG, PIN_US_SOL_ECHO));
-        delay(30);
+        bekle(30);
         Serial.print(F(" cm  sag=")); Serial.print(usOlc(PIN_US_SAG_TRIG, PIN_US_SAG_ECHO));
-        delay(30);
+        bekle(30);
         Serial.print(F(" cm  arka=")); Serial.print(usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO));
         Serial.println(F(" cm"));
-        delay(200);
+        bekle(200);
       }
       break;
 
@@ -123,7 +123,7 @@ void kalibrasyonDongusu() {
       while (millis() - bas < 10000) {
         Serial.print(F("Enkoder sol=")); Serial.print(solSayac);
         Serial.print(F(" sag=")); Serial.println(sagSayac);
-        delay(300);
+        bekle(300);
       }
       break;
 
@@ -140,10 +140,7 @@ void kalibrasyonDongusu() {
       break;
 
     case 'm':
-      Serial.println(F("Sol ileri")); motorlar(60, 0); delay(1000); dur(); delay(500);
-      Serial.println(F("Sol geri"));  motorlar(-60, 0); delay(1000); dur(); delay(500);
-      Serial.println(F("Sag ileri")); motorlar(0, 60); delay(1000); dur(); delay(500);
-      Serial.println(F("Sag geri"));  motorlar(0, -60); delay(1000); dur();
+      motorTesti();
       break;
 
     case 'f': git(500, HIZ_NORMAL, false, false);  odometriYazdir(); break;
@@ -161,19 +158,28 @@ void kalibrasyonDongusu() {
     }
 
     case 'o': odometriYazdir(); break;
+    case 'v': ayarSifirla(); Serial.println(F("Ayarlar varsayilana dondu")); break;
     case 'h': kalibrasyonYardim(); break;
     default: break;
   }
+}
+
+// Sırayla: sol ileri, sol geri, sağ ileri, sağ geri. Tekerler havadayken yapılır.
+void motorTesti() {
+  Serial.println(F("Sol ileri")); motorlar(60, 0);  bekle(1000); dur(); bekle(500);
+  Serial.println(F("Sol geri"));  motorlar(-60, 0); bekle(1000); dur(); bekle(500);
+  Serial.println(F("Sag ileri")); motorlar(0, 60);  bekle(1000); dur(); bekle(500);
+  Serial.println(F("Sag geri"));  motorlar(0, -60); bekle(1000); dur();
 }
 
 // Harita, enkoder ve jiroskop olmadan yalnız kamerayla kutuya döner ve yaklaşır.
 // Robot kutudan uzağa dönüyorsa sol/sağ motor yer değiştirmiş ya da kamera ters takılmıştır.
 void kutuTakipTesti() {
   Serial.println(F("Takip basladi, durdurmak icin bir tusa basip gonderin"));
-  while (Serial.available()) Serial.read();
   unsigned long bas = millis(), sonYazi = 0, sonGorme = millis();
   hedefSecili = false;
-  while (millis() - bas < 15000 && !Serial.available()) {
+  while (millis() - bas < 15000) {
+    if (Serial.available() && Serial.read() > ' ') break;   // satır sonu karakteri durdurmasın
     kameraGuncelle();
     int sol = 0, sag = 0;
     bool var = enIyiKutuBul(hedef);

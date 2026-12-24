@@ -53,6 +53,11 @@ void manuelDongusu() {
     kameraGuncelle();
   }
   telemetriGonder();
+  if (Serial.available()) {                // USB'den test menüsü
+    kesilebilir = true;
+    kalibrasyonDongusu();
+    kesilebilir = false;
+  }
 }
 
 void manuelKomut(const char *s) {
@@ -72,6 +77,16 @@ void manuelKomut(const char *s) {
     if (k == 'D') return;
     kesilebilir = true;                    // uzun işlemler de DURDUR ile kesilebilsin
     manuelIslem(k);
+    kesilebilir = false;
+  } else if (s[0] == 'A') {                // A,sira,ayar,deger
+    int no, deger;
+    if (sscanf(s, "A,%d,%d,%d", &a, &no, &deger) != 3) return;
+    if (a == sonSiraNo) return;
+    sonSiraNo = a;
+    if (gorevBasladi && !duraklatildi) return;
+    fren();
+    kesilebilir = true;
+    ayarDegistir(no, deger);
     kesilebilir = false;
   }
 }
@@ -109,6 +124,13 @@ void manuelIslem(char k) {
       if (!gorevBasladi) haritaYukle();
       break;
 
+    // Testler (görev sırasında yapılmaz)
+    case 'E': if (!gorevBasladi) motorTesti(); break;
+    case 'F': if (!gorevBasladi) git(500, HIZ_NORMAL, false, false); break;
+    case 'O': if (!gorevBasladi) don(360, HIZ_DONUS); break;
+    case 'P': if (!gorevBasladi) kutuTakipTesti(); break;
+    case 'X': if (!gorevBasladi) ayarSifirla(); break;
+
     case 'T': tasimaAyarla(!kutuTasiniyor); break;                         // çatalda kutu var/yok
     case 'N': birakilanKutu = min(birakilanKutu + 1, KUTU_SAYISI); break;  // elle kutu bırakıldı
     case 'M': birakilanKutu = max(birakilanKutu - 1, 0); break;
@@ -117,6 +139,12 @@ void manuelIslem(char k) {
       if (gorevBasladi) break;
       gorevBasladi = true;
       gorevBaslangicMs = millis();
+      birakilanKutu = 0;                   // önceki görevden kalanları unut
+      ilkTaramaYapildi = false;
+      ucAramaSayisi = 0;
+      alanHataSayaci = 0;
+      hedefSecili = false;
+      for (uint8_t i = 0; i < haritaKutuAdedi; i++) haritaKutu[i].bakildi = false;
       goreveDon();
       break;
     case 'R':                              // duraklatılan göreve devam
@@ -125,6 +153,7 @@ void manuelIslem(char k) {
     case 'B':                              // görevi bitir, manuelde kal
       gorevBasladi = false;
       duraklatildi = false;
+      tasimaAyarla(false);
       durum = BASLANGIC;
       break;
     default: break;

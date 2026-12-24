@@ -29,16 +29,19 @@ int ileri = 0, donus = 0;
 unsigned long sonTelefonMs = 0, sonHatMs = 0, sonMegaMs = 0;
 IPAddress surucu;
 
-String bilgiT = "", bilgiU = "";
+String bilgiT = "", bilgiU = "", bilgiB = "", bilgiS = "";
 const uint8_t HARITA_OGE = 9;             // 6 kutu, 2 engel ucu, 1 bırakma alanı
 String bilgiH[HARITA_OGE];
+const uint8_t AYAR_SATIR = 4;            // 24 ayar, satırda 6
+String bilgiA[AYAR_SATIR];
 char tampon[72];
 uint8_t uzunluk = 0;
 bool basladi = false;
 
 // Tek seferlik komutlar Mega onaylayana kadar tekrar gönderilir
 int siraNo = 0;
-char bekleyen = 0;
+char bekleyen = 0;                       // komut harfi, '=' ise ayar değişikliği
+int bekleyenAyar = 0, bekleyenDeger = 0;
 unsigned long bekleyenMs = 0;
 
 void hatGonder(const char *s) {
@@ -64,6 +67,13 @@ void satirIsle() {
   } else if (tampon[0] == 'H') {
     int i;
     if (sscanf(tampon, "H,%d", &i) == 1 && i >= 0 && i < HARITA_OGE) bilgiH[i] = tampon;
+  } else if (tampon[0] == 'A') {
+    int i;
+    if (sscanf(tampon, "A,%d", &i) == 1 && i >= 0 && i / 6 < AYAR_SATIR) bilgiA[i / 6] = tampon;
+  } else if (tampon[0] == 'B') {
+    bilgiB = tampon;
+  } else if (tampon[0] == 'S') {
+    bilgiS = tampon;
   } else if (tampon[0] == 'U') {
     bilgiU = tampon;
     int onay;
@@ -89,14 +99,31 @@ void hatOku() {
 }
 
 void durumYolla(int kod) {
-  String h = "";
-  h.reserve(300);
+  String j;
+  j.reserve(900);
+  j += "{\"t\":\"";
+  j += bilgiT;
+  j += "\",\"u\":\"";
+  j += bilgiU;
+  j += "\",\"b\":\"";
+  j += bilgiB;
+  j += "\",\"s\":\"";
+  j += bilgiS;
+  j += "\",\"h\":\"";
   for (uint8_t i = 0; i < HARITA_OGE; i++) {
-    if (i) h += ';';
-    h += bilgiH[i];
+    if (i) j += ';';
+    j += bilgiH[i];
   }
-  String j = "{\"t\":\"" + bilgiT + "\",\"u\":\"" + bilgiU + "\",\"h\":\"" + h + "\",\"yas\":" +
-             String(sonMegaMs ? millis() - sonMegaMs : 99999UL) + ",\"bekliyor\":" + String(bekleyen ? 1 : 0) + "}";
+  j += "\",\"a\":\"";
+  for (uint8_t i = 0; i < AYAR_SATIR; i++) {
+    if (i) j += ';';
+    j += bilgiA[i];
+  }
+  j += "\",\"yas\":";
+  j += String(sonMegaMs ? millis() - sonMegaMs : 99999UL);
+  j += ",\"bekliyor\":";
+  j += String(bekleyen ? 1 : 0);
+  j += '}';
   sunucu.sendHeader("Cache-Control", "no-store");
   sunucu.send(kod, "application/json", j);
 }
@@ -122,7 +149,7 @@ void surusIstegi() {          // /v?i=ileri&d=donus
 
 void komutIstegi() {          // /k?c=harf
   String c = sunucu.arg("c");
-  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNMHL", c[0])) {
+  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNMHLEFOPX", c[0])) {
     durumYolla(409);
     return;
   }
@@ -130,6 +157,22 @@ void komutIstegi() {          // /k?c=harf
   ileri = donus = 0;
   siraNo = siraNo % 999 + 1;
   bekleyen = c[0];
+  bekleyenMs = millis();
+  durumYolla(200);
+}
+
+void ayarIstegi() {           // /a?n=ayar&v=deger
+  int n = sunucu.arg("n").toInt(), v = sunucu.arg("v").toInt();
+  if (!surebilir() || bekleyen || sunucu.arg("v").length() == 0 || n < 0 || n >= AYAR_SATIR * 6 || abs(v) > 9999) {
+    durumYolla(409);
+    return;
+  }
+  sonTelefonMs = millis();
+  ileri = donus = 0;
+  siraNo = siraNo % 999 + 1;
+  bekleyen = '=';
+  bekleyenAyar = n;
+  bekleyenDeger = v;
   bekleyenMs = millis();
   durumYolla(200);
 }
@@ -155,6 +198,7 @@ void setup() {
   sunucu.on("/", []() { sunucu.send_P(200, "text/html; charset=utf-8", SAYFA); });
   sunucu.on("/v", surusIstegi);
   sunucu.on("/k", komutIstegi);
+  sunucu.on("/a", ayarIstegi);
   sunucu.on("/d", durIstegi);
   sunucu.begin();
 }
@@ -169,7 +213,8 @@ void loop() {
   bool telefonVar = sonTelefonMs != 0 && millis() - sonTelefonMs < TELEFON_ZAMAN_ASIMI_MS;
   if (bekleyen) {
     if (millis() - bekleyenMs > (bekleyen == 'D' ? 30000UL : 8000UL)) bekleyen = 0;  // Mega cevap vermiyor
-    snprintf(s, sizeof(s), "C,%d,%c", siraNo, bekleyen);
+    if (bekleyen == '=') snprintf(s, sizeof(s), "A,%d,%d,%d", siraNo, bekleyenAyar, bekleyenDeger);
+    else snprintf(s, sizeof(s), "C,%d,%c", siraNo, bekleyen);
     hatGonder(s);
   } else if (telefonVar) {
     snprintf(s, sizeof(s), "V,%d,%d", ileri, donus);

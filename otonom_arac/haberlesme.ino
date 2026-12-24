@@ -60,29 +60,67 @@ bool hatOku() {
   return false;
 }
 
-// Telefona durum bilgisi: T, U ve H satırları sırayla gönderilir
+// Telefona bilgi satırları, sırayla:
+//   T durum ve konum, U sensör özeti, H harita ögesi, B kameradaki bloklar, S ham sensörler, A ayarlar
+// Görev sürerken yalnız ilk üçü gönderilir ki sürüş döngüsü yavaşlamasın.
 void telemetriGonder() {
-  if (millis() - sonTelemetriMs < 100) return;
-  char s[56];
-  if (telemetriSira == 0) {
-    snprintf(s, sizeof(s), "T,%d,%d,%d,%d,%d,%d,%d,%d", (int)durum, (int)odoX, (int)odoY,
-             (int)(odoTeta * RAD_TO_DEG), jiroHazir + (enkoderYok ? 2 : enkSolCalisti && enkSagCalisti ? 4 : 0), birakilanKutu, (int)kutuTasiniyor,
-             gorevBasladi ? (duraklatildi ? 2 : 1) : 0);
-  } else if (telemetriSira == 1) {
-    int kutuW = 0;
-    for (uint8_t i = 0; i < kutuAdedi; i++) kutuW = max(kutuW, (int)kutular[i].w);
-    int harita = (alanHizali ? 1 : 0) + (engelUcVar[0] ? 2 : 0) + (engelUcVar[1] ? 4 : 0) + (haritaKayitli ? 8 : 0);
-    snprintf(s, sizeof(s), "U,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", sonSiraNo, usSolCm, usSagCm,
-             (int)solCizgide(), (int)sagCizgide(), kutuW, isaret.var ? isaret.w : 0,
-             engelBlok.var ? engelBlok.w : 0, harita, (int)haritaKutuAdedi);
-  } else {
-    haritaSatiri(s, sizeof(s));
+  bool gorevde = gorevBasladi && !duraklatildi;
+  if (millis() - sonTelemetriMs < (gorevde ? 100UL : 50UL)) return;
+  char s[60];
+  switch (telemetriSira) {
+    case 0: {
+      int bit = (jiroHazir ? 1 : 0) + (enkoderYok ? 2 : enkSolCalisti && enkSagCalisti ? 4 : 0) +
+                (sonKameraMs != 0 && millis() - sonKameraMs < 2000 ? 8 : 0) + (kesilebilir && !gorevde ? 16 : 0);
+      snprintf(s, sizeof(s), "T,%d,%d,%d,%d,%d,%d,%d,%d", (int)durum, (int)odoX, (int)odoY,
+               (int)(odoTeta * RAD_TO_DEG), bit, birakilanKutu, (int)kutuTasiniyor,
+               gorevBasladi ? (duraklatildi ? 2 : 1) : 0);
+      break;
+    }
+    case 1: {
+      int kutuW = 0;
+      for (uint8_t i = 0; i < kutuAdedi; i++) kutuW = max(kutuW, (int)kutular[i].w);
+      int harita = (alanHizali ? 1 : 0) + (engelUcVar[0] ? 2 : 0) + (engelUcVar[1] ? 4 : 0) +
+                   (haritaKayitli ? 8 : 0) + (ayarKayitli ? 16 : 0);
+      snprintf(s, sizeof(s), "U,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", sonSiraNo, usSolCm, usSagCm,
+               (int)solCizgide(), (int)sagCizgide(), kutuW, isaret.var ? isaret.w : 0,
+               engelBlok.var ? engelBlok.w : 0, harita, (int)haritaKutuAdedi);
+      break;
+    }
+    case 2: haritaSatiri(s, sizeof(s)); break;
+    case 3: blokSatiri(s, sizeof(s)); break;
+    case 4: sensorSatiri(s, sizeof(s)); break;
+    default: {
+      int n = snprintf(s, sizeof(s), "A,%d", (int)ayarSira);
+      for (uint8_t i = 0; i < 6; i++) n += snprintf(s + n, sizeof(s) - n, ",%d", ayar[ayarSira + i]);
+      break;
+    }
   }
-  if (hatGonder(s)) {
-    sonTelemetriMs = millis();
-    telemetriSira = (telemetriSira + 1) % 3;
-    if (telemetriSira == 0) haritaSira = (haritaSira + 1) % (HARITA_KUTU + 3);
-  }
+  if (!hatGonder(s)) return;
+  sonTelemetriMs = millis();
+  if (telemetriSira == 2) haritaSira = (haritaSira + 1) % (HARITA_KUTU + 3);
+  if (telemetriSira == 5) ayarSira = (ayarSira + 6) % AYAR_SAYISI;
+  telemetriSira = (telemetriSira + 1) % (gorevde ? 3 : 6);
+}
+
+// B,id,x,y,w,h (en geniş kutu), x,y,w,h (engel), x,y,w,h (kart). Görünmeyenin genişliği 0.
+void blokSatiri(char *s, uint8_t boy) {
+  Blok k;
+  k.id = 0;
+  k.x = k.y = k.w = k.h = 0;
+  for (uint8_t i = 0; i < kutuAdedi; i++) if (kutular[i].w > k.w) k = kutular[i];
+  const Blok &e = engelBlok, &i = isaret;
+  snprintf(s, boy, "B,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", (int)k.id, k.x, k.y, k.w, k.h,
+           e.x, e.y, e.var ? e.w : 0, e.h, i.x, i.y, i.var ? i.w : 0, i.h);
+}
+
+// S, çizgi sol, zemin sol, sağ, zemin sağ, arka (-1: yok), zemin arka, ultrasonik arka, enkoder sol, sağ, çatal açısı
+void sensorSatiri(char *s, uint8_t boy) {
+#if ARKA_SENSOR_VAR
+  if (!kesilebilir) usArkaCm = usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO);
+#endif
+  snprintf(s, boy, "S,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", analogRead(PIN_IR_SOL), irZeminSol, analogRead(PIN_IR_SAG),
+           irZeminSag, irArkaVar ? analogRead(PIN_IR_ARKA) : -1, irZeminArka, usArkaCm,
+           (int)(solSayac % 10000), (int)(sagSayac % 10000), catalAci);
 }
 
 // H,sira,var,x,y,aci: telefondaki çizim için haritadaki bir öge.

@@ -1,6 +1,6 @@
 // =====================================================================
 //  KAMERA: HuskyLens okuma ve hedef seçimi (mod ve ID'ler ayarlar.h içinde)
-//  ID1 = kutu, ID2 = engel, ID3 = alan kartı, ID4 = farklı renkli kutu, ID5 = engel ucu
+//  Varsayılan: ID1 kutu, ID2 engel, ID3 alan kartı, ID4 farklı renkli kutu, ID5 engel ucu
 //  Görüntü 320x240 piksel; x,y blok merkezi, w,h blok boyutu
 // =====================================================================
 
@@ -16,7 +16,7 @@ bool kameraGuncelle() {
   odometriGuncelle();
   while (huskylens.available()) {
     HUSKYLENSResult r = huskylens.read();
-    if (r.command != COMMAND_RETURN_BLOCK) continue;
+    if (r.command != COMMAND_RETURN_BLOCK || r.ID <= 0) continue;   // ID 0: öğretilmemiş
     Blok b;
     b.var = true;
     b.id = r.ID;

@@ -16,7 +16,8 @@
 //    forklift.ino    servo
 //    haberlesme.ino  D1 mini ile seri hat
 //    manuel.ino      telefondan sürüş, haritalama ve görev sırasında müdahale
-//    kalibrasyon.ino seri monitör test menüsü (CALISMA_MODU 1)
+//    ayar_kayit.ino  telefondan değişen ayarların kalıcı kaydı
+//    kalibrasyon.ino testler (telefondan ya da Seri Monitör menüsünden)
 //
 //  Kart: Arduino Mega 2560
 //
@@ -40,7 +41,9 @@ const unsigned long KUTU_KAYIP_MS = 800;   // kutu bu kadar süre görünmezse y
 // ---------------------------- Global durum ----------------------------
 HUSKYLENS huskylens;
 Servo catal;
-int catalAci = FORK_UST_DERECE;
+int16_t ayar[AYAR_SAYISI];            // telefondan değiştirilen ayarlar (setup içinde yüklenir)
+bool ayarKayitli = false;
+int catalAci = 70;
 
 Durum durum = BASLANGIC;
 int birakilanKutu = 0;
@@ -54,7 +57,7 @@ float kesifX[KESIF_HAFIZA], kesifY[KESIF_HAFIZA];
 uint8_t kesifAdedi = 0;
 int8_t taramaYonu = 1;       // her taramada değişir: hep aynı yöne dönmek açı hatası biriktirir
 uint8_t kacisSayaci = 0;     // aynı hedefe giderken üst üste sınıra gelme sayısı
-bool gorevBasladi = (CALISMA_MODU == 0);
+bool gorevBasladi = OTOMATIK_BASLA;
 bool duraklatildi = false;   // görev sırasında telefondan durduruldu, kontrol telefonda
 
 // Uzun süren bir hareket telefondan her an kesilebilsin diye: kesme gelince program
@@ -117,7 +120,7 @@ bool haritaKayitli = false;          // EEPROM'da geçerli bir kayıt var
 
 // Telefon
 unsigned long sonManuelMs = 0, sonTelemetriMs = 0, sonKameraDenemeMs = 0;
-uint8_t telemetriSira = 0, haritaSira = 0;
+uint8_t telemetriSira = 0, haritaSira = 0, ayarSira = 0;
 int sonSiraNo = -1;
 
 // Sensör önbellekleri
@@ -146,6 +149,8 @@ bool arkaCizgiYoksay = false;  // true: alanın içinden geri çıkarken ön çi
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_DURUM_LED, OUTPUT);
+  ayarYukle();
+  catalAci = FORK_UST_DERECE;
 
   motorBaslat();
   enkoderBaslat();
@@ -160,7 +165,7 @@ void setup() {
     Serial.println(F("HuskyLens bekleniyor (I2C modunu ve kablolari kontrol edin)"));
     digitalWrite(PIN_DURUM_LED, !digitalRead(PIN_DURUM_LED));
     delay(300);
-    if (CALISMA_MODU != 0 && ++deneme > 10) break;  // test modlarında kamerasız da devam et
+    if (!OTOMATIK_BASLA && ++deneme > 10) break;    // kamerasız da açılsın, telefondan bakılabilsin
   }
   huskylens.writeAlgorithm(HUSKY_MOD);
   digitalWrite(PIN_DURUM_LED, LOW);
@@ -170,19 +175,15 @@ void setup() {
   jiroBaslat();
   haritaKaydiniAra();
 
-  if (CALISMA_MODU == 0) {
+  if (OTOMATIK_BASLA) {
     gorevBaslangicMs = millis();
     durumDegistir(KUTU_ARA);
-  } else if (CALISMA_MODU == 1) {
+  } else {
     kalibrasyonYardim();
   }
 }
 
 void loop() {
-  if (CALISMA_MODU == 1) {
-    kalibrasyonDongusu();
-    return;
-  }
   if (setjmp(kesmeNoktasi) != 0) return;   // telefon hareketi kesti, motorlar zaten durdu
   if (gorevBasladi && !duraklatildi) {
     kesilebilir = true;
@@ -749,7 +750,9 @@ void kutuBirakDurumu() {
 // ------------------------- BITTI -------------------------------------
 void bittiDurumu() {
   dur();
-  digitalWrite(PIN_DURUM_LED, (millis() / 500) % 2);
+  gorevBasladi = false;        // kontrol telefona geçer, istenirse yeni görev başlatılır
+  duraklatildi = false;
+  digitalWrite(PIN_DURUM_LED, LOW);
 }
 
 // ------------------------- Yardımcı davranışlar ----------------------
