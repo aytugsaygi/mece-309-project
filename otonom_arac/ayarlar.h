@@ -141,16 +141,23 @@ const int TASIMA_KOR_CM   = 12;            // kutu taşırken bundan yakını yo
 const unsigned long US_ZAMAN_ASIMI_US = 6000;  // ~1 m
 
 // ---------------------------------------------------------------------
-// HUSKYLENS (Color Recognition modu, "Learn Multiple" açık)
+// HUSKYLENS ("Learn Multiple" açık)
 // ---------------------------------------------------------------------
-const uint8_t KUTU_ID   = 1;     // ID1 = kırmızı kutu
-const uint8_t ISARET_ID = 2;     // ID2 = bırakma alanındaki mavi kart
-const uint8_t ENGEL_ID  = 3;     // ID3 = engelin üstündeki yeşil şerit
-const uint8_t UC_ID     = 4;     // ID4 = engelin iki ucundaki sarı silindirler
+// Robot açılışta kamerayı bu moda alır. Öğretilen ID'ler moda özeldir: hangi modda öğrettiyseniz onu yazın.
+//   ALGORITHM_OBJECT_RECOGNITION : Object Recognition
+//   ALGORITHM_COLOR_RECOGNITION  : Color Recognition
+#define HUSKY_MOD ALGORITHM_OBJECT_RECOGNITION
+
+const uint8_t ENGEL_ID  = 1;     // ID1 = engel
+const uint8_t KUTU_ID_A = 2;     // ID2 = alınacak parça, 1. renk
+const uint8_t KUTU_ID_B = 3;     // ID3 = alınacak parça, 2. renk
+const uint8_t ISARET_ID = 4;     // ID4 = bırakma alanındaki kart (öğretilmezse robot alanı bulamaz)
+const uint8_t UC_ID     = 5;     // ID5 = engelin iki ucundaki silindirler (isteğe bağlı)
 const int KAMERA_ORTA_X = 160;   // görüntü 320x240
 
-// Engel şeridi: alt kenarı görüntüde bu y değerinden aşağıdaysa engel yakın sayılır
-const int ENGEL_YAKIN_ALT_Y = 125;      // KALİBRE: engel, taşınan kutunun 15 cm önündeyken şeridin alt kenarı
+// Engel bloğunun alt kenarı görüntüde bu y değerinden aşağıdaysa engel yakın sayılır.
+// Şerit yerine engelin tamamı öğretildiyse alt kenar daha aşağıda görünür: yeniden ölçün.
+const int ENGEL_YAKIN_ALT_Y = 125;      // KALİBRE: engel, taşınan kutunun 15 cm önündeyken "k" komutundaki alt_y
 const int ENGEL_YOL_YARIM_PX = 115;     // görüntü ortasında robotun yolu sayılan bölgenin yarısı
 const unsigned long KAMERA_ENGEL_GECERLILIK_MS = 300;  // bundan eski kamera verisi kullanılmaz
 
@@ -241,6 +248,7 @@ const unsigned long MANUEL_ZAMAN_ASIMI_MS = 400;  // telefondan sürerken komut 
 // ---------------------------------------------------------------------
 struct Blok {
   bool var;
+  uint8_t id;
   int16_t x, y, w, h;
 };
 

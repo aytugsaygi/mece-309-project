@@ -6,6 +6,7 @@
 void kalibrasyonYardim() {
   Serial.println(F("\n=== KALIBRASYON MENUSU ==="));
   Serial.println(F("k : kamera bloklarini yazdir (5 s)"));
+  Serial.println(F("n : kameranin gordugu her seyi ID ile yazdir (10 s)"));
   Serial.println(F("i : cizgi sensorleri (5 s)"));
   Serial.println(F("u : ultrasonik (5 s)"));
   Serial.println(F("e : enkoder sayaclari (10 s, tekeri elle cevirin)"));
@@ -30,7 +31,8 @@ void kalibrasyonDongusu() {
         if (kameraGuncelle()) {
           for (uint8_t i = 0; i < kutuAdedi; i++) {
             Blok &b = kutular[i];
-            Serial.print(F("KUTU x=")); Serial.print(b.x);
+            Serial.print(F("KUTU id=")); Serial.print(b.id);
+            Serial.print(F(" x=")); Serial.print(b.x);
             Serial.print(F(" y=")); Serial.print(b.y);
             Serial.print(F(" w=")); Serial.print(b.w);
             Serial.print(F(" h=")); Serial.println(b.h);
@@ -61,6 +63,27 @@ void kalibrasyonDongusu() {
           Serial.println(F("HuskyLens cevap vermiyor"));
         }
         delay(200);
+      }
+      break;
+
+    case 'n':                          // ID ayarlarından bağımsız: öğretme doğru mu diye bakmak için
+      bas = millis();
+      while (millis() - bas < 10000) {
+        if (!huskylens.request()) {
+          Serial.println(F("HuskyLens cevap vermiyor"));
+        } else {
+          if (!huskylens.available()) Serial.println(F("(blok yok)"));
+          while (huskylens.available()) {
+            HUSKYLENSResult r = huskylens.read();
+            if (r.command != COMMAND_RETURN_BLOCK) continue;
+            Serial.print(F("ID=")); Serial.print(r.ID);
+            Serial.print(F(" x=")); Serial.print(r.xCenter);
+            Serial.print(F(" y=")); Serial.print(r.yCenter);
+            Serial.print(F(" w=")); Serial.print(r.width);
+            Serial.print(F(" h=")); Serial.println(r.height);
+          }
+        }
+        delay(300);
       }
       break;
 

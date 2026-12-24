@@ -1,6 +1,6 @@
 // =====================================================================
-//  KAMERA: HuskyLens (Color Recognition) okuma ve hedef seçimi
-//  ID1 = kırmızı kutu, ID2 = bırakma alanı kartı, ID3 = engel şeridi
+//  KAMERA: HuskyLens okuma ve hedef seçimi (mod ve ID'ler ayarlar.h içinde)
+//  ID1 = engel, ID2 ve ID3 = alınacak parçalar (iki renk), ID4 = alan kartı, ID5 = engel ucu
 //  Görüntü 320x240 piksel; x,y blok merkezi, w,h blok boyutu
 // =====================================================================
 
@@ -19,12 +19,13 @@ bool kameraGuncelle() {
     if (r.command != COMMAND_RETURN_BLOCK) continue;
     Blok b;
     b.var = true;
+    b.id = r.ID;
     b.x = r.xCenter;
     b.y = r.yCenter;
     b.w = r.width;
     b.h = r.height;
-    if (r.ID == KUTU_ID && kutuAdedi < MAKS_KUTU) {
-      kutular[kutuAdedi++] = b;
+    if (r.ID == KUTU_ID_A || r.ID == KUTU_ID_B) {
+      if (kutuAdedi < MAKS_KUTU) kutular[kutuAdedi++] = b;
     } else if (r.ID == ISARET_ID && (!isaret.var || b.w > isaret.w)) {
       isaret = b;
     } else if (r.ID == ENGEL_ID && (!engelBlok.var || b.w > engelBlok.w)) {

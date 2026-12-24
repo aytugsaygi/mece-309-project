@@ -34,7 +34,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 **Kod tarafında**
 - [ ] Kodu GitHub'dan **yeniden indirin**: eski sürümde görev sırasında DURDUR yok
 - [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
-- [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 mavi kart, ID3 yeşil şerit, ID4 sarı silindir
+- [ ] HuskyLens'e sırayla öğretin: ID1 engel, ID2 ve ID3 alınacak parçalar (iki renk), ID4 mavi kart, ID5 sarı silindir
 - [ ] Kalibrasyonun 17 adımını yapın, bulduğunuz değerleri [tabloya](#değerlerinizi-buraya-not-edin) yazın
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
@@ -428,17 +428,26 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ### Öğretme sırası
 
-Sıra yanlış olursa baştan öğretin: **önce kutu, sonra mavi kart, sonra yeşil şerit, sonra sarı silindir.**
+Sıra yanlış olursa baştan öğretin: **önce engel, sonra 1. renk parça, sonra 2. renk parça, sonra alan kartı, en son (varsa) silindir.**
+
+| ID | Ne | `ayarlar.h` |
+|---|---|---|
+| 1 | Engel | `ENGEL_ID` |
+| 2 | Alınacak parça, 1. renk | `KUTU_ID_A` |
+| 3 | Alınacak parça, 2. renk | `KUTU_ID_B` |
+| 4 | Bırakma alanı kartı. **Öğretilmezse robot parçayı nereye bırakacağını bulamaz** | `ISARET_ID` |
+| 5 | Engelin uçlarındaki silindirler (isteğe bağlı) | `UC_ID` |
 
 1. **General Settings → Protocol Type → I2C**, sonra **Save & Return**.
-2. **Color Recognition** moduna geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, kaydedin.
-3. Artıyı **kırmızı kutuya** tutup öğrenme düğmesini basılı tutun, bırakın → **ID1**. Geri sayım bitmeden öğrenme düğmesine kısa basın.
-4. Aynı şekilde **mavi kart** → **ID2**, sonra **yeşil şerit** → **ID3**, sonra **sarı silindir** → **ID4**.
-5. Fonksiyon düğmesine basıp bitirin. Kutu ID1, kart ID2, şerit ID3, silindir ID4 görünmeli.
+2. Kullanacağınız moda geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, kaydedin.
+3. Artıyı nesneye tutup öğrenme düğmesiyle öğretin, geri sayım bitmeden düğmeye tekrar basıp sıradakine geçin.
+4. `ayarlar.h`'deki `HUSKY_MOD` satırı öğrettiğiniz modla **aynı** olsun. Robot açılışta kamerayı bu moda alır, öğretilen ID'ler moda özeldir.
 
-Düğme sırası ekrandaki yazılarla uyuşmazsa ekrandakini izleyin. Gösterim odasının ışığında eğitin; ışık değişirse yeniden eğitin.
+**Hangi mod?** Şu an `ALGORITHM_OBJECT_RECOGNITION` seçili. Bu mod yalnızca kendi hazır listesindeki nesneleri (şişe, sandalye, araba gibi) tanır ve aynı cins iki nesneyi renginden ayıramaz. Kutular ve kart güvenilir görünmüyorsa Color Recognition modunda aynı sırayla yeniden öğretip satırı `ALGORITHM_COLOR_RECOGNITION` yapın.
 
-✅ Kamerayı kutuya tutunca ekranda **ID1**, karta tutunca **ID2**, şeride tutunca **ID3**, silindire tutunca **ID4**. Silindiri öğretirken artıyı ortasına tutun; tahta engel ID4 görünmemeli. Mod 1'de `k` gönderince `KUTU x=160 y=120 w=59 h=59` gibi satırlar gelir. Burada `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
+Gösterim odasının ışığında eğitin. Işık değişirse yeniden eğitin.
+
+✅ Mod 1'de `n` gönderin: kameranın gördüğü her şey ID'siyle yazılır (`ID=2 x=160 y=120 w=59 h=59`). Her nesneyi farklı uzaklık ve açılardan tek tek gösterin, hep doğru ID gelmeli. Sonra `k` gönderin: parçalar `KUTU id=2` ya da `KUTU id=3`, engel `ENGEL`, kart `ISARET` diye çıkmalı. `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
 
 ---
 
@@ -647,7 +656,7 @@ Her denemede ne olduğunu yazın: başlangıç yeri, ne yaptı, nerede takıldı
 - [ ] Mavi kart, yeşil şerit, iki sarı silindir, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
 
 **Salonda**
-- [ ] HuskyLens salonun ışığında yeniden eğitildi (ID1, ID2, ID3, ID4)
+- [ ] HuskyLens salonun ışığında yeniden eğitildi (ID1-ID5)
 - [ ] Zemin farklıysa `i` ile çizgi eşiği yeniden bakıldı
 - [ ] Alan ölçüldü, 50×50 değilse `ALAN_DERINLIK_MM` ve `ALAN_YARI_GENISLIK_MM` düzeltildi
 - [ ] Kart arka kenarın ortasında ve dik; **ön kenarın önünde en az 1 m boşluk var**

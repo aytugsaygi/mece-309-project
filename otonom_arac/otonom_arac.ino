@@ -147,7 +147,7 @@ void setup() {
     delay(300);
     if (CALISMA_MODU != 0 && ++deneme > 10) break;  // test modlarında kamerasız da devam et
   }
-  huskylens.writeAlgorithm(ALGORITHM_COLOR_RECOGNITION);
+  huskylens.writeAlgorithm(HUSKY_MOD);
   digitalWrite(PIN_DURUM_LED, LOW);
 
   delay(500);        // robot yerinde dursun: zemin ve jiroskop ölçülecek
