@@ -146,12 +146,12 @@ const unsigned long US_ZAMAN_ASIMI_US = 6000;  // ~1 m
 // Robot açılışta kamerayı bu moda alır. Öğretilen ID'ler moda özeldir: hangi modda öğrettiyseniz onu yazın.
 //   ALGORITHM_OBJECT_RECOGNITION : Object Recognition
 //   ALGORITHM_COLOR_RECOGNITION  : Color Recognition
-#define HUSKY_MOD ALGORITHM_OBJECT_RECOGNITION
+#define HUSKY_MOD ALGORITHM_COLOR_RECOGNITION
 
-const uint8_t ENGEL_ID  = 1;     // ID1 = engel
-const uint8_t KUTU_ID_A = 2;     // ID2 = alınacak parça, 1. renk
-const uint8_t KUTU_ID_B = 3;     // ID3 = alınacak parça, 2. renk
-const uint8_t ISARET_ID = 4;     // ID4 = bırakma alanındaki kart (öğretilmezse robot alanı bulamaz)
+const uint8_t KUTU_ID_A = 1;     // ID1 = alınacak kutu
+const uint8_t ENGEL_ID  = 2;     // ID2 = engel
+const uint8_t ISARET_ID = 3;     // ID3 = bırakma alanındaki kart (öğretilmezse robot alanı bulamaz)
+const uint8_t KUTU_ID_B = 4;     // ID4 = farklı renkli kutu (o da ID1 görünüyorsa öğretmeyin)
 const uint8_t UC_ID     = 5;     // ID5 = engelin iki ucundaki silindirler (isteğe bağlı)
 const int KAMERA_ORTA_X = 160;   // görüntü 320x240
 

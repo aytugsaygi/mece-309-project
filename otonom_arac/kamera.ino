@@ -1,6 +1,6 @@
 // =====================================================================
 //  KAMERA: HuskyLens okuma ve hedef seçimi (mod ve ID'ler ayarlar.h içinde)
-//  ID1 = engel, ID2 ve ID3 = alınacak parçalar (iki renk), ID4 = alan kartı, ID5 = engel ucu
+//  ID1 = kutu, ID2 = engel, ID3 = alan kartı, ID4 = farklı renkli kutu, ID5 = engel ucu
 //  Görüntü 320x240 piksel; x,y blok merkezi, w,h blok boyutu
 // =====================================================================
 

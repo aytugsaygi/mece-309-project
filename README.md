@@ -34,7 +34,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 **Kod tarafında**
 - [ ] Kodu GitHub'dan **yeniden indirin**: eski sürümde görev sırasında DURDUR yok
 - [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
-- [ ] HuskyLens'e sırayla öğretin: ID1 engel, ID2 ve ID3 alınacak parçalar (iki renk), ID4 mavi kart, ID5 sarı silindir
+- [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 engel, ID3 mavi kart, ID4 farklı renkli kutu, ID5 sarı silindir
 - [ ] Kalibrasyonun 17 adımını yapın, bulduğunuz değerleri [tabloya](#değerlerinizi-buraya-not-edin) yazın
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
@@ -428,14 +428,14 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ### Öğretme sırası
 
-Sıra yanlış olursa baştan öğretin: **önce engel, sonra 1. renk parça, sonra 2. renk parça, sonra alan kartı, en son (varsa) silindir.**
+Sıra yanlış olursa baştan öğretin: **önce kutu, sonra engel, sonra alan kartı, sonra farklı renkli kutu, en son (varsa) silindir.**
 
 | ID | Ne | `ayarlar.h` |
 |---|---|---|
-| 1 | Engel | `ENGEL_ID` |
-| 2 | Alınacak parça, 1. renk | `KUTU_ID_A` |
-| 3 | Alınacak parça, 2. renk | `KUTU_ID_B` |
-| 4 | Bırakma alanı kartı. **Öğretilmezse robot parçayı nereye bırakacağını bulamaz** | `ISARET_ID` |
+| 1 | Alınacak kutu | `KUTU_ID_A` |
+| 2 | Engel | `ENGEL_ID` |
+| 3 | Bırakma alanı kartı. **Öğretilmezse robot kutuyu nereye bırakacağını bulamaz** | `ISARET_ID` |
+| 4 | Farklı renkli kutu. O da ID1 görünüyorsa öğretmeyin | `KUTU_ID_B` |
 | 5 | Engelin uçlarındaki silindirler (isteğe bağlı) | `UC_ID` |
 
 1. **General Settings → Protocol Type → I2C**, sonra **Save & Return**.
@@ -443,11 +443,13 @@ Sıra yanlış olursa baştan öğretin: **önce engel, sonra 1. renk parça, so
 3. Artıyı nesneye tutup öğrenme düğmesiyle öğretin, geri sayım bitmeden düğmeye tekrar basıp sıradakine geçin.
 4. `ayarlar.h`'deki `HUSKY_MOD` satırı öğrettiğiniz modla **aynı** olsun. Robot açılışta kamerayı bu moda alır, öğretilen ID'ler moda özeldir.
 
-**Hangi mod?** Şu an `ALGORITHM_OBJECT_RECOGNITION` seçili. Bu mod yalnızca kendi hazır listesindeki nesneleri (şişe, sandalye, araba gibi) tanır ve aynı cins iki nesneyi renginden ayıramaz. Kutular ve kart güvenilir görünmüyorsa Color Recognition modunda aynı sırayla yeniden öğretip satırı `ALGORITHM_COLOR_RECOGNITION` yapın.
+**Hangi mod?** `ALGORITHM_COLOR_RECOGNITION` kullanıyoruz: kutuları renginden tanır, konumunu ve boyutunu verir. Object Recognition yalnızca kendi hazır listesindeki nesneleri tanır. Object Classification ise konum vermez, robot onunla kutuya gidemez.
+
+**Hepsi ID1 çıkıyorsa** Learn Multiple kapalıdır ya da kaydedilmemiştir (**Save & Return → Yes**).
 
 Gösterim odasının ışığında eğitin. Işık değişirse yeniden eğitin.
 
-✅ Mod 1'de `n` gönderin: kameranın gördüğü her şey ID'siyle yazılır (`ID=2 x=160 y=120 w=59 h=59`). Her nesneyi farklı uzaklık ve açılardan tek tek gösterin, hep doğru ID gelmeli. Sonra `k` gönderin: parçalar `KUTU id=2` ya da `KUTU id=3`, engel `ENGEL`, kart `ISARET` diye çıkmalı. `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
+✅ Mod 1'de `n` gönderin: kameranın gördüğü her şey ID'siyle yazılır (`ID=1 x=160 y=120 w=59 h=59`). Her nesneyi farklı uzaklık ve açılardan tek tek gösterin, hep doğru ID gelmeli. Sonra `k` gönderin: kutular `KUTU id=1` ya da `KUTU id=4`, engel `ENGEL`, kart `ISARET` diye çıkmalı. `x` yatay yer (160 orta), `w` genişlik, `h` yükseklik.
 
 ---
 
