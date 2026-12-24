@@ -24,9 +24,11 @@
 // =====================================================================
 #include <Wire.h>
 #include <Servo.h>
+#include <EEPROM.h>
 #include <setjmp.h>
 #include "HUSKYLENS.h"
 #include "ayarlar.h"
+#include "kayit.h"
 
 // 1: kutu görünüyorsa etrafı taramadan, haritaya bakmadan doğrudan ona git
 // 0: önce tam tur atıp harita çıkar (kalibrasyonu bitmiş robot için)
@@ -107,18 +109,21 @@ uint8_t cisimSira = 0;
 bool hedefSecili = false;            // peşinde olduğumuz kutu: yolda hedef değiştirmeyelim
 float hedefX = 0, hedefY = 0;
 uint8_t ucAramaSayisi = 0;
+bool ucHicGoruldu = false;           // silindir kullanılmıyorsa onları boşuna aramayalım
 bool ilkTaramaYapildi = false;
 uint8_t ucUyumsuz = 0;
 uint8_t engelIcindeyiz = 0;
+bool haritaKayitli = false;          // EEPROM'da geçerli bir kayıt var
 
 // Telefon
 unsigned long sonManuelMs = 0, sonTelemetriMs = 0, sonKameraDenemeMs = 0;
-uint8_t telemetriSira = 0;
+uint8_t telemetriSira = 0, haritaSira = 0;
 int sonSiraNo = -1;
 
 // Sensör önbellekleri
 int irZeminSol = 0, irZeminSag = 0, irZeminArka = 0;
 int usArkaCm = 999;
+bool irArkaVar = ARKA_SENSOR_VAR;     // açılışta bağlı olmadığı anlaşılırsa kapanır
 unsigned long usArkaMs = 0;
 bool sonCizgiSol = false, sonCizgiSag = false;
 int usSolCm = 999, usSagCm = 999;
@@ -163,6 +168,7 @@ void setup() {
   delay(500);        // robot yerinde dursun: zemin ve jiroskop ölçülecek
   irKalibre();
   jiroBaslat();
+  haritaKaydiniAra();
 
   if (CALISMA_MODU == 0) {
     gorevBaslangicMs = millis();
@@ -239,18 +245,17 @@ const __FlashStringHelper* durumAdi(Durum d) {
 void kutuAraDurumu() {
   catalIndir();   // boşken çatal hep aşağıda, kutuya hazır
   hedefSecili = false;
-#if GORUNCE_GIT
-  // Kutu zaten önümüzdeyse hemen git. Yoksa dönerek ara, ilk görülen kutuda dur.
+  // Açılışta etrafa bir kez bak: kutular, kart ve engel haritaya girsin. Kutu zaten önümüzdeyse,
+  // harita telefondan geldiyse ya da konum takibi zayıfsa (sensör yok) bunu atla.
+  if (!ilkTaramaYapildi) {
+    ilkTaramaYapildi = true;
+    if (GORUNCE_GIT == 0 && haritaKutuAdedi == 0 && konumGuvenilir()) etrafiHaritala(360);
+  }
+  // Kutu önümüzdeyse haritaya bakmadan ona git
   bekle(TARAMA_BEKLEME_MS);
-  if (hedefGoruluyor(true) || tara(true, 360 - TARAMA_ADIM_DERECE, taramaYonu = -taramaYonu)) {
+  if (hedefGoruluyor(true)) {
     durumDegistir(KUTUYA_YAKLAS);
     return;
-  }
-  ilkTaramaYapildi = true;
-#endif
-  if (!ilkTaramaYapildi) {      // önce etrafa bir kez bak: kutular, kart ve engelin uçları haritaya girsin
-    ilkTaramaYapildi = true;
-    etrafiHaritala(360);
   }
   int i = siradakiHaritaKutusu();
   if (i >= 0) {
@@ -265,12 +270,18 @@ void kutuAraDurumu() {
       durumDegistir(KUTUYA_YAKLAS);
       return;
     }
+    hedefSecili = false;                 // harita yanılmış olabilir: başka kutu görünüyorsa ona da razıyız
   }
   if (tara(true, 360 - TARAMA_ADIM_DERECE, taramaYonu = -taramaYonu)) {
     durumDegistir(KUTUYA_YAKLAS);
     return;
   }
   kesifYap();
+}
+
+// Dönüş ve mesafe ölçülebiliyor mu? Değilse harita kısa sürede işe yaramaz hâle gelir.
+bool konumGuvenilir() {
+  return jiroHazir || !enkoderYok;
 }
 
 // Haritadaki bakılmamış kutulardan en yakını (yoksa -1)
@@ -346,8 +357,12 @@ void kutuyaYaklasDurumu() {
     durumDegistir(KUTU_ARA);
     return;
   }
+  // Kutu görüntüde engelden daha aşağıdaysa bize daha yakındır: kameradaki engel yolumuzu kesmiyor
+  kameraEngelKullan = !(engelBlok.var && hedef.y + hedef.h / 2 > engelBlok.y + engelBlok.h / 2);
+  bool engelli = !yakin && engelVarMi();
+  kameraEngelKullan = true;
   // Kutu yakındayken ultrasonik kutunun kendisini görür, yoksay
-  if (!yakin && engelVarMi()) {
+  if (engelli) {
     float kx, ky;
     blokKonumu(hedef, KUTU_MESAFE_K, kx, ky);
     engeliIsle();

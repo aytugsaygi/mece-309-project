@@ -156,8 +156,10 @@ const uint8_t UC_ID     = 5;     // ID5 = engelin iki ucundaki silindirler (iste
 const int KAMERA_ORTA_X = 160;   // görüntü 320x240
 
 // Engel bloğunun alt kenarı görüntüde bu y değerinden aşağıdaysa engel yakın sayılır.
-// Şerit yerine engelin tamamı öğretildiyse alt kenar daha aşağıda görünür: yeniden ölçün.
-const int ENGEL_YAKIN_ALT_Y = 125;      // KALİBRE: engel, taşınan kutunun 15 cm önündeyken "k" komutundaki alt_y
+// Engelin TAMAMI öğretildiyse alt kenar yerdedir: 195 civarı. Yalnız üstündeki ŞERİT öğretildiyse 125 civarı.
+// Küçük seçilirse robot uzaktaki engelden kaçıp kutuya hiç gidemez. Emin değilseniz büyük bırakın,
+// yakındaki engeli ultrasonikler zaten görür.
+const int ENGEL_YAKIN_ALT_Y = 195;      // KALİBRE: engel, taşınan kutunun 15 cm önündeyken "k" komutundaki alt_y
 const int ENGEL_YOL_YARIM_PX = 115;     // görüntü ortasında robotun yolu sayılan bölgenin yarısı
 const unsigned long KAMERA_ENGEL_GECERLILIK_MS = 300;  // bundan eski kamera verisi kullanılmaz
 

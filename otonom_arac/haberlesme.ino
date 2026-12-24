@@ -60,24 +60,57 @@ bool hatOku() {
   return false;
 }
 
-// Telefona durum bilgisi: iki satır sırayla gönderilir
+// Telefona durum bilgisi: T, U ve H satırları sırayla gönderilir
 void telemetriGonder() {
-  if (millis() - sonTelemetriMs < 120) return;
+  if (millis() - sonTelemetriMs < 100) return;
   char s[56];
   if (telemetriSira == 0) {
     snprintf(s, sizeof(s), "T,%d,%d,%d,%d,%d,%d,%d,%d", (int)durum, (int)odoX, (int)odoY,
-             (int)(odoTeta * RAD_TO_DEG), (int)jiroHazir, birakilanKutu, (int)kutuTasiniyor,
+             (int)(odoTeta * RAD_TO_DEG), jiroHazir + (enkoderYok ? 2 : enkSolCalisti && enkSagCalisti ? 4 : 0), birakilanKutu, (int)kutuTasiniyor,
              gorevBasladi ? (duraklatildi ? 2 : 1) : 0);
-  } else {
+  } else if (telemetriSira == 1) {
     int kutuW = 0;
     for (uint8_t i = 0; i < kutuAdedi; i++) kutuW = max(kutuW, (int)kutular[i].w);
-    int harita = (alanHizali ? 1 : 0) + (engelUcVar[0] ? 2 : 0) + (engelUcVar[1] ? 4 : 0);
+    int harita = (alanHizali ? 1 : 0) + (engelUcVar[0] ? 2 : 0) + (engelUcVar[1] ? 4 : 0) + (haritaKayitli ? 8 : 0);
     snprintf(s, sizeof(s), "U,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d", sonSiraNo, usSolCm, usSagCm,
              (int)solCizgide(), (int)sagCizgide(), kutuW, isaret.var ? isaret.w : 0,
              engelBlok.var ? engelBlok.w : 0, harita, (int)haritaKutuAdedi);
+  } else {
+    haritaSatiri(s, sizeof(s));
   }
   if (hatGonder(s)) {
     sonTelemetriMs = millis();
-    telemetriSira ^= 1;
+    telemetriSira = (telemetriSira + 1) % 3;
+    if (telemetriSira == 0) haritaSira = (haritaSira + 1) % (HARITA_KUTU + 3);
   }
+}
+
+// H,sira,var,x,y,aci: telefondaki çizim için haritadaki bir öge.
+// sira 0..5 kutu (var 2 = bakıldı), 6 ve 7 engelin uçları, 8 bırakma alanı (var 2 = yalnız kart görüldü)
+void haritaSatiri(char *s, uint8_t boy) {
+  uint8_t i = haritaSira;
+  int var = 0, aci = 0;
+  float x = 0, y = 0;
+  if (i < HARITA_KUTU) {
+    if (i < haritaKutuAdedi) {
+      var = haritaKutu[i].bakildi ? 2 : 1;
+      x = haritaKutu[i].x;
+      y = haritaKutu[i].y;
+    }
+  } else if (i < HARITA_KUTU + 2) {
+    uint8_t u = i - HARITA_KUTU;
+    var = engelUcVar[u];
+    x = engelX[u];
+    y = engelY[u];
+  } else if (alanHizali) {
+    var = 1;
+    x = alanOnX;
+    y = alanOnY;
+    aci = alanTeta * RAD_TO_DEG;
+  } else if (alanBiliniyor) {
+    var = 2;
+    x = alanX;
+    y = alanY;
+  }
+  snprintf(s, boy, "H,%d,%d,%d,%d,%d", (int)i, var, (int)x, (int)y, aci);
 }

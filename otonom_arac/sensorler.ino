@@ -14,6 +14,17 @@ void sensorBaslat() {
   digitalWrite(PIN_US_ARKA_TRIG, LOW);
 }
 
+// Uç boşta mı? Bağlı bir modül, içteki zayıf direnci (pull-up) yener. Boştaki uç ise 1023'e çıkar.
+bool irBagliMi(uint8_t pin, int ham) {
+  pinMode(pin, INPUT_PULLUP);
+  delay(5);
+  analogRead(pin);
+  int v = analogRead(pin);
+  pinMode(pin, INPUT);
+  delay(5);
+  return ham > 800 || v < 1000;          // ham > 800: çok koyu zemin, ayırt edilemez, bağlı say
+}
+
 // Açılışta robot düz zemin üzerindeyken zemin değerini ölç.
 void irKalibre() {
   long s = 0, g = 0, a = 0;
@@ -26,6 +37,12 @@ void irKalibre() {
   irZeminSol = s / 50;
   irZeminSag = g / 50;
   irZeminArka = a / 50;
+  if (!irBagliMi(PIN_IR_SOL, irZeminSol)) Serial.println(F("DIKKAT: SOL cizgi sensoru (A0) bagli degil"));
+  if (!irBagliMi(PIN_IR_SAG, irZeminSag)) Serial.println(F("DIKKAT: SAG cizgi sensoru (A1) bagli degil"));
+  if (irArkaVar && !irBagliMi(PIN_IR_ARKA, irZeminArka)) {
+    irArkaVar = false;                   // boştaki uç rastgele "çizgi" der, robot geri gidemez
+    Serial.println(F("Arka cizgi sensoru (A2) bagli degil, kullanilmayacak"));
+  }
   Serial.print(F("Zemin IR sol/sag: "));
   Serial.print(irZeminSol);
   Serial.print(F(" / "));
@@ -45,8 +62,10 @@ bool sagCizgide() {
 // Geri giderken: arka sensör çizgide mi, arkada yakın bir şey var mı?
 bool arkaKapaliMi() {
 #if ARKA_SENSOR_VAR
-  int v = (analogRead(PIN_IR_ARKA) + analogRead(PIN_IR_ARKA)) / 2;
-  if (!arkaCizgiYoksay && abs(v - irZeminArka) > IR_ESIK_FARK) return true;
+  if (irArkaVar && !arkaCizgiYoksay) {
+    int v = (analogRead(PIN_IR_ARKA) + analogRead(PIN_IR_ARKA)) / 2;
+    if (abs(v - irZeminArka) > IR_ESIK_FARK) return true;
+  }
   if (millis() - usArkaMs > 35) {
     usArkaMs = millis();
     usArkaCm = usOlc(PIN_US_ARKA_TRIG, PIN_US_ARKA_ECHO);

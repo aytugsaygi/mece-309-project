@@ -71,6 +71,15 @@ void kartinKarsisinaGec() {
 // kenarda olduğunu anlar ve alanı haritaya işler. Kart alanın arka kenarının ortasında:
 //   ön kenardaysak  kart ~50 cm ileride
 //   yan kenardaysak kart ~25 cm ileride, yana kaymış
+// Kart yoksa ya da görünmüyorsa: robot ön çizginin ORTASINDA, alana dik duruyor kabul edilir
+void alaniElleKaydet(float x, float y, float teta) {
+  alanTeta = teta;
+  alanOnX = x + CIZGI_ONDE_MM * cos(teta);
+  alanOnY = y + CIZGI_ONDE_MM * sin(teta);
+  alanHizali = true;
+  Serial.println(F("Alan kartsiz kaydedildi"));
+}
+
 bool alaniBul() {
   odometriGuncelle();
   float t0 = odoTeta, x0 = odoX, y0 = odoY;
@@ -166,6 +175,89 @@ void haritaSil() {
   alanBiliniyor = false;
   engelUcVar[0] = engelUcVar[1] = false;
   engelUcSayi[0] = engelUcSayi[1] = 0;
+}
+
+// ------------------------- Kalıcı kayıt (EEPROM) ----------------------
+// Harita, robot kapansa da silinmez. Haritayla birlikte robotun o anki yeri ve yönü de saklanır:
+// geri yüklerken robot AYNI noktada ve AYNI yöne bakıyor olmalı, yoksa her şey kayar.
+
+uint8_t kayitSaglama(const HaritaKaydi &k) {
+  const uint8_t *p = (const uint8_t *)&k;
+  uint8_t x = 0x5A;
+  for (uint16_t i = 0; i < offsetof(HaritaKaydi, saglama); i++) x = (x << 1 | x >> 7) ^ p[i];
+  return x;
+}
+
+bool haritaKaydiOku(HaritaKaydi &k) {
+  EEPROM.get(0, k);
+  return k.imza == HARITA_IMZA && k.kutuAdet <= HARITA_KUTU && kayitSaglama(k) == k.saglama;
+}
+
+void haritaKaydiniAra() {
+  HaritaKaydi k;
+  haritaKayitli = haritaKaydiOku(k);
+}
+
+void haritaKaydet() {
+  odometriGuncelle();
+  HaritaKaydi k;
+  memset(&k, 0, sizeof(k));
+  k.imza = HARITA_IMZA;
+  k.robotX = odoX;
+  k.robotY = odoY;
+  k.robotTeta = odoTeta;
+  k.kutuAdet = haritaKutuAdedi;
+  for (uint8_t i = 0; i < haritaKutuAdedi; i++) {
+    k.kutuX[i] = haritaKutu[i].x;
+    k.kutuY[i] = haritaKutu[i].y;
+  }
+  k.bayrak = (alanHizali ? 1 : 0) | (alanBiliniyor ? 2 : 0) | (engelUcVar[0] ? 4 : 0) | (engelUcVar[1] ? 8 : 0);
+  k.aX = alanX;
+  k.aY = alanY;
+  k.aOnX = alanOnX;
+  k.aOnY = alanOnY;
+  k.aTeta = alanTeta;
+  for (uint8_t i = 0; i < 2; i++) {
+    k.eX[i] = engelX[i];
+    k.eY[i] = engelY[i];
+  }
+  k.saglama = kayitSaglama(k);
+  EEPROM.put(0, k);
+  haritaKaydiniAra();
+  Serial.println(haritaKayitli ? F("Harita kaydedildi") : F("Harita KAYDEDILEMEDI"));
+}
+
+bool haritaYukle() {
+  HaritaKaydi k;
+  if (!haritaKaydiOku(k)) return false;
+  haritaSil();
+  odometriGuncelle();
+  odoX = k.robotX;
+  odoY = k.robotY;
+  odoTeta = k.robotTeta;
+  haritaKutuAdedi = k.kutuAdet;
+  for (uint8_t i = 0; i < k.kutuAdet; i++) {
+    haritaKutu[i].x = k.kutuX[i];
+    haritaKutu[i].y = k.kutuY[i];
+    haritaKutu[i].bakildi = false;
+  }
+  alanHizali = k.bayrak & 1;
+  alanBiliniyor = k.bayrak & 2;
+  alanX = k.aX;
+  alanY = k.aY;
+  alanOnX = k.aOnX;
+  alanOnY = k.aOnY;
+  alanTeta = k.aTeta;
+  for (uint8_t i = 0; i < 2; i++) {
+    engelUcVar[i] = k.bayrak & (4 << i);
+    engelUcSayi[i] = engelUcVar[i] ? 10 : 0;
+    engelX[i] = k.eX[i];
+    engelY[i] = k.eY[i];
+  }
+  for (uint8_t i = 0; i < CISIM_HAFIZA; i++) cisimMs[i] = 0;    // eski konuma göre tutulmuşlardı
+  kesifAdedi = 0;
+  Serial.println(F("Harita yuklendi"));
+  return true;
 }
 
 float capraz(float ax, float ay, float bx, float by, float cx, float cy) {
@@ -347,7 +439,7 @@ void engeliIsle() {
     }
   }
   git(-(kutuTasiniyor ? KACINMA_GERI_DOLU_MM : KACINMA_GERI_MM), HIZ_NORMAL, false, false);
-  if (!engelBiliniyor() && engelBlok.var && ucAramaSayisi < 4) {
+  if (ucHicGoruldu && !engelBiliniyor() && engelBlok.var && ucAramaSayisi < 4) {
     ucAramaSayisi++;
     don(-90, HIZ_TARAMA);
     etrafiHaritala(180);
@@ -376,6 +468,7 @@ void donmekIcinUzaklas() {
 // Sarı silindir (engelin ucu) görüldü: yerini haritaya işle
 void ucGoruldu(const Blok &b) {
   if (b.h < UC_MIN_YUKSEKLIK) return;
+  ucHicGoruldu = true;
   if (b.x - b.w / 2 < 4 || b.x + b.w / 2 > 2 * KAMERA_ORTA_X - 4) return;     // kenarda kesilmiş
   Blok s = b;
   s.w = b.h;                                       // mesafe yükseklikten
@@ -407,6 +500,27 @@ void ucGoruldu(const Blok &b) {
     ucUyumsuz = 0;
     engelUcVar[0] = engelUcVar[1] = false;
     engelUcSayi[0] = engelUcSayi[1] = 0;
+  }
+}
+
+// Engel haritada ve kamerada: görünen iki kenarın yönü, uçların yönüdür. Harita kaymışsa uçları
+// bakış çizgisine dik yönde azar azar düzelt. Uzaklık ölçülmez, yalnız yön.
+void engelKenarDuzelt() {
+  if (!engelBiliniyor() || kutuTasiniyor) return;       // çataldaki kutu engelin bir kısmını örtebilir
+  float cx = odoX + KAMERA_ONDE_MM * cos(odoTeta), cy = odoY + KAMERA_ONDE_MM * sin(odoTeta);
+  float yon[2];
+  for (uint8_t i = 0; i < 2; i++) yon[i] = aciNormalize(atan2(engelY[i] - cy, engelX[i] - cx) - odoTeta);
+  uint8_t solUc = yon[0] > yon[1] ? 0 : 1;
+  for (int8_t yan = -1; yan <= 1; yan += 2) {           // -1: görüntünün solu, +1: sağı
+    int px = engelBlok.x + yan * engelBlok.w / 2;
+    if (px < 8 || px > 2 * KAMERA_ORTA_X - 8) continue; // kenarda kesilmiş, uç orası değil
+    uint8_t uc = yan < 0 ? solUc : 1 - solUc;
+    float fark = -(px - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD - yon[uc];
+    float d = sqrt(sq(engelX[uc] - cx) + sq(engelY[uc] - cy));
+    if (fabs(fark) > 0.3 || d < 200 || fabs(fark) * d > 250) continue;
+    float a = odoTeta + yon[uc] + HALF_PI;
+    engelX[uc] += 0.1 * fark * d * cos(a);
+    engelY[uc] += 0.1 * fark * d * sin(a);
   }
 }
 

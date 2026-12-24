@@ -37,6 +37,7 @@ bool kameraGuncelle() {
   }
 
   if (isaret.var) alanKonumunuGuncelle();
+  if (engelBlok.var) engelKenarDuzelt();
   if (gorevBasladi) gorulenKutulariEkle();
   return true;
 }

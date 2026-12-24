@@ -30,6 +30,8 @@ unsigned long sonTelefonMs = 0, sonHatMs = 0, sonMegaMs = 0;
 IPAddress surucu;
 
 String bilgiT = "", bilgiU = "";
+const uint8_t HARITA_OGE = 9;             // 6 kutu, 2 engel ucu, 1 bırakma alanı
+String bilgiH[HARITA_OGE];
 char tampon[72];
 uint8_t uzunluk = 0;
 bool basladi = false;
@@ -59,6 +61,9 @@ void satirIsle() {
   sonMegaMs = millis();
   if (tampon[0] == 'T') {
     bilgiT = tampon;
+  } else if (tampon[0] == 'H') {
+    int i;
+    if (sscanf(tampon, "H,%d", &i) == 1 && i >= 0 && i < HARITA_OGE) bilgiH[i] = tampon;
   } else if (tampon[0] == 'U') {
     bilgiU = tampon;
     int onay;
@@ -84,7 +89,13 @@ void hatOku() {
 }
 
 void durumYolla(int kod) {
-  String j = "{\"t\":\"" + bilgiT + "\",\"u\":\"" + bilgiU + "\",\"yas\":" +
+  String h = "";
+  h.reserve(300);
+  for (uint8_t i = 0; i < HARITA_OGE; i++) {
+    if (i) h += ';';
+    h += bilgiH[i];
+  }
+  String j = "{\"t\":\"" + bilgiT + "\",\"u\":\"" + bilgiU + "\",\"h\":\"" + h + "\",\"yas\":" +
              String(sonMegaMs ? millis() - sonMegaMs : 99999UL) + ",\"bekliyor\":" + String(bekleyen ? 1 : 0) + "}";
   sunucu.sendHeader("Cache-Control", "no-store");
   sunucu.send(kod, "application/json", j);
@@ -111,7 +122,7 @@ void surusIstegi() {          // /v?i=ileri&d=donus
 
 void komutIstegi() {          // /k?c=harf
   String c = sunucu.arg("c");
-  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNM", c[0])) {
+  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNMHL", c[0])) {
     durumYolla(409);
     return;
   }

@@ -84,11 +84,18 @@ void manuelIslem(char k) {
       tasimaAyarla(false);
       break;
     case 'Z':                              // alanı kaydet: çizgiye hizalan, kaydet, geri çekil
-      if (cizgiyeHizalan()) alaniBul();
+      if (cizgiyeHizalan()) {
+        float x0 = odoX, y0 = odoY, t0 = odoTeta;       // kart aranırken dönülecek, konumu şimdi al
+        if (!alaniBul() && !cevreyeBak(false, 75)) {   // kart hiç yok
+          alaniElleKaydet(x0, y0, t0);
+        }
+        yoneDon(t0, HIZ_DONUS);
+      }
       git(-BIRAKMA_SONRASI_GERI_MM, HIZ_YAVAS, false, false);
       break;
     case 'K':                              // görünen en yakın kutuyu kaydet
-      if (kameraGuncelle() && enIyiKutuBul(hedef)) {
+      hedefSecili = false;
+      if (hedefGoruluyor(true)) {
         float x, y;
         blokKonumu(hedef, KUTU_MESAFE_K, x, y);
         haritayaKutuEkle(x, y);
@@ -96,7 +103,11 @@ void manuelIslem(char k) {
       break;
     case '1': engelUcuKaydet(0); break;
     case '2': engelUcuKaydet(1); break;
-    case 'S': haritaSil(); break;
+    case 'S': haritaSil(); break;           // yalnız hafızadakini siler, kalıcı kayıt durur
+    case 'H': haritaKaydet(); break;        // robotun şu anki yeri başlangıç noktası olur
+    case 'L':                               // robot, kaydettiğimiz noktada ve yönde duruyor olmalı
+      if (!gorevBasladi) haritaYukle();
+      break;
 
     case 'T': tasimaAyarla(!kutuTasiniyor); break;                         // çatalda kutu var/yok
     case 'N': birakilanKutu = min(birakilanKutu + 1, KUTU_SAYISI); break;  // elle kutu bırakıldı

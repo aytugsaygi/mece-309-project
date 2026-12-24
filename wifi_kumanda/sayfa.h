@@ -21,6 +21,8 @@ button:disabled{opacity:.4}
 #basla,.gen{grid-column:1/-1}#basla,#devam{background:#1f7a46}
 #dur{position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:2;min-height:76px;background:#d62828;font-size:24px;letter-spacing:.06em}#dur:active{background:#ff5252}
 .gizli{display:none}
+#har{width:100%;height:auto;border-radius:10px;background:#1a2027}
+.ac{font-size:13px;color:#9fb0c0}.ac i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td{padding:4px 0;border-bottom:1px solid #252e37}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 h2{font-size:14px;margin:4px 0 0;color:#9fb0c0;font-weight:600}
@@ -34,11 +36,15 @@ h2{font-size:14px;margin:4px 0 0;color:#9fb0c0;font-weight:600}
 <button data-k="B" data-sor="Görev bitirilip manuel moda geçilsin mi?" class="gen">Görevi bitir</button></div>
 <h2>Düzeltme (robota elle müdahale ettiyseniz)</h2>
 <div class="g"><button data-k="T" class="gen" id="tb2">Çatalda kutu: yok</button><button data-k="M">Bırakılan −1</button><button data-k="N">Bırakılan +1</button></div>
-<h2>Haritalama</h2>
+<h2>Harita</h2>
+<canvas id="har" width="720" height="520"></canvas>
+<div class="ac"><i style="background:#3d8bfd"></i>robot <i style="background:#ff5a5a"></i>kutu <i style="background:#f2b134"></i>engel <i style="background:#3fbf74"></i>bırakma alanı</div>
 <div class="g">
 <button data-k="Z">Alanı kaydet</button><button data-k="K">Kutuyu kaydet</button>
 <button data-k="1">Engel 1. uç</button><button data-k="2">Engel 2. uç</button>
-<button data-k="S" data-sor="Harita silinsin mi?">Haritayı sil</button><button disabled id="hb">Harita boş</button>
+<button data-k="H" data-sor="Harita robotun hafızasına yazılacak. Robotun ŞU AN durduğu yer ve yön başlangıç noktası olur, yeri bantla işaretleyin. Kaydedilsin mi?">Haritayı kaydet</button>
+<button data-k="L" id="yk" data-sor="Robot, haritayı kaydettiğiniz noktada ve aynı yöne bakıyor mu?">Kayıtlı haritayı yükle</button>
+<button data-k="S" data-sor="Ekrandaki harita silinsin mi? Kaydettiğiniz harita durur.">Haritayı sil</button><button disabled id="hb">Harita boş</button>
 <button data-k="G" id="basla" data-sor="Robot otonom göreve geçecek. DURDUR ile istediğiniz an durdurabilirsiniz. Başlasın mı?">Görevi başlat</button>
 </div>
 <h2>Sensörler</h2>
@@ -60,12 +66,29 @@ function cm(v){return v>=999?'boş':v+' cm'}
 function goster(j){var t=j.t.split(','),u=j.u.split(','),g=t.length>8?+t[8]:0,gor=g==1,ok=j.yas<1500;
 du.className=ok?'ok':'';du.textContent=!ok?"Mega'dan veri gelmiyor (robot açık mı, CALISMA_MODU 0 ya da 2 mi?)":(g==2?'DURDURULDU, kontrol sizde':g==1?'GÖREV: '+(AD[+t[1]]||''):'Manuel')+(j.bekliyor?' (komut işleniyor)':'');
 document.getElementById('dp').className=g==2?'g':'g gizli';document.getElementById('basla').className=g?'gizli':'';document.getElementById('tb2').textContent='Çatalda kutu: '+(+t[7]?'VAR':'yok');
-var s=[];if(t.length>7)s.push(['Konum',t[2]+', '+t[3]+' mm'],['Yön',t[4]+'°'],['Jiroskop',+t[5]?'hazır':'YOK'],['Bırakılan kutu',t[6]],['Kutu taşıyor',+t[7]?'evet':'hayır']);
+var s=[];if(t.length>7)s.push(['Konum',t[2]+', '+t[3]+' mm'],['Yön',t[4]+'°'],['Jiroskop',+t[5]&1?'hazır':'YOK'],['Enkoder',+t[5]&2?'SAYMIYOR':+t[5]&4?'çalışıyor':'henüz dönmedi'],['Bırakılan kutu',t[6]],['Kutu taşıyor',+t[7]?'evet':'hayır']);
 if(u.length>9){s.push(['Ultrasonik sol / sağ',cm(+u[2])+' / '+cm(+u[3])],['Çizgi sol / sağ',(+u[4]?'VAR':'yok')+' / '+(+u[5]?'VAR':'yok')],
 ['Kutu (genişlik)',+u[6]?u[6]+' px':'yok'],['Kart (genişlik)',+u[7]?u[7]+' px':'yok'],['Engel şeridi',+u[8]?u[8]+' px':'yok']);
 var h=+u[9],p=[];if(h&1)p.push('alan');if(h&2)p.push('uç 1');if(h&4)p.push('uç 2');if(+u[10])p.push(u[10]+' kutu');document.getElementById('hb').textContent=p.length?p.join(', '):'Harita boş'}
+ciz(t,j.h||'');
 document.getElementById('tb').innerHTML=s.map(function(x){return'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'}).join('');
-document.querySelectorAll('[data-k]').forEach(function(b){b.disabled=gor||j.bekliyor||!ok})}
+document.querySelectorAll('[data-k]').forEach(function(b){b.disabled=gor||j.bekliyor||!ok});
+if(!(u.length>9&&+u[9]&8)||g)document.getElementById('yk').disabled=true}
+function ciz(t,h){var c=document.getElementById('har'),g=c.getContext('2d'),L=c.width,B=c.height,o=h.split(';').map(function(s){return s.split(',').map(Number)}).filter(function(a){return a.length>5&&a[2]}),
+r=t.length>7?[+t[2],+t[3],+t[4]*Math.PI/180]:[0,0,0],n=[[r[0]-600,r[1]-600],[r[0]+600,r[1]+600]];
+o.forEach(function(a){var m=a[1]==8?650:300;n.push([a[3]-m,a[4]-m],[a[3]+m,a[4]+m])});
+var X=n.map(function(p){return p[0]}),Y=n.map(function(p){return p[1]}),x0=Math.min.apply(0,X),x1=Math.max.apply(0,X),y0=Math.min.apply(0,Y),y1=Math.max.apply(0,Y),
+k=Math.min(L/(y1-y0),B/(x1-x0)),px=function(x,y){return[L/2-(y-(y0+y1)/2)*k,B/2-(x-(x0+x1)/2)*k]};
+g.clearRect(0,0,L,B);g.strokeStyle='#27313b';g.lineWidth=1;
+for(var q=Math.floor((y0-3000)/500)*500;q<y1+3000;q+=500){var a=px(0,q)[0];g.beginPath();g.moveTo(a,0);g.lineTo(a,B);g.stroke()}
+for(q=Math.floor((x0-3000)/500)*500;q<x1+3000;q+=500){a=px(q,0)[1];g.beginPath();g.moveTo(0,a);g.lineTo(L,a);g.stroke()}
+function kare(x,y,t,ar,on,yan){[[ar,-yan],[on,-yan],[on,yan],[ar,yan]].forEach(function(v,i){var p=px(x+v[0]*Math.cos(t)-v[1]*Math.sin(t),y+v[0]*Math.sin(t)+v[1]*Math.cos(t));if(i)g.lineTo(p[0],p[1]);else{g.beginPath();g.moveTo(p[0],p[1])}});g.closePath()}
+var e=o.filter(function(a){return a[1]==6||a[1]==7});
+o.forEach(function(a){if(a[1]==8){if(a[2]==1){kare(a[3],a[4],a[5]*Math.PI/180,0,500,250);g.strokeStyle='#3fbf74';g.lineWidth=5;g.stroke()}else{kare(a[3],a[4],0,-60,60,60);g.fillStyle='#3fbf74';g.fill()}}});
+if(e.length==2){var p=px(e[0][3],e[0][4]),s=px(e[1][3],e[1][4]);g.strokeStyle='#f2b134';g.lineWidth=Math.max(8,100*k);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(s[0],s[1]);g.stroke()}
+e.forEach(function(a){kare(a[3],a[4],0,-60,60,60);g.fillStyle='#f2b134';g.fill()});
+o.forEach(function(a){if(a[1]<6){kare(a[3],a[4],0,-50,50,50);g.fillStyle=a[2]==2?'#6b3a3a':'#ff5a5a';g.fill()}});
+kare(r[0],r[1],r[2],-100,100,80);g.fillStyle='#3d8bfd';g.fill();kare(r[0],r[1],r[2],100,230,18);g.fill()}
 function iste(yol){var c=new AbortController(),z=setTimeout(function(){c.abort()},600);
 return fetch(yol,{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(z);return r.json().then(function(j){goster(j);
 if(r.status==409&&yol[1]=='v'){du.className='';du.textContent='Başka bir telefon sürüyor'}})}).catch(function(){clearTimeout(z);du.className='';du.textContent='Robot ağına bağlı değil (MECE309-Robot)'})}

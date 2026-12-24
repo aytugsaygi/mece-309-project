@@ -53,7 +53,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 | Otonom görev (Mega) | Yazıldı, derleniyor, simülasyonda çalışıyor. **Gerçek robotta denenmedi** |
 | Enkoder ve MPU6050 jiroskop | Kodda var |
 | Telefon kumandası (D1 mini, WiFi, Chrome) | Yazıldı. Görev sırasında da açık: DURDUR, elle sürme, devam etme. **Gerçek kartta denenmedi** |
-| Haritalama | Görev sırasında kendiliğinden: alan, görülen kutular, engelin uçları (sarı silindirlerden). Telefondan da yapılabilir |
+| Haritalama | Görev sırasında kendiliğinden: alan, görülen kutular, engelin uçları (sarı silindirlerden). Telefondan da yapılabilir, kalıcı kaydedilebilir, sayfada çizim olarak görünür |
 | Yol planlama | Robot bilinen engelin, kutuların ve alanın etrafından planlı geçer |
 | Arka sensörler | Kodda var (`ARKA_SENSOR_VAR 1`): yedek TCRT5000 ve HC-SR04 arkaya takılır |
 | Kalibrasyon | **Yapılacak**, `ayarlar.h`'deki değerler tahmini |
@@ -475,7 +475,7 @@ Adımları **sırayla** yapın. Tablodaki sol sütun adım numarası, ikinci sü
 | 12 | `k` | Kutu 100 cm ileride ve 30 cm **sağda** | `KAMERA_DERECE_PIKSEL = 16.7 / (x − 160)` |
 | 13 | `k` | Kutu çatal ucunun ~3 cm önünde | `KUTU_YAKIN_GENISLIK` = w. Çatalın tam girmesi için kalan yol `SON_ITIS_MM` |
 | 14 | `k` | Çizgi sensörleri alanın ön çizgisinde | `ISARET_YAKIN_GENISLIK` = kart w × 0.8 |
-| 15 | `k` | Çatalda kutu var, engel **kutunun 15 cm önünde** | `ENGEL_YAKIN_ALT_Y` = ENGEL satırındaki `alt_y` |
+| 15 | `k` | Çatalda kutu var, engel **kutunun 15 cm önünde** | `ENGEL_YAKIN_ALT_Y` = ENGEL satırındaki `alt_y`. Engelin tamamı öğretildiyse ~195, yalnız şerit öğretildiyse ~125 |
 | 16 | `k` | Sarı silindir tam karşıda, kameradan 100 cm | `UC_YUKSEK_K` = SILINDIR satırındaki `h` × 1000 |
 | 17 | cetvel | Ön ultrasoniklerin teker eksenine göre yeri | `US_ONDE_MM` (ileri), `US_YANDA_MM` (orta eksenden yana) |
 
@@ -568,8 +568,21 @@ Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Deva
 | **Engel 1. uç / 2. uç** | Engelin ucu, teker ekseninin **25 cm önünde** olacak şekilde durun |
 | **Haritayı sil** | Baştan başlamak için |
 | **Görevi başlat** | Robot haritayla otonom göreve geçer. DURDUR her an çalışır |
+| **Haritayı kaydet** | Haritayı kalıcı hafızaya yazar, robot kapansa da silinmez. Robotun **o an durduğu yer ve yön** başlangıç noktası olur |
+| **Kayıtlı haritayı yükle** | Robot başlangıç noktasında ve **aynı yöne bakarken** basın |
 
-> Haritalamadan sonra robotu **elle taşımayın, kapatmayın.** Konumunu kaybeder, harita geçersiz olur.
+Kart kullanmıyorsanız **Alanı kaydet**'e basmadan önce robotu ön çizginin **tam ortasına** getirin. Kod kartı göremezse durduğu yeri ortası sayar.
+
+**Haritayı kapanıp açılınca da kullanmak**
+
+1. Yere bir başlangıç noktası işaretleyin: tekerlerin yeri ve robotun baktığı yön bantla belli olsun.
+2. Robotu bu noktada açın, `CALISMA_MODU 2` yüklü olsun. Sürüp alanı, kutuları ve engelin iki ucunu kaydedin.
+3. Robotu **sürerek** başlangıç noktasına geri getirin, aynı yöne baktırın, **Haritayı kaydet**'e basın.
+4. Sonraki açılışta robotu işarete koyun, **Kayıtlı haritayı yükle**, sonra **Görevi başlat**.
+
+> Robot nerede olduğunu kendi bulamaz. İşaretten 10 derece yanlış yöne bakarsa 2 m ötedeki kutunun yerini 35 cm şaşırır. Kutular ya da engel yer değiştirdiyse yeniden haritalayın. Harita yüklendikten sonra robotu elle taşımayın.
+
+Robot önce kamerasına bakar: kutu önündeyse ona gider, görmüyorsa haritadaki yerine gider, orada da bulamazsa arar. Haritanın işe yaraması için **jiroskop ya da enkoder** çalışmalı. İkisi de yoksa konum birkaç dönüşte kayar.
 
 ### İlk deneme: tekerler havadayken
 
@@ -588,6 +601,8 @@ Durdurduktan sonra robotu telefondan sürebilir, çatalı oynatabilirsiniz. Deva
 **Göreve geçmeden önce kutu takibini deneyin:** mod 1'de robotu yere, kutuyu 1 m önüne koyup `t` gönderin. Robot yalnız kamerayla kutuya dönüp yaklaşmalı. Kutudan **uzağa** dönüyorsa sol ve sağ motor yer değiştirmiştir (`m` ile bakın) ya da kamera ters takılmıştır.
 
 Varsayılan olarak robot kutuyu gördüğü anda ona gider (`GORUNCE_GIT 1`, `otonom_arac.ino`'nun başında). Kalibrasyon bitince `0` yaparsanız önce tam tur atıp harita çıkarır. Enkoder ayarda açık olduğu halde sayım gelmiyorsa kod uyarı yazıp mesafeyi süreden tahmin eder.
+
+24 Aralık'ta yeni ve daha basit bir simülasyonda, engelin **tamamı** ID2 öğretilmişken 4×4 m sahada kusursuz tamamlama: önceki kod %40, şimdiki kod haritasız %80, alan dahil haritalıyken %98 (150-200 deneme). Enkoder ve jiroskopun ikisi de yoksa %7'ye düşüyor. Gerçek robot değildir, karşılaştırma için kullanın.
 
 
 ### Görevi başlatma

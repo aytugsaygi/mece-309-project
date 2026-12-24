@@ -104,6 +104,15 @@ float aciNormalize(float a) {
   return a;
 }
 
+// Enkodersiz: komuttan tekerin hızı (mm/s). Teker hızı PWM ile artar, küçük PWM'de motor dönmez.
+float hizTahmini(int komut) {
+  if (komut == 0) return 0;
+  const float bosluk = PWM_MIN * 0.6;
+  float pwm = map(abs(komut), 1, 100, PWM_MIN, PWM_MAX);
+  float v = TAM_HIZ_MM_S * (pwm - bosluk) / (PWM_MAX - bosluk);
+  return komut > 0 ? v : -v;
+}
+
 // Enkoder ayarda açık ama sayım gelmiyorsa (takılı değil, kablosu çıkmış) süre tahminine geç.
 // Yoksa don() ve git() hedefe hiç varamaz, robot zaman aşımına kadar dönüp durur.
 void enkoderDenetle(long fSol, long fSag, unsigned long gecenMs) {
@@ -138,8 +147,8 @@ void odometriGuncelle() {
   oncekiSag = g;
 #endif
   if (enkoderYok) {
-    dSol = solKomut / 100.0 * TAM_HIZ_MM_S * gecen / 1000.0;
-    dSag = sagKomut / 100.0 * TAM_HIZ_MM_S * gecen / 1000.0;
+    dSol = hizTahmini(solKomut) * gecen / 1000.0;
+    dSag = hizTahmini(sagKomut) * gecen / 1000.0;
   }
   float ds = (dSol + dSag) / 2.0;
   float dTeta = (dSag - dSol) / TEKER_ARASI_MM;
