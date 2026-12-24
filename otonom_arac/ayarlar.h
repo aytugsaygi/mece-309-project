@@ -75,7 +75,7 @@ const uint8_t PIN_IR_ARKA = A2;  // arkada, ortada
 // MOTORLAR
 // ---------------------------------------------------------------------
 const bool SOL_MOTOR_TERS = false;  // ileri komutunda geri dönüyorsa true yapın
-const bool SAG_MOTOR_TERS = false;
+const bool SAG_MOTOR_TERS = true;   // sağ motor ters bağlı, koddan çevrildi
 const int  PWM_MIN = 90;            // KALİBRE: tekerin dönmeye başladığı PWM
 const int  PWM_MAX = 255;           // 2S pil (7.4 V) için 255
 const float SAG_TRIM = 1.00;        // robot düz gitmiyorsa sağ motor çarpanı
