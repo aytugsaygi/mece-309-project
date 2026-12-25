@@ -1,5 +1,5 @@
 // =====================================================================
-//  SÜRÜŞ: L298N motorlar, enkoder, odometri, düz git / yerinde dön
+//  SÜRÜŞ: L298N motorlar, enkoder, konum takibi, düz git / yerinde dön
 //  Hızlar yüzde (-100..100). Açılar: sola (saat yönü tersi) dönüş +.
 // =====================================================================
 
@@ -15,12 +15,10 @@ void motorBaslat() {
 }
 
 void enkoderBaslat() {
-#if ENKODER_VAR
   pinMode(PIN_ENK_SOL, INPUT_PULLUP);
   pinMode(PIN_ENK_SAG, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_ENK_SOL), solEnkoderISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(PIN_ENK_SAG), sagEnkoderISR, CHANGE);
-#endif
   oncekiOdoMs = millis();
 }
 
@@ -48,15 +46,15 @@ void motorYaz(uint8_t pinPwm, uint8_t pinA, uint8_t pinB, int hiz, bool ters) {
     analogWrite(pinPwm, 0);
     return;
   }
-  int pwm = map(abs(hiz), 1, 100, PWM_MIN, PWM_MAX);
+  int pwm = map(abs(hiz), 1, 100, AYAR(EN_DUSUK_GUC), PWM_MAX);
   digitalWrite(pinA, hiz > 0 ? HIGH : LOW);
   digitalWrite(pinB, hiz > 0 ? LOW : HIGH);
-  analogWrite(pinPwm, pwm);
+  analogWrite(pinPwm, constrain(pwm, 0, PWM_MAX));
 }
 
 void motorlar(int sol, int sag) {
-  hatIsle();            // telefondan "dur" geldiyse buradan geri dönülmez
-  odometriGuncelle();   // önceki komutla gidilen yolu hesaba kat (enkodersiz mod için şart)
+  hatIsle();            // telefondan DURDUR geldiyse buradan geri dönülmez
+  odometriGuncelle();   // önceki komutla gidilen yolu hesaba kat
   sol = constrain(sol, -100, 100);
   sag = constrain(sag, -100, 100);
   if (sol != 0 || sag != 0) sonHareketMs = millis();
@@ -64,15 +62,15 @@ void motorlar(int sol, int sag) {
   sagKomut = sag;
   if (sol != 0) solYon = sol > 0 ? 1 : -1;
   if (sag != 0) sagYon = sag > 0 ? 1 : -1;
-  motorYaz(PIN_SOL_PWM, PIN_SOL_IN1, PIN_SOL_IN2, sol, SOL_MOTOR_TERS);
-  motorYaz(PIN_SAG_PWM, PIN_SAG_IN3, PIN_SAG_IN4, (int)(sag * SAG_TRIM), SAG_MOTOR_TERS);
+  motorYaz(PIN_SOL_PWM, PIN_SOL_IN1, PIN_SOL_IN2, sol, AYAR(SOL_MOTOR_TERS));
+  motorYaz(PIN_SAG_PWM, PIN_SAG_IN3, PIN_SAG_IN4, (int)(sag * AYAR(SAG_MOTOR_GUCU) / 100.0), AYAR(SAG_MOTOR_TERS));
 }
 
 void dur() {
   motorlar(0, 0);
 }
 
-// delay() yerine: beklerken jiroskop ve enkoder okunmaya devam eder
+// delay() yerine: beklerken jiroskop, enkoder ve telefon okunmaya devam eder
 void bekle(unsigned long ms) {
   unsigned long bas = millis();
   while (millis() - bas < ms) {
@@ -82,7 +80,7 @@ void bekle(unsigned long ms) {
   }
 }
 
-// Aktif fren: iki uç da HIGH -> motor kısa devre frenler. Daha az kayma, daha doğru mesafe.
+// Aktif fren: motor uçları kısa devre edilir, robot daha az kayar
 void fren() {
   odometriGuncelle();
   solKomut = 0;
@@ -104,36 +102,36 @@ float aciNormalize(float a) {
   return a;
 }
 
-// Enkodersiz: komuttan tekerin hızı (mm/s). Teker hızı PWM ile artar, küçük PWM'de motor dönmez.
+// Enkodersiz: komuttan tekerin hızı (mm/s)
 float hizTahmini(int komut) {
   if (komut == 0) return 0;
-  const float bosluk = PWM_MIN * 0.6;
-  float pwm = map(abs(komut), 1, 100, PWM_MIN, PWM_MAX);
+  const float bosluk = AYAR(EN_DUSUK_GUC) * 0.6;
+  float pwm = map(abs(komut), 1, 100, AYAR(EN_DUSUK_GUC), PWM_MAX);
   float v = TAM_HIZ_MM_S * (pwm - bosluk) / (PWM_MAX - bosluk);
   return komut > 0 ? v : -v;
 }
 
-// Enkoder ayarda açık ama sayım gelmiyorsa (takılı değil, kablosu çıkmış) süre tahminine geç.
-// Yoksa don() ve git() hedefe hiç varamaz, robot zaman aşımına kadar dönüp durur.
+// Enkoder sayım vermiyorsa (takılı değil, kablosu çıkmış) süre tahminine geç.
+// Yoksa don() ve git() hedefe hiç varamaz, robot zaman aşımına kadar döner.
 void enkoderDenetle(long fSol, long fSag, unsigned long gecenMs) {
   if (fSol != 0) enkSolCalisti = true;
   if (fSag != 0) enkSagCalisti = true;
   if (enkSolCalisti && enkSagCalisti) return;
   if (abs(solKomut) < HIZ_INCE || abs(sagKomut) < HIZ_INCE) return;
-  enkBosMs += min(gecenMs, 50UL);
+  enkBosMs += gecenMs < 50 ? gecenMs : 50;
   if (enkBosMs > 400) {
     enkoderYok = true;
-    Serial.println(F("DIKKAT: enkoder sayim vermiyor, mesafe sureden tahmin edilecek"));
+    gunluk(enkSolCalisti ? F("DIKKAT: sag enkoder saymiyor, sure kullanilacak")
+                         : F("DIKKAT: sol enkoder saymiyor, sure kullanilacak"));
   }
 }
 
-// Odometri: mesafe enkoderden (yoksa süreden), dönüş jiroskoptan (yoksa tekerlerden)
+// Konum: mesafe enkoderden (yoksa süreden), dönüş jiroskoptan (yoksa tekerlerden)
 void odometriGuncelle() {
   float dSol = 0, dSag = 0;
   unsigned long simdi = millis();
   unsigned long gecen = simdi - oncekiOdoMs;
   oncekiOdoMs = simdi;
-#if ENKODER_VAR
   noInterrupts();
   long s = solSayac;
   long g = sagSayac;
@@ -145,13 +143,12 @@ void odometriGuncelle() {
   }
   oncekiSol = s;
   oncekiSag = g;
-#endif
   if (enkoderYok) {
     dSol = hizTahmini(solKomut) * gecen / 1000.0;
     dSag = hizTahmini(sagKomut) * gecen / 1000.0;
   }
   float ds = (dSol + dSag) / 2.0;
-  float dTeta = (dSag - dSol) / TEKER_ARASI_MM;
+  float dTeta = (dSag - dSol) / (AYAR(TEKER_ARASI) / 10.0);
 
   float jiroTeta;
   if (jiroFark(jiroTeta)) {
@@ -159,7 +156,6 @@ void odometriGuncelle() {
     bool duruyor = solKomut == 0 && sagKomut == 0 && millis() - sonHareketMs > 500 && fabs(jiroSonHiz) < 0.035;
     dTeta = duruyor ? 0 : jiroTeta;
   }
-
   odoX += ds * cos(odoTeta + dTeta / 2.0);
   odoY += ds * sin(odoTeta + dTeta / 2.0);
   odoTeta = aciNormalize(odoTeta + dTeta);
@@ -168,25 +164,41 @@ void odometriGuncelle() {
 }
 
 // Düz git. mm > 0 ileri, mm < 0 geri.
-// cizgiKontrol / engelKontrol: ileri giderken çizgi veya engel görürse durur.
-HareketSonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol) {
+// cizgiKontrol / engelKontrol: ileri giderken bant ya da engel görürse durur.
+// kutuArar: yolda alınacak bir kutu görünürse durur (KUTU döner, hedefKutu seçilir).
+Sonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol, bool kutuArar) {
   odometriGuncelle();
-  float basYol = odoYol;
-  float hedefTeta = odoTeta;
+  float bas = odoYol, hedefTeta = odoTeta;
   int yon = mm >= 0 ? 1 : -1;
   float beklenenSn = abs(mm) / (TAM_HIZ_MM_S * hiz / 100.0);
-  unsigned long zamanAsimi = 1000UL + (unsigned long)(beklenenSn * 2500.0);
-  unsigned long bas = millis();
-  HareketSonuc sonuc = TAMAM;
-
-  while (fabs(odoYol - basYol) < abs(mm)) {
-    if (millis() - bas > zamanAsimi) break;
-    if (yon < 0 && arkaKapaliMi()) break;       // arkada çizgi ya da engel var, dur
-    if (cizgiKontrol && yon > 0 && cizgiVarMi()) { sonuc = CIZGI; break; }
-    // Kameraya 100 ms'de bir bak ki engel şeridi de kontrol edilsin
-    if (engelKontrol && yon > 0 && millis() - sonKameraMs > 100) kameraGuncelle();
-    if (engelKontrol && yon > 0 && engelVarMi()) { sonuc = ENGEL; break; }
-    float hata = aciNormalize(hedefTeta - odoTeta);   // + ise sola düzeltmeli
+  unsigned long sinir = 1500UL + (unsigned long)(beklenenSn * 2500.0), t0 = millis();
+  Sonuc sonuc = TAMAM;
+  while (fabs(odoYol - bas) < abs(mm)) {
+    if (millis() - t0 > sinir) {
+      sonuc = ZAMAN;
+      break;
+    }
+    if (yon < 0 && arkaKapaliMi()) break;          // arkada bant ya da engel var
+    if (yon > 0 && cizgiKontrol && cizgiVarMi()) {
+      sonuc = CIZGI;
+      break;
+    }
+    if (yon > 0 && (engelKontrol || kutuArar) && millis() - sonKameraMs > 80 && kameraGuncelle() && kutuArar) {
+      Nesne n;
+      uint8_t no;
+      if (enIyiKutu(n, no)) {
+        hedefKutu = no;
+        sonHataPx = n.x - AYAR(CATAL_ORTASI_X);
+        sonGorulmeMs = millis();
+        sonuc = KUTU;
+        break;
+      }
+    }
+    if (yon > 0 && engelKontrol && onumdeEngelVar()) {
+      sonuc = ENGEL;
+      break;
+    }
+    float hata = aciNormalize(hedefTeta - odoTeta);  // + ise sola düzeltmeli
     int duz = constrain((int)(hata * KP_DUZ), -30, 30);
     motorlar(yon * hiz - duz, yon * hiz + duz);
     bekle(5);
@@ -198,34 +210,30 @@ HareketSonuc git(int mm, int hiz, bool cizgiKontrol, bool engelKontrol) {
 // Yerinde dön. derece > 0 sola, < 0 sağa.
 void don(float derece, int hiz) {
   if (fabs(derece) < 2) return;
-  if (fabs(derece) > 15) donmekIcinUzaklas();
   odometriGuncelle();
-  float basDonus = odoDonus;
+  float bas = odoDonus;
   float hedefAci = fabs(derece) * DEG_TO_RAD;
   int yon = derece > 0 ? 1 : -1;
-  float beklenenSn = (hedefAci * TEKER_ARASI_MM / 2.0) / (TAM_HIZ_MM_S * hiz / 100.0);
-  unsigned long zamanAsimi = 1000UL + (unsigned long)(beklenenSn * 2500.0);
-  unsigned long bas = millis();
-
-  while (millis() - bas < zamanAsimi) {
-    float donulen = (odoDonus - basDonus) * yon;
+  float beklenenSn = (hedefAci * AYAR(TEKER_ARASI) / 20.0) / (TAM_HIZ_MM_S * hiz / 100.0);
+  unsigned long sinir = 1000UL + (unsigned long)(beklenenSn * 2500.0), t0 = millis();
+  while (millis() - t0 < sinir) {
+    float donulen = (odoDonus - bas) * yon;
     if (donulen >= hedefAci - donPay) break;
-    // Son 20 derecede yavaşla, hedefi aşmasın
-    int h = (hedefAci - donulen < 0.35) ? max(HIZ_INCE, hiz / 2) : hiz;
+    int h = (hedefAci - donulen < 0.35) ? max(HIZ_INCE, hiz / 2) : hiz;   // son 20 derecede yavaşla
     motorlar(-yon * h, yon * h);
     bekle(3);
   }
   fren();
   // Fren sırasında ne kadar kaydığını öğren, bir dahaki dönüşte o kadar erken dur
   if (hedefAci > 0.35) {
-    float tasma = (odoDonus - basDonus) * yon - hedefAci;
+    float tasma = (odoDonus - bas) * yon - hedefAci;
     donPay = constrain(donPay + 0.3 * constrain(tasma, -0.1, 0.1), 0.0, 0.15);
   }
 }
 
-// Mutlak yöne dön (odometri yönüne göre). Fren kaymasını ikinci bir küçük dönüşle düzeltir.
+// Mutlak yöne dön. Fren kaymasını ikinci küçük bir dönüşle düzeltir.
 void yoneDon(float hedefTeta, int hiz) {
-  for (int i = 0; i < 2; i++) {
+  for (uint8_t i = 0; i < 2; i++) {
     odometriGuncelle();
     don(aciNormalize(hedefTeta - odoTeta) * RAD_TO_DEG, i == 0 ? hiz : HIZ_INCE);
   }

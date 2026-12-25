@@ -6,7 +6,7 @@
 
 - **Ne yapıyoruz:** sahaya rastgele konmuş 3 kutuyu kendi başına bulan, forkliftle alan ve bırakma alanına götüren bir robot (MECE-309, Proje 2: Item relocating robot).
 - **Son gün:** 31 Aralık 2026 Perşembe.
-- **Şu an:** eski gövde söküldü, robot yeni gövdeyle (R10) baştan kuruluyor. Eski gövdede otonom görev hiç çalışmadı. Kod sade bir şekilde baştan yazılacak. Kamera için AprilTag etiketleri planlandı; önce bir deneme yapılacak.
+- **Şu an:** eski gövde söküldü, robot yeni gövdeyle (R10) baştan kuruluyor. Eski gövdede otonom görev hiç çalışmadı. **Yeni, sade kod ve yeni telefon arayüzü yazıldı** (26 Aralık); iki kart için derleniyor, **robotta hiç denenmedi**. Kamera için AprilTag etiketleri planlandı; önce bir deneme yapılacak.
 - **İlk hedef:** üç kutuyu da bırakma alanının içine bırakmak. Kutuları düzgün sıraya dizmek sonraki aşama.
 
 ---
@@ -93,7 +93,10 @@
 
 ### Yazılım
 
-- **GitHub'daki kod eski kod.** Durum makinesi, yol planlama, haritalama ve telefon kontrolü içeriyor, ama robotta görevi yapamadı. Sade bir şekilde baştan yazılacak; yazılınca bu dosya ve README güncellenecek.
+- **Kod baştan, sade yazıldı (26 Aralık).** Eski koddaki haritalama ve yol planlama çıkarıldı. Görev akışı: kutu ara (yavaş, sürekli dönerek) → kutuya git → çaprazsa karşısına geç → hizalan → çatalı sok, kaldır, kontrol et → alanın önüne git → banda dik hizalan → bırak → geri çık. Kamera etiket modunda (Tag Recognition), renk moduna bir ayarla geçiliyor.
+- **Durum:** Mega ve D1 mini kodu hatasız derleniyor. **Robotta hiç denenmedi.** Telefon arayüzü bilgisayarda, robotu taklit eden küçük bir programla denendi: sayfalar açılıyor, ayar değişikliği robota ulaşıyor.
+- **Yeni arayüz:** Sür (kamera çizimi, joystick ya da ok tuşları, hız, çatal, sensörler, görev), Test (hareket testleri, kalibrasyon yardımcıları), Ayarlar (−/+ ve kaydırma çubuğu), Günlük (robotun ne yaptığı ve neden). Her düğmenin yanında bilgi (i) düğmesi var.
+- **ayarlar.h** tablo halinde: her ayarın değeri adının yanında; telefondaki Ayarlar sekmesi aynı sırayı kullanıyor.
 - Kalibrasyon sıfırlandı. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir.
 - Önceki simülasyon sonuçlarının hepsi silindi; geçerli bir simülasyon sonucu yok.
 
@@ -115,10 +118,12 @@
 | 10 | **Çapraz kutu:** robot kutunun etiketinin ortasını çatalın ortasına getirir; etiketin daralmasından kutunun döndüğünü anlar ve kutunun bir yüzünün karşısına geçer | Çatal kutuya ancak dik girerse alabiliyor |
 | 11 | **Çatala "kutu oturdu" sensörü** (mikro anahtar) eklenecek | Robot çatalı ne zaman kaldıracağını tahminle değil, kutu dayanınca anlar |
 | 12 | **Kutular kâğıtla kaplanmayacak** | Ekip kararı |
-| 13 | **Ayarlar:** telefondan değiştirilen değer anında robota geçer ve robotun hafızasında kalır; telefondan kaydedilen değer geçerlidir. `ayarlar.h` başlangıç değerlerini tutar, okunaklı hale getirilecek | Kalibrasyon kolay olmalı |
-| 14 | **Telefon arayüzü yeniden yapılacak:** her düğmenin yanında ne işe yaradığını anlatan bilgi (i) düğmesi; sensör değerleri sürüş sayfasında; joystick ile ok tuşları arasında geçiş; ayarlarda + ve −'nin altında kaydırma çubuğu; anlaşılır adlar; istenirse Seri Monitör görünümü | Eski arayüz anlaşılmıyordu |
+| 13 | **Ayarlar:** telefondan değiştirilen değer anında robota geçer ve robotun hafızasında kalır; telefondan kaydedilen değer geçerlidir. `ayarlar.h`'de bir ayar değiştirilip kod yüklenirse o ayar için `ayarlar.h`'deki değer geçerli olur | Kalibrasyon kolay olmalı; iki yerden de değiştirilebilsin |
+| 14 | **Telefon arayüzü yeniden yapıldı:** her düğmenin yanında bilgi (i) düğmesi; sensör değerleri ve kamera çizimi sürüş sayfasında; joystick ile ok tuşları arasında geçiş; tek hız ayarı; ayarlarda −/+ ve kaydırma çubuğu; Seri Monitör yerine Günlük sekmesi | Eski arayüz anlaşılmıyordu |
 | 15 | **Canlı kamera görüntüsü yok.** HuskyLens Arduino'ya görüntü göndermiyor, yalnız sayılar gönderiyor; arayüz kameranın gördüğü nesneleri yerleriyle çizecek | Donanım sınırı |
 | 16 | **DURDUR her zaman çalışır.** Robot telefondan durdurulup sürülebilir | Güvenlik, hoca uzaktan kumandaya izin verdi |
+| 17 | **Kutular alanda bant boyunca, derinden sığa tek sıra bırakılır** (aralarında ~5 cm), kolonun ters tarafına kayık | Robot hep aynı çizgide girip çıkar, bıraktığı kutulara çarpmaz; sıra 1-7 cm kuralına da uyabilir |
+| 18 | **"Kutu oturdu" anahtarı D4'e bağlanacak** (öbür ucu GND), ayarlardan açılır | D4 boştaydı |
 
 ---
 
@@ -139,9 +144,11 @@
 
 ### Yazılım
 
-- [ ] Yeni Mega kodu: sade görev akışı (karar 2), Tag Recognition (karar 3), yavaş sürekli tarama (karar 9)
-- [ ] Yeni telefon arayüzü (karar 14) ve okunaklı `ayarlar.h` (karar 13)
-- [ ] README'yi yeni koda ve yeni gövdeye göre güncelle
+- [x] Yeni Mega kodu: sade görev akışı (karar 2), Tag Recognition (karar 3), yavaş sürekli tarama (karar 9)
+- [x] Yeni telefon arayüzü (karar 14) ve okunaklı `ayarlar.h` (karar 13)
+- [x] README'yi yeni koda ve yeni gövdeye göre güncelle
+- [ ] Robot kurulunca: kodu robotta dene, Günlük'e göre düzelt
+- [ ] Etiket denemesinin sonucuna göre kamera yöntemini kesinleştir
 
 ### Önerilen takvim
 
@@ -184,12 +191,12 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 
 | Dosya | İçerik |
 |---|---|
-| [README.md](README.md) | Kod yükleme, kurulum, kablolama, kalibrasyon ve sorun giderme adımları (eski koda göre; yeni kodla güncellenecek) |
+| [README.md](README.md) | Kod yükleme, kurulum, kablolama, kalibrasyon, görev ve sorun giderme adımları |
 | [PROJE_DURUMU.md](PROJE_DURUMU.md) | Bu dosya: güncel özet |
 | [belgeler/HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx) | Etiket denemesi: adımlar ve sonuç tablosu |
 | [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Gerçek boyutlu etiketler ve nereye nasıl yapıştırılacakları |
-| [otonom_arac/](otonom_arac/) | Mega kodu (eski kod, yeniden yazılacak). Ayarlar [ayarlar.h](otonom_arac/ayarlar.h) içinde |
-| [wifi_kumanda/](wifi_kumanda/) | D1 mini kodu ve telefon arayüzü (eski arayüz, yeniden yapılacak) |
+| [otonom_arac/](otonom_arac/) | Mega kodu. Ayarlar tablosu [ayarlar.h](otonom_arac/ayarlar.h) içinde, görev akışı [gorev.ino](otonom_arac/gorev.ino)'da |
+| [wifi_kumanda/](wifi_kumanda/) | D1 mini kodu ve telefon arayüzü (`sayfa.h`) |
 | [gorseller/](gorseller/) | Bağlantı ve saha resimleri |
 
 ---
@@ -201,4 +208,4 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 | Aralık başı | Parçalar alındı (Mega, D1 mini, HuskyLens, sensörler). İlk kod, telefon arayüzü ve README yazıldı; kod yalnız bilgisayarda simülasyonla denendi |
 | 15–17 Aralık | İlk gövde çizimi (R08) baskıya uygun değildi; R09 tasarlandı. İlerleme sunumu hazırlandı. Kodda iki hata düzeltildi |
 | 24–25 Aralık | Robot kuruldu, parçalar tek tek denendi. Kamera Color Recognition'a geçti. Haritanın kalıcı kaydı ve tek telefon arayüzü eklendi. Görev robotta denendi, çalışmadı |
-| 26 Aralık | Yeni gövde R10'a geçildi. Kalibrasyon sıfırlandı, simülasyon sonuçları silindi. Bu dosyadaki kararlar verildi, etiket belgeleri hazırlandı |
+| 26 Aralık | Yeni gövde R10'a geçildi. Kalibrasyon sıfırlandı, simülasyon sonuçları silindi. Bu dosyadaki kararlar verildi, etiket belgeleri hazırlandı. Kod ve telefon arayüzü sade şekilde baştan yazıldı, README yeni koda göre yeniden yazıldı |

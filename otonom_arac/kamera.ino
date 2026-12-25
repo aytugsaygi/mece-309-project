@@ -1,148 +1,170 @@
 // =====================================================================
-//  KAMERA: HuskyLens okuma ve hedef seçimi (mod ve ID'ler ayarlar.h içinde)
-//  Varsayılan: ID1 kutu, ID2 engel, ID3 alan kartı, ID4 farklı renkli kutu, ID5 engel ucu
-//  Görüntü 320x240 piksel; x,y blok merkezi, w,h blok boyutu
+//  KAMERA: HuskyLens V1
+//  Etiket modunda (Tag Recognition): A, B, C kutular, D, E kolon, F engel (ID'ler ayarlarda).
+//  Renk modunda (Color Recognition): kutu rengi ID_KUTU_A, engel rengi ID_ENGEL.
+//  Görüntü 320 x 240 piksel; x, y nesnenin ortası, w, h eni ve boyu.
 // =====================================================================
 
-// Kameradan yeni bir kare iste. Kutuları, en büyük işareti ve en büyük engel şeridini sakla.
-bool kameraGuncelle() {
-  kutuAdedi = 0;
-  isaret.var = false;
-  engelBlok.var = false;
-  ucBlok.var = false;
-  if (!huskylens.request()) return false;
-  sonKameraMs = millis();
+void kameraModunuAyarla() {
+  huskylens.writeAlgorithm(AYAR(KAMERA_MODU) == 0 ? ALGORITHM_TAG_RECOGNITION : ALGORITHM_COLOR_RECOGNITION);
+}
 
+// Kameradan yeni bir kare iste ve gördüğü nesneleri sakla
+bool kameraGuncelle() {
+  nesneSayisi = 0;
+  if (!kameraVar || !huskylens.request()) return false;
+  sonKameraMs = millis();
   odometriGuncelle();
   while (huskylens.available()) {
     HUSKYLENSResult r = huskylens.read();
     if (r.command != COMMAND_RETURN_BLOCK || r.ID <= 0) continue;   // ID 0: öğretilmemiş
-    Blok b;
-    b.var = true;
-    b.id = r.ID;
-    b.x = r.xCenter;
-    b.y = r.yCenter;
-    b.w = r.width;
-    b.h = r.height;
-    if (r.ID == KUTU_ID_A || r.ID == KUTU_ID_B) {
-      if (kutuAdedi < MAKS_KUTU) kutular[kutuAdedi++] = b;
-    } else if (r.ID == ISARET_ID && (!isaret.var || b.w > isaret.w)) {
-      isaret = b;
-    } else if (r.ID == ENGEL_ID && (!engelBlok.var || b.w > engelBlok.w)) {
-      engelBlok = b;
-    } else if (r.ID == UC_ID) {
-      ucBlok = b;
-      ucGoruldu(b);
-    }
+    if (nesneSayisi >= MAKS_NESNE) continue;
+    Nesne &n = nesneler[nesneSayisi++];
+    n.id = r.ID;
+    n.x = r.xCenter;
+    n.y = r.yCenter;
+    n.w = r.width;
+    n.h = r.height;
   }
-
-  if (isaret.var) alanKonumunuGuncelle();
-  if (engelBlok.var) engelKenarDuzelt();
-  if (gorevBasladi) gorulenKutulariEkle();
+  if (gorevBasladi && durum == ALANA_GIT) kolonlaDuzelt();
   return true;
 }
 
-// Engel şeridi robotun önündeki yolda ve yakın mı?
-// Kamera aşağı baktığı için yakın nesneler görüntünün alt kısmında görünür.
-bool kameraEngelYakin() {
-  if (!engelBlok.var || millis() - sonKameraMs > KAMERA_ENGEL_GECERLILIK_MS) return false;
-  int alt = engelBlok.y + engelBlok.h / 2;
-  int sol = engelBlok.x - engelBlok.w / 2;
-  int sag = engelBlok.x + engelBlok.w / 2;
-  bool yolda = sag > KAMERA_ORTA_X - ENGEL_YOL_YARIM_PX && sol < KAMERA_ORTA_X + ENGEL_YOL_YARIM_PX;
-  return yolda && alt >= ENGEL_YAKIN_ALT_Y;
+// Kameradan nesnenin yüzüne uzaklık (mm), nesnenin görünen eninden. boy: etiketin gerçek boyu (mm)
+float mesafeMm(const Nesne &n, float boy) {
+  return AYAR(MESAFE_SABITI) * 100.0 * (boy / ETIKET_KUTU_MM) / max((int)n.w, 1);
 }
 
-// Görülen bloğun saha üzerindeki yaklaşık konumu (odometri çerçevesinde)
-void blokKonumu(const Blok &b, float k, float &x, float &y) {
-  float mesafe = k / max((int)b.w, 1);
-  float aci = -(b.x - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD;  // sağdaki nesne -> eksi açı
-  x = odoX + KAMERA_ONDE_MM * cos(odoTeta) + mesafe * cos(odoTeta + aci);
-  y = odoY + KAMERA_ONDE_MM * sin(odoTeta) + mesafe * sin(odoTeta + aci);
+// Aynı uzaklık, görünen boyundan: etiket yan dursa da doğru (eni daralır, boyu değişmez)
+float yukseklikMesafe(const Nesne &n, float boy) {
+  return AYAR(MESAFE_SABITI) * 100.0 * (boy / ETIKET_KUTU_MM) * (AYAR(DUZ_ORAN) / 1000.0) / max((int)n.h, 1);
 }
 
-// Görevde görülen her kutuyu hatırla: sonraki kutuyu aramaya gerek kalmasın
-void gorulenKutulariEkle() {
-  for (uint8_t i = 0; i < kutuAdedi; i++) {
-    const Blok &b = kutular[i];
-    if (b.w < 16 || b.w > 100 || !kutuGecerli(b)) continue;
-    if (b.x - b.w / 2 < 4 || b.x + b.w / 2 > 2 * KAMERA_ORTA_X - 4) continue;   // kenarda kesilmiş
-    float x, y;
-    blokKonumu(b, KUTU_MESAFE_K, x, y);
-    haritayaKutuEkle(x, y);
+// Nesnenin sahadaki yaklaşık yeri (başlangıç çerçevesinde)
+void nesneYeri(const Nesne &n, float boy, float &x, float &y) {
+  float d = mesafeMm(n, boy) + AYAR(KAMERA_ONDE);
+  float aci = odoTeta - (n.x - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD;   // sağdaki nesne -> eksi
+  x = odoX + d * cos(aci);
+  y = odoY + d * sin(aci);
+}
+
+// Kimliğe göre kutu numarası: 1-3 A-C, renk modunda 9, kutu değilse 0
+uint8_t kutuNo(uint8_t id) {
+  if (AYAR(KAMERA_MODU) == 1) return id == AYAR(ID_KUTU_A) ? 9 : 0;
+  if (id == AYAR(ID_KUTU_A)) return 1;
+  if (id == AYAR(ID_KUTU_B)) return 2;
+  if (id == AYAR(ID_KUTU_C)) return 3;
+  return 0;
+}
+
+// Bu kutu alınabilir mi? Alana bırakılmış ya da az önce alınamamış kutular aranmaz.
+bool kutuGecerli(const Nesne &n, uint8_t no) {
+  if (no == 0 || n.w < 6 || n.h < 6) return false;
+  if (no <= 3 && (birakilanMaske & (1 << (no - 1)))) return false;
+  if (no == atlananKutu && millis() - atlamaMs < 60000UL) return false;
+  float x, y;
+  nesneYeri(n, ETIKET_KUTU_MM, x, y);
+  return !alandaMi(x, y, 100);
+}
+
+// Görünen alınabilir kutulardan en yakını (en geniş görüneni)
+bool enIyiKutu(Nesne &sonuc, uint8_t &no) {
+  int en = -1;
+  for (uint8_t i = 0; i < nesneSayisi; i++) {
+    uint8_t k = kutuNo(nesneler[i].id);
+    if (!kutuGecerli(nesneler[i], k)) continue;
+    if (en < 0 || nesneler[i].w > nesneler[en].w) en = i;
   }
+  if (en < 0) return false;
+  sonuc = nesneler[en];
+  no = kutuNo(sonuc.id);
+  return true;
 }
 
-// Kart her görüldüğünde yerini hatırla
-void alanKonumunuGuncelle() {
-  blokKonumu(isaret, ISARET_MESAFE_K, alanX, alanY);
-  alanBiliniyor = true;
-  // Alan haritadaysa kartın yeri kesin: odometriyi ona göre azar azar düzelt
-  if (alanHizali && isaret.h >= 12) {
-    float x, y;
-    Blok b = isaret;
-    b.w = isaret.h;
-    blokKonumu(b, ISARET_YUKSEK_K, x, y);
-    odometriDuzelt(x, y, alanOnX + ALAN_DERINLIK_MM * cos(alanTeta), alanOnY + ALAN_DERINLIK_MM * sin(alanTeta));
+// Birkaç kare dene
+bool kutuGor(Nesne &n, uint8_t &no, uint8_t kare) {
+  for (uint8_t i = 0; i < kare; i++) {
+    if (i > 0) bekle(40);
+    if (kameraGuncelle() && enIyiKutu(n, no)) return true;
   }
+  return false;
 }
 
-// Alana daha önce bırakılmış kutu mu? (onları tekrar almaya çalışmayalım)
-bool yerlesmisKutuMu(const Blok &b) {
-  if (birakilanKutu == 0) return false;
-  float kx, ky;
-  blokKonumu(b, KUTU_MESAFE_K, kx, ky);
-
-  // 1) Aynı karede kart görünüyorsa: kartın altında, kutu sırası genişliği içinde
-  //    ve kartla yaklaşık aynı mesafede olan kırmızılar alandaki kutulardır.
-  if (isaret.var) {
-    float pikselPerMm = isaret.w / ISARET_GENISLIK_MM;
-    float siraYariGenislikPx = (BIRAKMA_ARALIK_MM + 100) * pikselPerMm;
-    float mesafeFarki = fabs(ISARET_MESAFE_K / max((int)isaret.w, 1) - KUTU_MESAFE_K / max((int)b.w, 1));
-    if (abs(b.x - isaret.x) < siraYariGenislikPx && b.y > isaret.y &&
-        mesafeFarki < ALAN_DERINLIK_MM + ALAN_PAY_MM) return true;
+// Bu kimlikteki en geniş nesne
+bool nesneBul(uint8_t id, Nesne &sonuc) {
+  if (id == 0 || millis() - sonKameraMs > 300) return false;
+  int en = -1;
+  for (uint8_t i = 0; i < nesneSayisi; i++) {
+    if (nesneler[i].id != id) continue;
+    if (en < 0 || nesneler[i].w > nesneler[en].w) en = i;
   }
-
-  // 2) Haritada bırakma alanının içine düşüyorsa
-  return alandaMi(kx, ky);
+  if (en < 0) return false;
+  sonuc = nesneler[en];
+  return true;
 }
 
-bool kutuGecerli(const Blok &b) {
-  if (b.w < KUTU_MIN_GENISLIK || b.h < KUTU_MIN_GENISLIK) return false;
-  float oran = (float)b.h / b.w;
-  if (oran < 0.4 || oran > 2.5) return false;   // çok ince/uzun kırmızılar kutu değil
-  return !yerlesmisKutuMu(b);
-}
-
-// Geçerli kutulardan en yakını (en geniş görüneni) seç
-bool enIyiKutuBul(Blok &sonuc) {
-  int enIyi = -1;
-  for (uint8_t i = 0; i < kutuAdedi; i++) {
-    if (!kutuGecerli(kutular[i])) continue;
-    if (enIyi < 0 || kutular[i].w > kutular[enIyi].w) enIyi = i;
+// Peşinde olduğumuz kutuyu gör (gerekirse yeni bir kare iste)
+bool hedefiGor(Nesne &n) {
+  if (millis() - sonKameraMs > 40) kameraGuncelle();
+  if (hedefKutu == 9 || hedefKutu == 0) {
+    uint8_t no;
+    return enIyiKutu(n, no);
   }
-  if (enIyi < 0) return false;
-  // Peşinde olduğumuz bir kutu varsa en büyüğü değil onu izle
-  if (hedefSecili) {
-    float enYakin = 450;
-    int8_t bu = -1;
-    for (uint8_t i = 0; i < kutuAdedi; i++) {
-      if (!kutuGecerli(kutular[i])) continue;
-      float x, y;
-      blokKonumu(kutular[i], KUTU_MESAFE_K, x, y);
-      float d = sqrt(sq(x - hedefX) + sq(y - hedefY));
-      if (d < enYakin) {
-        enYakin = d;
-        bu = i;
+  uint8_t id = hedefKutu == 1 ? AYAR(ID_KUTU_A) : hedefKutu == 2 ? AYAR(ID_KUTU_B) : AYAR(ID_KUTU_C);
+  return nesneBul(id, n) && kutuGecerli(n, hedefKutu);
+}
+
+// Kutunun bize göre dönüklüğü (radyan, 0-45 derece). İki yüzü birden görünüyorsa
+// hangi yöne gidileceği de bulunur (yon: +1 sola, -1 sağa), yoksa 0.
+bool kutuAcisiOlc(Nesne &n, float &aci, int8_t &yon) {
+  aci = 0;
+  yon = 0;
+  if (AYAR(KAMERA_MODU) == 1) return hedefiGor(n);     // renk modunda açı ölçülemez
+  float toplam = 0;
+  uint8_t adet = 0;
+  for (uint8_t k = 0; k < 6; k++) {
+    if (k > 0) bekle(40);
+    if (!hedefiGor(n)) continue;
+    Nesne ikinci;
+    bool iki = false;
+    for (uint8_t i = 0; i < nesneSayisi; i++) {        // aynı kutunun öbür yüzü
+      const Nesne &m = nesneler[i];
+      if (m.id == n.id && (m.x != n.x || m.w != n.w)) {
+        ikinci = m;
+        iki = true;
       }
     }
-    if (bu >= 0) {
-      sonuc = kutular[bu];
-      return true;
-    }
-    if (kutular[enIyi].w < KUTU_US_KAPAT_GENISLIK) return false;   // hedefimiz görünmüyor, uzaktaki başkasına kayma
-    hedefSecili = false;
+    if (iki) yon = n.x < ikinci.x ? 1 : -1;           // sol yüze yönelirsek sola gitmeliyiz
+    float c = (AYAR(DUZ_ORAN) / 1000.0) * n.w / max((int)n.h, 1);
+    toplam += acos(constrain(c, 0.0, 1.0));
+    adet++;
   }
-  sonuc = kutular[enIyi];
+  if (adet == 0) return false;
+  aci = toplam / adet;
   return true;
+}
+
+bool kolonGorunuyor() {
+  Nesne n;
+  return nesneBul(AYAR(ID_KOLON_D), n) || nesneBul(AYAR(ID_KOLON_E), n);
+}
+
+// Kolon etiketi görünüyorsa konumu ona göre düzelt (alana giderken)
+void kolonlaDuzelt() {
+  if (AYAR(KAMERA_MODU) == 1) return;
+  for (uint8_t i = 0; i < nesneSayisi; i++) {
+    const Nesne &n = nesneler[i];
+    bool d = n.id == AYAR(ID_KOLON_D), e = n.id == AYAR(ID_KOLON_E);
+    if ((!d && !e) || n.h < 10) continue;
+    if (n.x - n.w / 2 < 4 || n.x + n.w / 2 > 2 * KAMERA_ORTA_X - 4) continue;   // kenarda kesilmiş
+    float tx, ty;
+    kolonEtiketYeri(d, tx, ty);
+    float mesafe = yukseklikMesafe(n, ETIKET_KOLON_MM);
+    float aci = odoTeta - (n.x - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD;
+    float rx = tx - mesafe * cos(aci) - AYAR(KAMERA_ONDE) * cos(odoTeta);
+    float ry = ty - mesafe * sin(aci) - AYAR(KAMERA_ONDE) * sin(odoTeta);
+    if (sq(rx - odoX) + sq(ry - odoY) > 1000.0 * 1000.0) continue;   // ölçüm şüpheli
+    odoX += 0.3 * (rx - odoX);
+    odoY += 0.3 * (ry - odoY);
+  }
 }

@@ -1,12 +1,13 @@
 // =====================================================================
-//  MECE-309 Otonom Araç - WiFi KUMANDA (Wemos D1 mini, ESP8266)
+//  MECE-309 Otonom Forklift - WiFi KUMANDA (Wemos D1 mini, ESP8266)
 //
 //  Kendi WiFi ağını açar, Chrome'da http://192.168.4.1 sayfasını gösterir.
-//  Komutları seri hattan Mega'ya iletir. Bu kod D1 mini'ye bir kez yüklenir.
+//  Telefondan gelen komutları seri hattan Mega'ya iletir, Mega'dan gelen
+//  bilgileri ve günlüğü sayfaya verir. Bu kod D1 mini'ye yüklenir.
 //
 //  Bağlantı:  D5 (RX) <- Mega D18 (TX1), 1k/2k gerilim bölücü ile (5 V -> 3.3 V)
 //             D6 (TX) -> Mega D19 (RX1)
-//             5V, G   -> LM2596 düşürücü (5.0 V), ortak GND
+//             5V, G   -> 5.0 V'a ayarlı voltaj düşürücü, ortak GND
 //
 //  Satır biçimi: $icerik*HH   (HH = XOR sağlaması)
 // =====================================================================
@@ -16,10 +17,10 @@
 #include "sayfa.h"
 
 const char *AG_ADI   = "MECE309-Robot";
-const char *AG_SIFRE = "robot309!";       // en az 8 karakter, kendi şifrenizle değiştirin
+const char *AG_SIFRE = "robot309!";       // en az 8 karakter, kendi şifrenizle değiştirin, GitHub'a göndermeyin
 const unsigned long HAT_BAUD = 38400;
 
-const unsigned long TELEFON_ZAMAN_ASIMI_MS = 350;   // telefondan komut gelmezse robota "dur"
+const unsigned long TELEFON_ZAMAN_ASIMI_MS = 350;   // telefondan sürüş gelmezse Mega'ya bir şey gönderilmez
 const unsigned long KONTROL_KILIDI_MS      = 2000;  // aynı anda tek telefon sürebilir
 
 SoftwareSerial hat(D5, D6);   // RX, TX
@@ -29,12 +30,13 @@ int ileri = 0, donus = 0;
 unsigned long sonTelefonMs = 0, sonHatMs = 0, sonMegaMs = 0;
 IPAddress surucu;
 
-String bilgiT = "", bilgiU = "", bilgiB = "", bilgiS = "";
-const uint8_t HARITA_OGE = 9;             // 6 kutu, 2 engel ucu, 1 bırakma alanı
-String bilgiH[HARITA_OGE];
-const uint8_t AYAR_SATIR = 4;            // 24 ayar, satırda 6
+String bilgiT = "", bilgiS = "", bilgiB = "";
+const uint8_t AYAR_SATIR = 7;            // 39 ayar, satırda 6
 String bilgiA[AYAR_SATIR];
-char tampon[72];
+const uint8_t GUNLUK_SATIR = 30;         // telefona son 30 günlük satırı
+String gunluk[GUNLUK_SATIR];
+uint8_t gunlukBas = 0, gunlukAdet = 0;
+char tampon[80];
 uint8_t uzunluk = 0;
 bool basladi = false;
 
@@ -54,6 +56,16 @@ void hatGonder(const char *s) {
   hat.print(son);
 }
 
+void gunlugeEkle(const char *s) {
+  uint8_t yer = (gunlukBas + gunlukAdet) % GUNLUK_SATIR;
+  if (gunlukAdet == GUNLUK_SATIR) {
+    gunlukBas = (gunlukBas + 1) % GUNLUK_SATIR;
+    gunlukAdet--;
+  }
+  gunluk[yer] = s;
+  gunlukAdet++;
+}
+
 void satirIsle() {
   if (uzunluk < 4 || tampon[uzunluk - 3] != '*') return;
   char hx[3] = {tampon[uzunluk - 2], tampon[uzunluk - 1], 0};
@@ -62,22 +74,22 @@ void satirIsle() {
   if (strtol(hx, NULL, 16) != x) return;
   tampon[uzunluk - 3] = 0;
   sonMegaMs = millis();
-  if (tampon[0] == 'T') {
-    bilgiT = tampon;
-  } else if (tampon[0] == 'H') {
-    int i;
-    if (sscanf(tampon, "H,%d", &i) == 1 && i >= 0 && i < HARITA_OGE) bilgiH[i] = tampon;
-  } else if (tampon[0] == 'A') {
-    int i;
-    if (sscanf(tampon, "A,%d", &i) == 1 && i >= 0 && i / 6 < AYAR_SATIR) bilgiA[i / 6] = tampon;
-  } else if (tampon[0] == 'B') {
-    bilgiB = tampon;
-  } else if (tampon[0] == 'S') {
-    bilgiS = tampon;
-  } else if (tampon[0] == 'U') {
-    bilgiU = tampon;
-    int onay;
-    if (sscanf(tampon, "U,%d", &onay) == 1 && onay == siraNo) bekleyen = 0;
+  switch (tampon[0]) {
+    case 'T': {
+      bilgiT = tampon;
+      int onay;                          // 10. alan: Mega'nın son uyguladığı komutun sıra numarası
+      if (sscanf(tampon, "T,%*d,%*d,%*d,%*d,%*d,%*d,%*d,%*d,%*d,%d", &onay) == 1 && onay == siraNo) bekleyen = 0;
+      break;
+    }
+    case 'S': bilgiS = tampon; break;
+    case 'B': bilgiB = tampon; break;
+    case 'A': {
+      int i;
+      if (sscanf(tampon, "A,%d", &i) == 1 && i >= 0 && i / 6 < AYAR_SATIR) bilgiA[i / 6] = tampon;
+      break;
+    }
+    case 'L': gunlugeEkle(tampon + 2); break;   // "no,metin"
+    default: break;
   }
 }
 
@@ -98,28 +110,36 @@ void hatOku() {
   }
 }
 
+void jsonMetin(String &j, const String &s) {
+  j += '"';
+  for (unsigned i = 0; i < s.length(); i++) {
+    char c = s[i];
+    if (c == '"' || c == '\\') j += '\\';
+    if (c >= 32) j += c;
+  }
+  j += '"';
+}
+
 void durumYolla(int kod) {
   String j;
-  j.reserve(900);
-  j += "{\"t\":\"";
-  j += bilgiT;
-  j += "\",\"u\":\"";
-  j += bilgiU;
-  j += "\",\"b\":\"";
-  j += bilgiB;
-  j += "\",\"s\":\"";
-  j += bilgiS;
-  j += "\",\"h\":\"";
-  for (uint8_t i = 0; i < HARITA_OGE; i++) {
-    if (i) j += ';';
-    j += bilgiH[i];
-  }
-  j += "\",\"a\":\"";
+  j.reserve(2600);
+  j += "{\"t\":";
+  jsonMetin(j, bilgiT);
+  j += ",\"s\":";
+  jsonMetin(j, bilgiS);
+  j += ",\"b\":";
+  jsonMetin(j, bilgiB);
+  j += ",\"a\":[";
   for (uint8_t i = 0; i < AYAR_SATIR; i++) {
-    if (i) j += ';';
-    j += bilgiA[i];
+    if (i) j += ',';
+    jsonMetin(j, bilgiA[i]);
   }
-  j += "\",\"yas\":";
+  j += "],\"g\":[";
+  for (uint8_t i = 0; i < gunlukAdet; i++) {
+    if (i) j += ',';
+    jsonMetin(j, gunluk[(gunlukBas + i) % GUNLUK_SATIR]);
+  }
+  j += "],\"yas\":";
   j += String(sonMegaMs ? millis() - sonMegaMs : 99999UL);
   j += ",\"bekliyor\":";
   j += String(bekleyen ? 1 : 0);
@@ -149,7 +169,7 @@ void surusIstegi() {          // /v?i=ileri&d=donus
 
 void komutIstegi() {          // /k?c=harf
   String c = sunucu.arg("c");
-  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("YAZK12SGRBTNMHLEFOPX", c[0])) {
+  if (!surebilir() || bekleyen || c.length() != 1 || !strchr("GRBYATNMZEFOQPKX", c[0])) {
     durumYolla(409);
     return;
   }
@@ -220,6 +240,6 @@ void loop() {
     snprintf(s, sizeof(s), "V,%d,%d", ileri, donus);
     hatGonder(s);
   }
-  // Telefon yoksa hiçbir şey gönderilmez. Manuel sürüşte Mega 0.4 s sonra durur,
+  // Telefon yoksa hiçbir şey gönderilmez. Telefondan sürerken Mega 0.4 s sonra durur;
   // görev sürüyorsa görev etkilenmez.
 }

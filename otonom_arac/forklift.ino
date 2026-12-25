@@ -1,10 +1,12 @@
 // =====================================================================
-//  FORKLIFT: MG996R servo
-//  MG996R anlık 2 A'ye kadar akım çeker. Arduino'nun 5V pininden
-//  BESLEMEYİN; XL4015 voltaj düşürücüden besleyin, GND ortak.
+//  FORKLIFT: MG996R servo ve "kutu oturdu" anahtarı
+//  MG996R anlık 2 A'ye kadar akım çeker: Arduino'nun 5V pininden değil,
+//  voltaj düşürücüden besleyin, GND ortak.
+//  Anahtar (isteğe bağlı): bir ucu D4, öbür ucu GND. Kutu çatala tam oturunca basılmalı.
 // =====================================================================
 
 void catalBaslat() {
+  pinMode(PIN_CATAL_ANAHTAR, INPUT_PULLUP);
   catal.write(catalAci);       // attach'ten önce yaz: servo açılışta ortaya sıçramasın
   catal.attach(PIN_SERVO);
   delay(300);
@@ -20,5 +22,13 @@ void catalGit(int hedefAci) {
   }
 }
 
-void catalIndir()  { catalGit(FORK_ALT_DERECE); }
-void catalKaldir() { catalGit(FORK_UST_DERECE); }
+void catalIndir()  { catalGit(AYAR(CATAL_ALT_ACI)); }
+void catalKaldir() { catalGit(AYAR(CATAL_UST_ACI)); }
+
+bool anahtarBasili() {
+  return digitalRead(PIN_CATAL_ANAHTAR) == LOW;
+}
+
+void ledAyarla() {
+  digitalWrite(PIN_LED, tasinanKutu ? HIGH : LOW);
+}

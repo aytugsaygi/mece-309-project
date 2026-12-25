@@ -1,7 +1,7 @@
 // =====================================================================
-//  JİROSKOP: MPU6050 (GY-521), sadece Z ekseni (robotun dönüşü)
+//  JİROSKOP: MPU6050 (GY-521), yalnız Z ekseni (robotun dönüşü)
 //  Enkoder teker kaymasını göremez, jiroskop görür. Okunamazsa kod
-//  dönüş açısını kendiliğinden enkoderden hesaplar.
+//  dönüş açısını kendiliğinden tekerlerden hesaplar.
 // =====================================================================
 const uint8_t MPU_ADRES = 0x68;
 const float MPU_LSB_DERECE = 65.5;   // +-500 derece/s aralığı
@@ -27,13 +27,12 @@ bool mpuOkuZ(int16_t &z) {
 // Robot hareketsizken çağrılır: jiroskobun sıfır noktasını ölçer
 void jiroBaslat() {
   jiroHazir = false;
-#if JIROSKOP_VAR
   if (!mpuYaz(0x6B, 0x01) || !mpuYaz(0x1A, 0x03) || !mpuYaz(0x1B, 0x08)) {
-    Serial.println(F("MPU6050 bulunamadi, donus acisi enkoderden hesaplanacak"));
+    gunluk(F("Jiroskop bulunamadi, donus tekerlerden"));
     return;
   }
   delay(100);
-  for (int deneme = 0; deneme < 5; deneme++) {
+  for (uint8_t deneme = 0; deneme < 5; deneme++) {
     long toplam = 0;
     int enAz = 32767, enCok = -32768, adet = 0;
     for (int i = 0; i < 200; i++) {
@@ -48,19 +47,17 @@ void jiroBaslat() {
     }
     if (adet < 150) continue;
     if (enCok - enAz > 200) {        // ~3 derece/s: robot kıpırdadı
-      Serial.println(F("Robotu kipirdatmayin, jiroskop tekrar olcuyor"));
+      gunluk(F("Robotu kipirdatmayin, jiroskop olcuyor"));
       continue;
     }
     jiroSifir = (float)toplam / adet;
     jiroSonUs = micros();
     jiroSonHiz = 0;
     jiroHazir = true;
-    Serial.print(F("Jiroskop hazir, sifir="));
-    Serial.println(jiroSifir, 1);
+    gunluk(F("Jiroskop hazir"));
     return;
   }
-  Serial.println(F("Jiroskop kalibre edilemedi, enkoder kullanilacak"));
-#endif
+  gunluk(F("Jiroskop olculemedi, donus tekerlerden"));
 }
 
 // Son okumadan bu yana dönülen açı (radyan). Okunamazsa false.
@@ -69,18 +66,18 @@ bool jiroFark(float &dTeta) {
   if (!jiroHazir) return false;
   unsigned long simdi = micros();
   unsigned long dt = simdi - jiroSonUs;
-  if (dt < 4000) return true;        // henüz yeni örnek yok, açı bir sonrakine eklenecek
+  if (dt < 4000) return true;        // henüz yeni örnek yok
   int16_t z;
   if (!mpuOkuZ(z)) {
-    if (++jiroHata > 20) {           // kablo kopmuş olabilir: kalıcı olarak enkodere geç
+    if (++jiroHata > 20) {           // kablo kopmuş olabilir: tekerlere geç
       jiroHazir = false;
-      Serial.println(F("MPU6050 cevap vermiyor, enkodere gecildi"));
+      gunluk(F("Jiroskop cevap vermiyor, tekerlere gecildi"));
     }
     return false;
   }
   jiroHata = 0;
-  float hiz = (z - jiroSifir) / MPU_LSB_DERECE * JIRO_CARPAN * DEG_TO_RAD;
-  if (JIRO_TERS) hiz = -hiz;
+  float hiz = (z - jiroSifir) / MPU_LSB_DERECE * (AYAR(JIRO_CARPANI) / 1000.0) * DEG_TO_RAD;
+  if (AYAR(JIRO_TERS)) hiz = -hiz;
   dTeta = (hiz + jiroSonHiz) / 2.0 * (dt / 1e6);
   jiroSonHiz = hiz;
   jiroSonUs = simdi;
