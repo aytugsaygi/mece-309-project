@@ -1,0 +1,190 @@
+# MECE-309 Otonom Forklift Robotu: Proje Durumu
+
+> **Son güncelleme: 26 Aralık 2026.** Bu dosya projenin güncel özeti: amaç, şu anki durum, verilen kararlar, yapılacaklar ve açık sorular. Her değişiklikte güncellenir. Kurulum, kablolama ve kod yükleme adımları [README.md](README.md)'de.
+
+## Kısaca
+
+- **Ne yapıyoruz:** sahaya rastgele konmuş 3 kutuyu kendi başına bulan, forkliftle alan ve bırakma alanına götüren bir robot (MECE-309, Proje 2: Item relocating robot).
+- **Son gün:** 31 Aralık 2026 Perşembe.
+- **Şu an:** eski gövde söküldü, robot yeni gövdeyle (R10) baştan kuruluyor. Eski gövdede otonom görev hiç çalışmadı. Kod sade bir şekilde baştan yazılacak. Kamera için AprilTag etiketleri planlandı; önce bir deneme yapılacak.
+- **İlk hedef:** üç kutuyu da bırakma alanının içine bırakmak. Kutuları düzgün sıraya dizmek sonraki aşama.
+
+---
+
+## 1. Görev
+
+### Şartname (hocanın belgesi)
+
+- Saha 4×4 m ya da 3×3 m; siyah bant ve bina duvarıyla sınırlı.
+- İki seçenekten biri: 2 kutuyu bırakma alanında üst üste koymak **ya da** 3 kutuyu alana yan yana dizmek. **Biz yan yana dizmeyi seçtik.**
+- Yan yana dizerken kutular arasında 1–7 cm boşluk olmalı, kutuların açı farkı en fazla 10°. Kutular alanın içinde ya da alanın bandının üstünde olabilir.
+- Bırakma alanı yaklaşık 50×50 cm, siyah bantla belirli.
+- Robot herhangi bir başlangıç noktasına, kutular herhangi bir yere konabilir.
+- Ortada tek bir engel var: 1 m uzunluğunda, 5–10 cm genişliğinde.
+- Gruplar engelin, kutuların ve kutuların toplandığı alanın üstüne istediğini koyabilir.
+- Her türlü kamera ve sensör serbest. Ek ekipman sahanın içine ya da dışına kablolu ya da kablosuz konabilir, ama **robota sahadan kablo bağlanamaz**.
+- Gezinme ve taşıma yöntemi serbest.
+
+### Gerçek saha ve hocanın verdiği izinler (ekipten gelen bilgi)
+
+Şartnameden farklı olan yerler **kalın**.
+
+| Konu | Bilgi |
+|---|---|
+| Saha | **5 m × 6 m** |
+| Zemin | Beyaz, betona benzer |
+| Bant | **Koyu yeşil.** Saha sınırı ve bırakma alanı aynı bantla çizili |
+| Bırakma alanı | **Sahanın bir köşesinde.** İki kenarı duvar, açık iki kenarı bant; duvar tarafında bant yok. Açık kenarların birleştiği köşede bir bina kolonu var. Kolon alana dahil değil, bantlar kolona değiyor. Ölçüsü okulda ölçülecek |
+| Kutular | 3 özdeş, kırmızı, 10 cm küp. Dört yüzünün altında da çatal boşluğu var (masa bacakları gibi). En fazla yaklaşık 100 g. Hoca rastgele yere ve yöne koyuyor; duvara, banda, engele ya da alana değmiyorlar |
+| Engel | 1 m, 5–10 cm geniş, **zemin renginde** (kamera ayırt edemeyebilir). **Rastgele bir yere** konuyor. Üstüne istediğimizi yapıştırabilir, yüksekliğini artırabiliriz |
+| Esneklik | Hoca kutuların ve engelin üstüne istediğimizi yapıştırmamıza izin verdi |
+| Süre | 10 dakika. Bu sürede istediğimiz kadar deneyebiliriz; belki sonra bir hak daha verilir |
+| Başlangıç | Sahayı hoca hazırlıyor. 10 dakika içinde robotu telefondan sürebilir, istediğimiz yere koyabilir, haritalama yapabiliriz. 10 dakikanın sonunda kutular alanda olmalı |
+| Otonomluk | Hoca **tamamen otonom** taşıma istiyor |
+| Görev sırasında müdahale | Takılınca DURDUR'a basıp kurtarıp devam etmenin serbest olup olmadığı kesin değil; hoca esnek davranıyor |
+
+---
+
+## 2. Şu anki durum (26 Aralık 2026)
+
+### Donanım
+
+- **Eski gövde söküldü.** Yeni gövde **R10**, ekip arkadaşının hazırladığı 3D modelden basılıyor. Henüz kurulmadı.
+- R10'da parçalar eskisiyle aynı, **pin bağlantıları değişmiyor**. Kamera bir direğin üstünde ve 15° aşağı eğik. Çatal raylarda dikey kayıyor ve MG996R servoyla kalkıyor.
+
+| Parça | Görevi |
+|---|---|
+| Arduino Mega 2560 | Robotun beyni (`otonom_arac/` kodu) |
+| Wemos D1 mini (ESP8266) | WiFi ağı ve telefon arayüzü (`wifi_kumanda/` kodu) |
+| HuskyLens V1 | Kamera; nesneleri kendisi tanıyıp Mega'ya yalnız ID ve konum sayılarını gönderiyor |
+| MPU6050 | Jiroskop: robotun ne kadar döndüğünü ölçer |
+| 2 sarı TT motor, 65 mm tekerlek, sarhoş teker | Yürüme |
+| L298N | Motor sürücü |
+| 2 LM393 hız sensörü (enkoder) | Tekerin ne kadar döndüğünü sayar |
+| 3 TCRT5000 | Çizgi sensörü: önde iki, arkada bir |
+| 3 HC-SR04 | Ultrasonik mesafe: önde iki, arkada bir |
+| MG996R | Çatal servosu |
+| 2×2 18650 pil, 2 XL4015 | Güç (R10 parça listesine göre) |
+
+| Bağlantı | Mega pini |
+|---|---|
+| Motor sürücü | D5 (PWM), D6, D7: sol motor · D8, D9, D10 (PWM): sağ motor |
+| Enkoderler | D2 sol, D3 sağ |
+| Çizgi sensörleri (AO ucu) | A0 sol, A1 sağ, A2 arka |
+| Ultrasonikler (Trig/Echo) | D22/D23 sol, D24/D25 sağ, D26/D27 arka |
+| Çatal servosu | D11 |
+| HuskyLens ve MPU6050 (I2C) | D20 (SDA), D21 (SCL) |
+| D1 mini (Serial1) | D18 (TX1) → bölücüyle D1 mini D5 · D19 (RX1) ← D1 mini D6 |
+
+### Eski gövdede denenenler (24–25 Aralık)
+
+| Konu | Sonuç |
+|---|---|
+| Motorlar | Çalıştı. Sağ motor koddan ters çevrildi. Telefonla sürerken bazen tek teker döndü; telefondaki hız iki yerden kısıldığı için motora en fazla %36 gidiyordu. Sebep kesinleşmedi |
+| HuskyLens | Color Recognition'da ID1 kutular, ID2 engel öğretildi ve tanındı. Başka ID öğretilmedi |
+| Çatal servosu | Çalıştı |
+| Çizgi sensörleri | Bandı zeminden ayırdı. Robot açılırken bandın üstündeyse ters okuyor: açılışta düz zeminde durmalı |
+| Enkoderler | Sol saydı. **Sağ enkoder (D3) saymadı**: ışığı yanıyordu, sebebi bulunamadı |
+| Jiroskop | USB takılı değilken açı değişmiyordu. Sebep koddaki bir kuraldı, kodda düzeltildi; robotta denenmedi |
+| Ultrasonikler | Sonucu bilinmiyor |
+| Telefon arayüzü | Robotla kullanıldı |
+| Otonom görev | **Çalışmadı**: robot sürekli kendi etrafında döndü, kutu görünür olduğu halde ona yaklaşmadı. Koddaki düzeltmelerden sonra da robotta düzelmedi |
+| Haritalama | Robotta hiç denenmedi |
+
+### Yazılım
+
+- **GitHub'daki kod eski kod.** Durum makinesi, yol planlama, haritalama ve telefon kontrolü içeriyor, ama robotta görevi yapamadı. Sade bir şekilde baştan yazılacak; yazılınca bu dosya ve README güncellenecek.
+- Kalibrasyon sıfırlandı. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir.
+- Önceki simülasyon sonuçlarının hepsi silindi; geçerli bir simülasyon sonucu yok.
+
+---
+
+## 3. Verilen kararlar
+
+| # | Karar | Neden |
+|---|---|---|
+| 1 | **İlk hedef: üç kutuyu alanın içine bırakmak.** Yan yana, 1–7 cm aralıkla dizmek sonra | Süre kısa; önce temel iş çalışmalı |
+| 2 | **Kod sade, baştan yazılacak:** kutuyu bul → yaklaş → hizalan → al → alanı bul → git → bırak → geri çekil → tekrarla. Engel için başta yalnız "görünce dolaş". Her adım robotta çalıştıkça yenisi eklenecek | Eski karmaşık kod robotta çalışmadı |
+| 3 | **Kamera: Tag Recognition (AprilTag)** planlandı. Önce deneme yapılacak. Etiket yeterince uzaktan okunmazsa: uzaktaki kutuyu Color Recognition ile bulup yaklaşınca Tag Recognition'a geçmek | Kutular özdeş olduğu için renk tanımada üçü de aynı görünüyor; etiketle her kutu ayrı tanınır. Engel zemin renginde |
+| 4 | **Etiket düzeni:** A, B, C = Kutu 1, 2, 3 (her kutunun dört yüzüne kendi harfi, çatal boşluğunun tam üstüne, 6 cm) · D, E = kolonun alanın iki açık kenarına bakan yüzleri (15 cm) · F = engelin iki uzun yüzüne üçer tane (7 cm). HuskyLens'e A–F sırasıyla öğretilir, ID1–ID6 olur. Ayrıntı: [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Kutu kimliği, çatal hizası, alanın yeri ve engel tek yöntemle çözülüyor |
+| 5 | **Engel en az 12 cm'ye yükseltilecek** ve R10'daki ön ultrasoniklerden en az 5 cm yüksek olacak | Zemin renginde olduğu için kamera ve ultrasonik kaçırmasın |
+| 6 | **Robot her denemede alanın A kenarının önüne, sahaya bakarak konacak** | Robot alanın yerini başlangıçtan bilir, haritalamaya gerek kalmaz. Kolondaki etiketler yolda biriken hatayı düzeltir |
+| 7 | **Bant karışıklığı:** robot kolondaki etiketi yakında görüyorsa ya da alanın yerine gelmişse bandı "alan" sayar, değilse "saha sınırı" | Saha sınırı ve alan aynı bantla çizili |
+| 8 | **Bırakılan kutu tekrar alınmaz:** robot bıraktığı kutunun etiketini (A, B ya da C) hatırlar, ayrıca alanın içindeki kutuları yok sayar | Bırakılan kutu da kamerada görünüyor |
+| 9 | **Tarama:** robot yavaş ve sürekli dönecek, kameraya her an bakacak, kutuyu görünce hemen duracak | 30°'lik hızlı adımlarda kamera kutuyu yakalayamıyordu |
+| 10 | **Çapraz kutu:** robot kutunun etiketinin ortasını çatalın ortasına getirir; etiketin daralmasından kutunun döndüğünü anlar ve kutunun bir yüzünün karşısına geçer | Çatal kutuya ancak dik girerse alabiliyor |
+| 11 | **Çatala "kutu oturdu" sensörü** (mikro anahtar) eklenecek | Robot çatalı ne zaman kaldıracağını tahminle değil, kutu dayanınca anlar |
+| 12 | **Kutular kâğıtla kaplanmayacak** | Ekip kararı |
+| 13 | **Ayarlar:** telefondan değiştirilen değer anında robota geçer ve robotun hafızasında kalır; telefondan kaydedilen değer geçerlidir. `ayarlar.h` başlangıç değerlerini tutar, okunaklı hale getirilecek | Kalibrasyon kolay olmalı |
+| 14 | **Telefon arayüzü yeniden yapılacak:** her düğmenin yanında ne işe yaradığını anlatan bilgi (i) düğmesi; sensör değerleri sürüş sayfasında; joystick ile ok tuşları arasında geçiş; ayarlarda + ve −'nin altında kaydırma çubuğu; anlaşılır adlar; istenirse Seri Monitör görünümü | Eski arayüz anlaşılmıyordu |
+| 15 | **Canlı kamera görüntüsü yok.** HuskyLens Arduino'ya görüntü göndermiyor, yalnız sayılar gönderiyor; arayüz kameranın gördüğü nesneleri yerleriyle çizecek | Donanım sınırı |
+| 16 | **DURDUR her zaman çalışır.** Robot telefondan durdurulup sürülebilir | Güvenlik, hoca uzaktan kumandaya izin verdi |
+
+---
+
+## 4. Yapılacaklar
+
+### Ekip
+
+- [ ] **Etiket denemesi:** [belgeler/HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx). Etiket ne kadar uzaktan ve hangi açıdan okunuyor? Sonuç tablosu ve fotoğraflar gönderilecek
+- [ ] **Etiketleri bas, kes, yapıştır:** [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx). Deneme sonucu gelene kadar maskeleme bandıyla geçici
+- [ ] **HuskyLens'e A–F etiketlerini öğret** (Tag Recognition) ve hangi harfin hangi ID olduğunu yaz
+- [ ] **Engeli yükselt** (en az 12 cm) ve F etiketlerini yapıştır
+- [ ] **R10'u kur**
+- [ ] **Sağ enkoderin** sayıp saymadığını kontrol et
+- [ ] **Çataldaki "kutu oturdu" anahtarını** ekle
+- [ ] **Ölç ve yaz:** bırakma alanının iki kenarı (okulda), kolonun bir yüzünün eni, kutudaki çatal boşluğunun eni ve yüksekliği, R10'da HuskyLens merceğinin ve ön ultrasoniklerin yerden yüksekliği, çatalın genişliği ve kaç mm kalktığı, engelin yeni yüksekliği
+- [ ] **Çizgi sensörlerini gerçek sahadaki koyu yeşil bantta dene**
+- [ ] **Hocaya sor:** görev sırasında DURDUR'a basıp robotu kurtarıp devam ettirmek serbest mi?
+
+### Yazılım
+
+- [ ] Yeni Mega kodu: sade görev akışı (karar 2), Tag Recognition (karar 3), yavaş sürekli tarama (karar 9)
+- [ ] Yeni telefon arayüzü (karar 14) ve okunaklı `ayarlar.h` (karar 13)
+- [ ] README'yi yeni koda ve yeni gövdeye göre güncelle
+
+### Robot kurulunca deneme sırası
+
+1. Parçaları tek tek dene: motorlar, enkoderler, jiroskop, çizgi sensörleri, ultrasonikler, kamera, çatal
+2. Kalibrasyon: düz gitme, dönme, çatal açıları, çizgi eşiği
+3. Tek kutuyla: bul, yaklaş, al
+4. Alanı bul ve kutuyu bırak
+5. Üç kutu
+6. Engelle birlikte
+
+---
+
+## 5. Açık sorular
+
+| Soru | Neden önemli |
+|---|---|
+| Bırakma alanının ölçüsü ne? | Robot banttan sonra ne kadar içeri gireceğini buna göre bilecek |
+| Etiket ne kadar uzaktan ve hangi açıdan okunuyor? | Kameranın yalnız etiketle mi, renkle birlikte mi kullanılacağını belirliyor |
+| HuskyLens bu etiket ailesini (AprilTag 36h11) okuyor mu? | Etiketler bu aileden üretildi; DFRobot'un verdiği dosyanın adı TAG36H11. Kamera çerçeveye almazsa aile değişir |
+| Görev sırasında müdahale serbest mi? | Takılınca kurtarma yapılıp yapılamayacağı |
+| R10 ne zaman kurulu olacak? | Robotta deneme ancak o zaman başlayabilir |
+
+---
+
+## 6. Belgeler ve dosyalar
+
+| Dosya | İçerik |
+|---|---|
+| [README.md](README.md) | Kod yükleme, kurulum, kablolama, kalibrasyon ve sorun giderme adımları (eski koda göre; yeni kodla güncellenecek) |
+| [PROJE_DURUMU.md](PROJE_DURUMU.md) | Bu dosya: güncel özet |
+| [belgeler/HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx) | Etiket denemesi: adımlar ve sonuç tablosu |
+| [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Gerçek boyutlu etiketler ve nereye nasıl yapıştırılacakları |
+| [otonom_arac/](otonom_arac/) | Mega kodu (eski kod, yeniden yazılacak). Ayarlar [ayarlar.h](otonom_arac/ayarlar.h) içinde |
+| [wifi_kumanda/](wifi_kumanda/) | D1 mini kodu ve telefon arayüzü (eski arayüz, yeniden yapılacak) |
+| [gorseller/](gorseller/) | Bağlantı ve saha resimleri |
+
+---
+
+## 7. Geçmiş
+
+| Tarih | Ne oldu |
+|---|---|
+| Aralık başı | Parçalar alındı (Mega, D1 mini, HuskyLens, sensörler). İlk kod, telefon arayüzü ve README yazıldı; kod yalnız bilgisayarda simülasyonla denendi |
+| 15–17 Aralık | İlk gövde çizimi (R08) baskıya uygun değildi; R09 tasarlandı. İlerleme sunumu hazırlandı. Kodda iki hata düzeltildi |
+| 24–25 Aralık | Robot kuruldu, parçalar tek tek denendi. Kamera Color Recognition'a geçti. Haritanın kalıcı kaydı ve tek telefon arayüzü eklendi. Görev robotta denendi, çalışmadı |
+| 26 Aralık | Yeni gövde R10'a geçildi. Kalibrasyon sıfırlandı, simülasyon sonuçları silindi. Bu dosyadaki kararlar verildi, etiket belgeleri hazırlandı |

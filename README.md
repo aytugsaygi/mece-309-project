@@ -1,5 +1,7 @@
 # MECE-309 Otonom Araç
 
+> **Projenin güncel durumu, verilen kararlar, yapılacaklar ve açık sorular:** [PROJE_DURUMU.md](PROJE_DURUMU.md). Projeye yeni katılan önce onu okusun.
+
 ## Kod atma kılavuzu
 
 | Hangi kart | Hangi dosya | Arduino IDE'de seçilecek kart |
@@ -127,6 +129,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 | [`wifi_kumanda/`](wifi_kumanda/) | Wemos D1 mini kodu ve telefon arayüzü (`sayfa.h`) |
 | [`gorseller/`](gorseller/) | Bağlantı resimleri |
 | [`belgeler/`](belgeler/) | Yazdırılacak belgeler: etiket denemesi, basılacak etiketler ve nereye yapıştırılacakları |
+| [`PROJE_DURUMU.md`](PROJE_DURUMU.md) | Projenin güncel özeti: amaç, durum, kararlar, yapılacaklar |
 
 ---
 
