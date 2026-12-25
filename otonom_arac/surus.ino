@@ -155,8 +155,8 @@ void odometriGuncelle() {
 
   float jiroTeta;
   if (jiroFark(jiroTeta)) {
-    // Robot uzun süredir duruyorsa jiroskop kaymasını açıya ekleme
-    bool duruyor = solKomut == 0 && sagKomut == 0 && millis() - sonHareketMs > 500;
+    // Robot duruyorsa jiroskop kaymasını (2 derece/s altı) açıya ekleme. Elle çevrilirse say.
+    bool duruyor = solKomut == 0 && sagKomut == 0 && millis() - sonHareketMs > 500 && fabs(jiroSonHiz) < 0.035;
     dTeta = duruyor ? 0 : jiroTeta;
   }
 
