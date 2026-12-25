@@ -95,7 +95,7 @@
 
 - **Kod baştan, sade yazıldı (26 Aralık).** Eski koddaki haritalama ve yol planlama çıkarıldı. Görev akışı: kutu ara (yavaş, sürekli dönerek) → kutuya git → çaprazsa karşısına geç → hizalan → çatalı sok, kaldır, kontrol et → alanın önüne git → banda dik hizalan → bırak → geri çık. Kamera etiket modunda (Tag Recognition), renk moduna bir ayarla geçiliyor.
 - **Durum:** Mega ve D1 mini kodu hatasız derleniyor. **Robotta hiç denenmedi.** Telefon arayüzü bilgisayarda, robotu taklit eden küçük bir programla denendi: sayfalar açılıyor, ayar değişikliği robota ulaşıyor.
-- **Yeni arayüz:** Sür (kamera çizimi, joystick ya da ok tuşları, hız, çatal, sensörler, görev), Test (hareket testleri, kalibrasyon yardımcıları), Ayarlar (−/+ ve kaydırma çubuğu), Günlük (robotun ne yaptığı ve neden). Her düğmenin yanında bilgi (i) düğmesi var.
+- **Yeni arayüz:** tek ekran. Laptopta üç sütun: kamera vizörü ve sensörler, görev ve sürüş (joystick ya da ok tuşları), günlük. Testler ve Ayarlar sağdan açılan panellerde; açıkken kamera ve sensörler görünmeye devam eder. DURDUR hep görünür (laptopta sağ üstte ikaz şeritli, telefonda altta). Her düğmenin yanında bilgi (i) düğmesi var. Telefonda paneller alt alta.
 - **ayarlar.h** tablo halinde: her ayarın değeri adının yanında; telefondaki Ayarlar sekmesi aynı sırayı kullanıyor.
 - Kalibrasyon sıfırlandı. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir.
 - Önceki simülasyon sonuçlarının hepsi silindi; geçerli bir simülasyon sonucu yok.
@@ -119,7 +119,7 @@
 | 11 | **Çatala "kutu oturdu" sensörü** (mikro anahtar) eklenecek | Robot çatalı ne zaman kaldıracağını tahminle değil, kutu dayanınca anlar |
 | 12 | **Kutular kâğıtla kaplanmayacak** | Ekip kararı |
 | 13 | **Ayarlar:** telefondan değiştirilen değer anında robota geçer ve robotun hafızasında kalır; telefondan kaydedilen değer geçerlidir. `ayarlar.h`'de bir ayar değiştirilip kod yüklenirse o ayar için `ayarlar.h`'deki değer geçerli olur | Kalibrasyon kolay olmalı; iki yerden de değiştirilebilsin |
-| 14 | **Telefon arayüzü yeniden yapıldı:** her düğmenin yanında bilgi (i) düğmesi; sensör değerleri ve kamera çizimi sürüş sayfasında; joystick ile ok tuşları arasında geçiş; tek hız ayarı; ayarlarda −/+ ve kaydırma çubuğu; Seri Monitör yerine Günlük sekmesi | Eski arayüz anlaşılmıyordu |
+| 14 | **Telefon arayüzü yeniden yapıldı, tek ekran:** kamera, görev, sürüş, sensörler ve günlük aynı ekranda; Testler ve Ayarlar sağdan açılan panellerde; her düğmenin yanında bilgi (i) düğmesi; joystick ile ok tuşları arasında geçiş; tek hız ayarı; ayarlarda −/+ ve kaydırma çubuğu; laptop ve telefon için ayrı düzen | Eski arayüz anlaşılmıyordu; laptopta da rahat kullanılsın |
 | 15 | **Canlı kamera görüntüsü yok.** HuskyLens Arduino'ya görüntü göndermiyor, yalnız sayılar gönderiyor; arayüz kameranın gördüğü nesneleri yerleriyle çizecek | Donanım sınırı |
 | 16 | **DURDUR her zaman çalışır.** Robot telefondan durdurulup sürülebilir | Güvenlik, hoca uzaktan kumandaya izin verdi |
 | 17 | **Kutular alanda bant boyunca, derinden sığa tek sıra bırakılır** (aralarında ~5 cm), kolonun ters tarafına kayık | Robot hep aynı çizgide girip çıkar, bıraktığı kutulara çarpmaz; sıra 1-7 cm kuralına da uyabilir |

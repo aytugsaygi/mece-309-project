@@ -35,14 +35,19 @@
 1. Robotu düz zemine koyup pili açın, 3 saniye dokunmayın.
 2. Telefonda `MECE309-Robot` ağına bağlanıp Chrome'da `http://192.168.4.1` adresini açın. Üstte **"Hazır, kontrol sende"** yazmalı.
 
-| Sekme | Ne var |
-|---|---|
-| **Sür** | Kameranın gördükleri (çizim), sürüş (joystick ya da ok tuşları), hız, çatal, bütün sensörlerin canlı değerleri, görevi başlatma |
-| **Test** | Hareket testleri (motorlar, düz gitme, dönüş, tarama, kutuyu takip et, kutuyu al) ve ölçerek ayarlama |
-| **Ayarlar** | Robotun bütün ayarları: −/+ düğmeleri ve kaydırma çubuğu |
-| **Günlük** | Robotun ne yaptığı ve neden yaptığı, satır satır |
+Her şey tek ekranda. Laptopta üç sütun, telefonda alt alta:
 
-Her düğmenin ve ayarın yanındaki **i** düğmesi ne işe yaradığını anlatır. **DURDUR** her sekmede altta.
+| Panel | Ne var |
+|---|---|
+| **Kameranın gördüğü** | Kameranın gördüğü etiketler, adları ve tahmini uzaklıklarıyla; sarı kesikli çizgi çatalın ortası |
+| **Görev** | Görevi başlatma, devam, bitirme; hangi kutuların alanda olduğu |
+| **Sürüş** | Joystick ya da ok tuşları, hız, çatalı kaldır / indir |
+| **Sensörler** | Çizgi, ultrasonik, enkoder, yön, konum, çatal: hepsi canlı |
+| **Günlük** | Robotun ne yaptığı ve neden yaptığı, satır satır |
+| **Testler** (üstteki düğme) | Sağdan açılan panel: hareket testleri ve ölçerek ayarlama |
+| **Ayarlar** (üstteki düğme) | Sağdan açılan panel: robotun bütün ayarları, −/+ ve kaydırma çubuğu |
+
+Testler ve Ayarlar panelleri açıkken laptopta kamera ve sensörler solda görünmeye devam eder. Her düğmenin ve ayarın yanındaki **i** ne işe yaradığını anlatır. **DURDUR** hep görünür: laptopta sağ üstte, telefonda altta. Laptopta boşluk tuşu da DURDUR'dur.
 
 | Hata | Çözüm |
 |---|---|
@@ -270,7 +275,7 @@ u : ultrasonikler (5 s)             e : enkoderler (10 s, tekeri elle cevirin)
 ...
 ```
 
-Komut göndermek için üstteki kutuya harfi yazıp Enter'a basın. `h` menüyü tekrar gösterir. Telefondaki **Test** sekmesi aynı testleri yapar.
+Komut göndermek için üstteki kutuya harfi yazıp Enter'a basın. `h` menüyü tekrar gösterir. Telefondaki **Testler** paneli aynı testleri yapar.
 
 | Olmadıysa | Çözüm |
 |---|---|
@@ -281,7 +286,7 @@ Komut göndermek için üstteki kutuya harfi yazıp Enter'a basın. `h` menüyü
 
 ### Ayarlar nerede?
 
-Robota özel bütün değerler [`ayarlar.h`](otonom_arac/ayarlar.h)'nin başındaki **AYARLAR tablosunda**. Her satırda ayarın adı, **değeri**, en az ve en çok değeri ve ne olduğu yazıyor. Aynı ayarlar telefondaki **Ayarlar** sekmesinde de var:
+Robota özel bütün değerler [`ayarlar.h`](otonom_arac/ayarlar.h)'nin başındaki **AYARLAR tablosunda**. Her satırda ayarın adı, **değeri**, en az ve en çok değeri ve ne olduğu yazıyor. Aynı ayarlar telefondaki **Ayarlar** panelinde de var:
 
 - Telefondan değiştirdiğiniz değer **anında** robota geçer ve robotun hafızasında kalır.
 - `ayarlar.h`'de bir değeri değiştirip kodu yüklerseniz **o ayar için** `ayarlar.h`'deki değer geçerli olur; öbür ayarlar telefondaki gibi kalır.
@@ -314,7 +319,7 @@ Sırayla yapın ve her ölçümü not edin:
 
 Her parça için aynı sıra: **gücü kapat → resimdeki gibi bağla → kabloları ikinci kişi kontrol etsin → gücü aç → dene.** Modüllerin pin sırası değişebilir, **sıraya değil üstünde yazan isme** bakın.
 
-Parçaların gövdedeki yeri R10 montaj kılavuzunda. Denemeleri telefondan yapacaksanız sensör değerleri **Sür → Sensörler**'de, testler **Test** sekmesinde. Telefon yoksa Seri Monitör'den harflerle.
+Parçaların gövdedeki yeri R10 montaj kılavuzunda. Denemeleri telefondan yapacaksanız sensör değerleri **Sensörler** panelinde, testler **Testler** panelinde. Telefon yoksa Seri Monitör'den harflerle.
 
 - **Ön = çatalın olduğu taraf. Sol/sağ = robotun arkasından bakınca.**
 - Robotu her açışta **çizgi sensörleri zemin üstünde olsun**, bant üstünde değil: zemin değeri açılışta ölçülür.
@@ -325,7 +330,7 @@ Parçaların gövdedeki yeri R10 montaj kılavuzunda. Denemeleri telefondan yapa
 
 R10'da sol motor sürücünün B kanalına (D5→ENB, D6→IN3, D7→IN4), sağ motor A kanalına (D8→IN1, D9→IN2, D10→ENA) bağlanıyor. Kod için fark etmez. ENA ve ENB jumper'larını **çıkarın**.
 
-**Tekerler havada.** Telefonda **Test → Motorlar** (ya da Seri Monitör'den `m`).
+**Tekerler havada.** Telefonda **Testler → Motorlar** (ya da Seri Monitör'den `m`).
 
 ✅ Günlükte sırayla `Sol ileri`, `Sol geri`, `Sag ileri`, `Sag geri` yazar ve o teker döner. "İleri" derken teker, robotu **çatal tarafına** götürecek yönde dönmeli.
 
@@ -340,7 +345,7 @@ R10'da sol motor sürücünün B kanalına (D5→ENB, D6→IN3, D7→IN4), sağ 
 
 ![Enkoder](gorseller/03-enkoder.png)
 
-**Sür → Sensörler**'e bakın (ya da `e`), tekerleri elle çevirin.
+**Sensörler** paneline bakın (ya da `e`), tekerleri elle çevirin.
 
 ✅ Çevirdiğiniz tekerin enkoder sayısı değişmeli. **Bir tam turda ~40.**
 
@@ -377,7 +382,7 @@ Robotu **kıpırdatmadan** açın (ya da Mega'nın reset düğmesine basın).
 | Olmadıysa | Çözüm |
 |---|---|
 | Sayı hiç değişmiyor | DO'ya takılmış olabilir, **AO** olmalı |
-| Çok az değişiyor | Sensörü zemine 3-8 mm yaklaştırın, sonra **Test → Çizgi eşiği** |
+| Çok az değişiyor | Sensörü zemine 3-8 mm yaklaştırın, sonra **Testler → Çizgi eşiği** |
 | Sol ile sağ ters | A0 ile A1 yer değiştirmiş |
 | Bantta "Zemin", zeminde "Bant" | Robot bandın üstünde açılmış. Düz zemine koyup yeniden başlatın |
 | Arka sensör "takılı değil" | A2 boşta: kod bunu açılışta anlar ve kullanmaz. Robot geri giderken bandı göremez |
@@ -400,7 +405,7 @@ Robotu **kıpırdatmadan** açın (ya da Mega'nın reset düğmesine basın).
 
 Resim 7.3'teki ile aynı. **Düşürücünün 5.0 V olduğunu bir daha ölçün**, sonra bağlayın. Önce kamerada **General Settings → Protocol Type → I2C → Save & Return** yapın.
 
-✅ Günlük'te `Robot hazir` (sonunda "HuskyLens bulunamadi" olmadan). Sür sekmesinde kameranın altında "Öğretilen hiçbir nesne görünmüyor" yazması normal, henüz eğitmediniz.
+✅ Günlük'te `Robot hazir` (sonunda "HuskyLens bulunamadi" olmadan). Kamera panelinin altında "Öğretilen hiçbir nesne görünmüyor" yazması normal, henüz eğitmediniz.
 
 | Olmadıysa | Çözüm |
 |---|---|
@@ -470,7 +475,7 @@ Kamera **Tag Recognition** ile çalışacak: kutular, kolon (bırakma alanının
 
 Sırayı farklı öğrettiyseniz yeniden öğretmeniz gerekmez: **Ayarlar → Kamera**'daki ID'leri ekrandaki numaralara göre değiştirin.
 
-✅ **Sür → Kameranın gördüğü**'nde her etiket doğru adla (Kutu A, Kolon D, Engel F...) çizilmeli. Boş zeminde hiçbir şey çıkmamalı.
+✅ **Kameranın gördüğü** panelinde her etiket doğru adla (Kutu A, Kolon D, Engel F...) çizilmeli. Boş zeminde hiçbir şey çıkmamalı.
 
 **Renk moduyla çalışmak (etiket kullanılamazsa):** HuskyLens'te Color Recognition'da kutuyu ve engelin rengini öğretin. Telefonda **Ayarlar → Kamera modu → Renk**, **Kutu A'nın ID'si** = kutunun rengi, **Kutu B ve C** = 0, **Kolon D ve E** = 0, **Engelin ID'si** = engelin rengi. Bu modda robot kutuları birbirinden ayıramaz; bırakılan kutuları alanın içinde olduklarından anlar, kutunun çapraz durduğunu da ölçemez.
 
@@ -482,18 +487,18 @@ Hepsi telefondan yapılır, kodu yeniden yüklemek gerekmez. Robotu düz zemine 
 
 | # | Nerede | Ne yapılır |
 |---|---|---|
-| 1 | Test → **Motorlar** | Tekerler havada. Ters dönen varsa **Ayarlar → motor yönü → Ters** |
-| 2 | Sür → **Sensörler** | Tekerleri elle çevirin, enkoderler artmalı. Robotu elle sola çevirin, **Yön** artmalı |
-| 3 | Test → **Çizgi eşiği** | Üç sensörü de bandın üstüne getirip **Ayarla** |
+| 1 | Testler → **Motorlar** | Tekerler havada. Ters dönen varsa **Ayarlar → motor yönü → Ters** |
+| 2 | **Sensörler** paneli | Tekerleri elle çevirin, enkoderler artmalı. Robotu elle sola çevirin, **Yön** artmalı |
+| 3 | Testler → **Çizgi eşiği** | Üç sensörü de bandın üstüne getirip **Ayarla** |
 | 4 | Ayarlar → **Çatal** | Alt ve üst açıyı bulun ([7.7](#77-çatal-servosu)) |
-| 5 | Test → **Düz gitme** | Robot 500 mm gider. Ölçtüğünüzü yazıp **Düzelt**, sonra bir daha deneyin |
-| 6 | Test → **Dönüş** | Tam tur atar. İlk 2-3 dönüşte frenini öğrenir, sonrakini ölçüp yazın ve **Düzelt** |
+| 5 | Testler → **Düz gitme** | Robot 500 mm gider. Ölçtüğünüzü yazıp **Düzelt**, sonra bir daha deneyin |
+| 6 | Testler → **Dönüş** | Tam tur atar. İlk 2-3 dönüşte frenini öğrenir, sonrakini ölçüp yazın ve **Düzelt** |
 | 7 | Cetvelle ölç → **Ayarlar → Robotun ölçüleri** | Teker ekseninden çizgi sensörlerine (**Çizgi sensörlerinin yeri**), kameraya (**Kameranın yeri**); kutu çatala tam oturunca kutunun ortasına (**Kutunun yeri**); iki teker arası (**Tekerler arası**) |
-| 8 | Test → **Kutu mesafesi** | Kutu kameranın tam 50 cm önünde, etiketli yüzü kameraya bakıyor, **Ayarla** |
-| 9 | Test → **Düz duran etiket** | Kutunun etiketli yüzü kameraya tam bakıyor (30-40 cm), **Ayarla** |
-| 10 | Test → **Çatalın ortası** | Kutu alınacakmış gibi çatalın tam önünde, ortalı, **Ayarla** |
-| 11 | Test → **Kutuyu takip et** | Kutu 1 m önde. Robot ona dönüp yaklaşmalı. **Uzağa** dönüyorsa motorlar yer değiştirmiştir ya da kamera ters takılmıştır |
-| 12 | Test → **Kutuyu al** | Takipten sonra. Robot hizalanıp çatalı sokar, kaldırır. Çatal yarım giriyorsa **Çatalı sokma yolu**'nu artırın, kutuyu itiyorsa azaltın. Çok uzakta ya da çok yakında duruyorsa **Son yaklaşma mesafesi** |
+| 8 | Testler → **Kutu mesafesi** | Kutu kameranın tam 50 cm önünde, etiketli yüzü kameraya bakıyor, **Ayarla** |
+| 9 | Testler → **Düz duran etiket** | Kutunun etiketli yüzü kameraya tam bakıyor (30-40 cm), **Ayarla** |
+| 10 | Testler → **Çatalın ortası** | Kutu alınacakmış gibi çatalın tam önünde, ortalı, **Ayarla** |
+| 11 | Testler → **Kutuyu takip et** | Kutu 1 m önde. Robot ona dönüp yaklaşmalı. **Uzağa** dönüyorsa motorlar yer değiştirmiştir ya da kamera ters takılmıştır |
+| 12 | Testler → **Kutuyu al** | Takipten sonra. Robot hizalanıp çatalı sokar, kaldırır. Çatal yarım giriyorsa **Çatalı sokma yolu**'nu artırın, kutuyu itiyorsa azaltın. Çok uzakta ya da çok yakında duruyorsa **Son yaklaşma mesafesi** |
 | 13 | Ayarlar → **Saha ve bırakma alanı** | Okulda ölçün: alanın derinliği ve genişliği, kolonun eni. **Kolon nerede**: görev başında robot sahaya bakarken kolon sağında mı solunda mı. **Başlangıç mesafesi**: robotu her denemede A kenarının bandından kaç mm öteye koyacağınız |
 
 ---
@@ -506,7 +511,7 @@ Hepsi telefondan yapılır, kodu yeniden yüklemek gerekmez. Robotu düz zemine 
 4. **Chrome**'da **http://192.168.4.1** açın (başında `http` olsun). Chrome "yerel ağdaki cihazlara bağlanmak istiyor" diye sorarsa **İzin Ver** deyin. Sormadıysa ve sayfa açılmıyorsa: **Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ → Chrome**'u açın. Yine olmazsa hücresel veriyi kapatın.
 5. **Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Hiçbir Zaman** yapın. Ekran kilitlenirse DURDUR'a basamazsınız.
 
-**Sürüş:** Sür sekmesinde **Joystick** ya da **Ok tuşları**'nı seçin. Joystick'te parmağınızı daireye koyup kaydırın; ok tuşlarında basılı tuttuğunuz sürece gider. **Hız** çubuğu en yüksek hızı belirler. Bırakınca robot durur. Bilgisayarda klavyenin ok tuşları sürer, **boşluk tuşu** DURDUR'dur.
+**Sürüş:** Sürüş panelinde **Joystick** ya da **Ok tuşları**'nı seçin. Joystick'te parmağınızı daireye koyup kaydırın; ok tuşlarında basılı tuttuğunuz sürece gider. **Hız** çubuğu en yüksek hızı belirler. Bırakınca robot durur. Bilgisayarda klavyenin ok tuşları sürer, **boşluk tuşu** DURDUR'dur.
 
 ### Görev sırasında kontrol
 
@@ -541,7 +546,7 @@ Durdurduktan sonra robotu sürebilirsiniz; robot nerede olduğunu takip etmeye d
 
 ## 11. Görev denemeleri
 
-**Göreve geçmeden önce** Test sekmesindeki **Kutuyu takip et** ve **Kutuyu al** düzgün çalışmalı.
+**Göreve geçmeden önce** Testler panelindeki **Kutuyu takip et** ve **Kutuyu al** düzgün çalışmalı.
 
 ### Görevi başlatma
 
@@ -552,7 +557,7 @@ Durdurduktan sonra robotu sürebilirsiniz; robot nerede olduğunu takip etmeye d
 5. **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun. Üstte kalan süre görünür.
 6. WiFi kopmuşsa tek çare güç anahtarı. Anahtarı kolay basılacak yere takın.
 
-**Günlük** sekmesi robotun her adımını yazar (`> Kutu araniyor`, `Kutu 18 derece capraz`, `Bant goruldu`, `Engel ...`). Sorun olunca önce oraya bakın.
+**Günlük** paneli robotun her adımını yazar (`> Kutu araniyor`, `Kutu 18 derece capraz`, `Bant goruldu`, `Engel ...`). Sorun olunca önce oraya bakın.
 
 ### Robot ne yapar
 
@@ -588,8 +593,8 @@ Her denemede ne olduğunu yazın: kutuların yeri, ne yaptı, nerede takıldı, 
 | `cannot set com-state` | Mega'ya bağlı kabloları söküp yeniden deneyin. Olmazsa Aygıt Yöneticisi'nden CH340 sürücüsünü eski sürüme alın |
 | Kamera hiçbir şey görmüyor | **Ayarlar → Kamera modu** öğrettiğiniz modla aynı mı (Etiket / Renk)? ID'ler doğru mu? |
 | Kutuyu görmeden dönüp geçiyor | **Ayarlar → Tarama hızı**'nı azaltın |
-| Kutuya gidiyor ama hep yanından geçiyor ya da çatal çarpıyor | Test → **Çatalın ortası** |
-| Kutunun çok uzağında ya da dibinde duruyor | Test → **Kutu mesafesi**, sonra **Son yaklaşma mesafesi** |
+| Kutuya gidiyor ama hep yanından geçiyor ya da çatal çarpıyor | Testler → **Çatalın ortası** |
+| Kutunun çok uzağında ya da dibinde duruyor | Testler → **Kutu mesafesi**, sonra **Son yaklaşma mesafesi** |
 | Çatal kutunun altına yarım giriyor | **Çatalı sokma yolu**'nu artırın; kutu çaprazsa **Düz duran etiket** ölçüldü mü |
 | Günlük'te sürekli `Engel` | Önü boşken ultrasonikler yakın bir şey ölçüyor mu (**Sensörler**)? Çatal çubuğunu görüyor olabilir. **Engel mesafesi**'ni azaltın |
 | Günlük'te sürekli `Bant goruldu` | Robot bandın üstünde açılmış olabilir, düz zeminde yeniden açın. Değilse **Çizgi eşiği**'ni artırın |
@@ -616,9 +621,9 @@ Her denemede ne olduğunu yazın: kutuların yeri, ne yaptı, nerede takıldı, 
 **Salonda**
 - [ ] Kolondaki D ve E etiketleri yerinde, engel yükseltilmiş ve F etiketleri yapıştırılmış
 - [ ] Alan ve kolon ölçülüp **Ayarlar → Saha ve bırakma alanı**'na girildi
-- [ ] Zemin farklıysa Test → **Çizgi eşiği** yeniden ayarlandı
+- [ ] Zemin farklıysa Testler → **Çizgi eşiği** yeniden ayarlandı
 - [ ] Başlangıç yeri bantla işaretlendi (A kenarının önü, **Başlangıç mesafesi** kadar)
-- [ ] Sür sekmesinde etiketler doğru adla görünüyor
+- [ ] Kamera panelinde etiketler doğru adla görünüyor
 - [ ] İki kartta da güncel kod yüklü, telefonda sayfa açılıyor
 
 **Her denemeden önce**
@@ -637,7 +642,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 1. Hangi aşama ve adımdasınız
 2. Ne yaptınız, ne bekliyordunuz, ne oldu
 3. Derleme ya da yükleme hatasıysa **hata yazısının tamamı** (ekran fotoğrafı değil, kopyalanmış metin)
-4. Telefondaki **Günlük** ve **Sür** sekmelerinin ekran görüntüsü
+4. Kontrol panelinin (kamera, sensörler, günlük) ekran görüntüsü
 5. Bağlantıların net bir fotoğrafı ve ölçtüğünüz voltajlar
 
 > **Görev robotta henüz hiç başarılmadı**, yeni kod robotta hiç denenmedi. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve Günlük'ü yazın.
@@ -699,7 +704,7 @@ Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 
 
 ## Ek D: Ayarlar
 
-Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar** sekmesinde, aynı sırayla.
+Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar** panelinde, aynı sırayla.
 
 | Telefondaki adı | Koddaki adı | Varsayılan | Ne |
 |---|---|---|---|
@@ -714,13 +719,13 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Teker çapı, Tekerler arası | `TEKER_CAPI`, `TEKER_ARASI` | 65.0 mm, 150.0 mm | Düz gitme ve dönüş testleriyle düzeltilir |
 | Çizgi sensörlerinin / Kutunun / Kameranın yeri | `CIZGI_ONDE`, `KUTU_ONDE`, `KAMERA_ONDE` | 90, 200, 40 mm | Teker ekseninden uzaklıklar, cetvelle |
 | Jiroskop çarpanı, yönü | `JIRO_CARPANI`, `JIRO_TERS` | 1.000, Normal | Dönüş testiyle |
-| Çizgi eşiği | `CIZGI_ESIGI` | 150 | Test → Çizgi eşiği |
+| Çizgi eşiği | `CIZGI_ESIGI` | 150 | Testler → Çizgi eşiği |
 | Engel mesafesi | `ENGEL_MESAFESI` | 25 cm | Ön ultrasonik bundan yakın ölçerse engel |
 | Kamera modu | `KAMERA_MODU` | Etiket | Etiket ya da Renk |
 | Kutu A/B/C, Kolon D/E, Engelin ID'si | `ID_KUTU_A` ... `ID_ENGEL` | 1, 2, 3, 4, 5, 6 | HuskyLens'teki numaralar |
-| Mesafe sabiti | `MESAFE_SABITI` | 180 | Test → Kutu mesafesi |
-| Çatalın ortası | `CATAL_ORTASI_X` | 160 px | Test → Çatalın ortası |
-| Düz duran etiketin oranı | `DUZ_ORAN` | 0.950 | Test → Düz duran etiket |
+| Mesafe sabiti | `MESAFE_SABITI` | 180 | Testler → Kutu mesafesi |
+| Çatalın ortası | `CATAL_ORTASI_X` | 160 px | Testler → Çatalın ortası |
+| Düz duran etiketin oranı | `DUZ_ORAN` | 0.950 | Testler → Düz duran etiket |
 | Çapraz sınırı | `CAPRAZ_SINIRI` | 12° | Kutu bundan çok dönükse karşısına geçer |
 | Son yaklaşma mesafesi | `SON_YAKLASMA` | 300 mm | Kamera kutuya bu kadar yaklaşınca hizalanıp çatalı sokar |
 | Başlangıç mesafesi | `BASLANGIC_MESAFESI` | 300 mm | Başlangıçta teker ekseni ile A kenarının bandı arası |
