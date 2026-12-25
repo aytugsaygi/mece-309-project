@@ -143,6 +143,20 @@
 - [ ] Yeni telefon arayüzü (karar 14) ve okunaklı `ayarlar.h` (karar 13)
 - [ ] README'yi yeni koda ve yeni gövdeye göre güncelle
 
+### Önerilen takvim
+
+R10 en geç 28 Aralık'ta kurulursa. Robot olmadan hiçbir şey robotta doğrulanamadığı için en uzun iş R10'un kurulması.
+
+| Gün | Ekip | Yazılım |
+|---|---|---|
+| 26–27 Aralık | Etiket denemesi; R10 baskı ve montaj | Yeni Mega kodu ve arayüz; arayüz önce bilgisayarda gösterilir |
+| 28 Aralık | R10 kurulur; parçalar tek tek denenir; kalibrasyon | Denemelere göre düzeltmeler |
+| 29 Aralık | Tek kutuyla al ve bırak | Düzeltmeler |
+| 30 Aralık | Okulda gerçek sahada: bant, alan ölçüsü, ışık; üç kutu ve engel | Düzeltmeler |
+| 31 Aralık | Gösterim | |
+
+R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
+
 ### Robot kurulunca deneme sırası
 
 1. Parçaları tek tek dene: motorlar, enkoderler, jiroskop, çizgi sensörleri, ultrasonikler, kamera, çatal
