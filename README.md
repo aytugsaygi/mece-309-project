@@ -114,6 +114,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 | Kalibrasyon | **Sıfırlandı**, yeni gövdede baştan yapılacak. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir |
 | Simülasyon | Önceki sonuçların hepsi silindi. Yeni gövde ve yeni kodla ölçülmeden sayı verilmeyecek |
 | HuskyLens ID'leri | Robotta öğretilmiş olanlar yalnız **ID1 kutular** ve **ID2 engel**. Bırakma alanı için kamerada öğretilmiş bir şey yok; kod alanı bulmak için bir kart bekliyordu, yeni kodda bu konuşulacak |
+| Kamera etiketleri (AprilTag) | Kamerayı Tag Recognition ile kullanma planı hazır: kutulara, kolona (bırakma alanının işareti) ve engele etiket. Önce deneme yapılacak: [HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx). Basılacak etiketler ve nereye yapıştırılacağı: [Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
 
 **Hocaya sorulacak:** önceden haritalama serbest mi, süreye dahil mi, robot sabit bir noktadan başlayabilir mi. Engelin ölçüsü ve yüksekliği.
@@ -125,6 +126,7 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 | [`otonom_arac/`](otonom_arac/) | Arduino Mega kodu. Varsayılan ayarlar [`ayarlar.h`](otonom_arac/ayarlar.h) içinde |
 | [`wifi_kumanda/`](wifi_kumanda/) | Wemos D1 mini kodu ve telefon arayüzü (`sayfa.h`) |
 | [`gorseller/`](gorseller/) | Bağlantı resimleri |
+| [`belgeler/`](belgeler/) | Yazdırılacak belgeler: etiket denemesi, basılacak etiketler ve nereye yapıştırılacakları |
 
 ---
 
