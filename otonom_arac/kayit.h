@@ -14,4 +14,4 @@ struct HaritaKaydi {
   float eX[2], eY[2];
   uint8_t saglama;
 };
-const uint16_t HARITA_IMZA = 0x3091;
+const uint16_t HARITA_IMZA = 0x3092;   // yeni gövde (R10): eski gövdede kaydedilen harita geçersiz

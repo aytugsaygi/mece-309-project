@@ -88,8 +88,8 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 **Kod tarafında**
 - [ ] Kodu GitHub'dan **yeniden indirip iki karta da** yükleyin: arayüz ve Mega kodu birlikte değişti
 - [ ] `wifi_kumanda.ino`'daki WiFi şifresini değiştirin, kendi şifrenizi GitHub'a göndermeyin
-- [ ] HuskyLens'e sırayla öğretin: ID1 kutu, ID2 engel, ID3 mavi kart, ID4 farklı renkli kutu, ID5 sarı silindir
-- [ ] [Kalibrasyonun](#9-kalibrasyon) 11 adımını telefondan yapın
+- [ ] HuskyLens: şu an öğretilmiş olanlar ID1 kutular, ID2 engel. Bırakma alanının kamerada nasıl tanınacağı yeni kodla birlikte belirlenecek
+- [ ] [Kalibrasyonun](#9-kalibrasyon) 11 adımını yeni gövdede **baştan** yapın: eski değerlerin hiçbiri geçerli değil
 - [ ] Sahayı telefondan [haritalayın](#sahayı-haritalama-hoca-izin-verirse) ve haritayı kaydedin
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
@@ -100,39 +100,21 @@ Hepsinin nasıl yapılacağı aşağıdaki [Adım adım](#adım-adım) bölümü
 
 ![Sistemin genel görünümü](gorseller/00-genel.png)
 
-## Durum (24 Aralık 2026)
+## Durum (26 Aralık 2026)
+
+**Robot yeniden tasarlanıyor.** Gövde ve montaj yeni tasarıma (R10) göre baştan yapılacak, kod da adım adım baştan düzenlenecek. Aşağıdaki adımların bir kısmı bu sırada değişecek.
 
 | Konu | Durum |
 |---|---|
-| Robotta denenenler | Motorlar, HuskyLens, çatal ve çizgi sensörleri çalışıyor |
-| Otonom görev | Robotta bir kez denendi: robot yürüdü ama kutuya gitmeyip kendi etrafında döndü. Kod bunun üzerine düzeltildi. **Yeni sürüm henüz robotta denenmedi** |
-| Telefon arayüzü (D1 mini, WiFi, Chrome) | Yazıldı, tarayıcıda denendi. **Gerçek D1 mini'de denenmedi** |
-| Haritalama | Telefondan kaydedilir, robotun hafızasında kalır, sayfada çizim olarak görünür. Robot görev sırasında gördüklerini de ekler |
-| Ayarlar | Telefondan değişir, robotun hafızasında kalır |
-| Yol planlama | Robot bilinen engelin, kutuların ve alanın etrafından planlı geçer |
-| Eksik sensörler | Enkoder, jiroskop ya da arka çizgi sensörü yoksa kod anlar ve onsuz devam eder. Enkoder ve jiroskoptan **en az biri** çalışmalı |
-| Kalibrasyon | **Sürüyor**, telefondan yapılır |
+| Gövde | R10 tasarımına göre yeniden basılıp kurulacak. Pin bağlantıları değişmiyor ([Ek C](#ek-c-pin-özeti)) |
+| Eski gövdede çalışanlar | Motorlar, HuskyLens, çatal ve çizgi sensörleri. Sağ enkoder sayı vermiyordu |
+| Otonom görev | Eski gövdede denendi, **çalışmadı**: robot sürekli kendi etrafında döndü, kutuya hiç yaklaşmadı. Koddaki düzeltmelerden sonra da düzelmedi |
+| Haritalama | Kodu var, **robotta hiç denenmedi** |
+| Telefon arayüzü | Robotta kullanıldı, **yeniden yapılacak** |
+| Kalibrasyon | **Sıfırlandı**, yeni gövdede baştan yapılacak. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir |
+| Simülasyon | Önceki sonuçların hepsi silindi. Yeni gövde ve yeni kodla ölçülmeden sayı verilmeyecek |
+| HuskyLens ID'leri | Robotta öğretilmiş olanlar yalnız **ID1 kutular** ve **ID2 engel**. Bırakma alanı için kamerada öğretilmiş bir şey yok; kod alanı bulmak için bir kart bekliyordu, yeni kodda bu konuşulacak |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
-
-**24 Aralık sürümü**, simülasyonda engelin tamamı öğretilmişken, 4×4 m sahada kusursuz tamamlama:
-
-| Durum | Başarı |
-|---|---|
-| Önceki sürüm | %40 |
-| Haritasız | %80 |
-| Haritalı (kutular, engel uçları ve alan kayıtlı) | **%98** |
-| Haritalı ama enkoder ve jiroskop yok | %7 |
-
-**2 Aralık sürümünün** daha ayrıntılı simülasyonu (engelde yeşil şerit ve sarı silindirlerle):
-
-Simülasyonda, hiç ayar yapılmamış 500'er sahada kusursuz tamamlama (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok):
-
-| Saha | Engelsiz | 1 m engel | 1 m engel, silindirsiz | 2 m engel |
-|---|---|---|---|---|
-| 4×4 m | %99 | **%97** | %83 | %73 |
-| 3×3 m | %99 | **%61** | | |
-
-3×3 m'de başarıyı belirleyen şey, alanın ön kenarının önündeki boşluk: 25 cm'den azsa robot kutuyla fiziken sığmıyor (bkz. [8. aşama](#8-huskylensi-eğitin)). Rastgele anlarda 550 uzaktan durdurmanın 550'si başarılı. Ayrıntılar ve sınırları: [Ek E](#ek-e-simülasyon-sonuçları).
 
 **Hocaya sorulacak:** önceden haritalama serbest mi, süreye dahil mi, robot sabit bir noktadan başlayabilir mi. Engelin ölçüsü ve yüksekliği.
 
@@ -165,7 +147,7 @@ Daha önce hiç Arduino kullanmadıysanız buradan başlayın. **Sırayı bozmay
 | [11](#11-görev-denemeleri) | Görev denemeleri | Evet |
 | [12](#12-gösterim-günü) | Gösterim günü | Evet |
 
-Kurallar, malzemeler, pin özeti, ayarlar, simülasyon sonuçları ve riskler sayfanın sonundaki [eklerde](#ek-a-görev-kuralları).
+Kurallar, malzemeler, pin özeti, ayarlar ve riskler sayfanın sonundaki [eklerde](#ek-a-görev-kuralları).
 
 ---
 
@@ -479,12 +461,14 @@ Resim 7.3'teki ile aynı. **LM2596'nın 5.0 V olduğunu bir daha ölçün**, son
 
 ## 8. HuskyLens'i eğitin
 
+> **Dikkat (26 Aralık):** bu bölüm, şu anki kodun **beklediği** düzeni anlatıyor, robotta öğretilmiş olanı değil. Robotta yalnız **ID1 kutular** ve **ID2 engel** öğretildi. Kart, farklı renkli kutu ve silindirler öğretilmedi. Bu bölüm yeni kodla birlikte yeniden yazılacak.
+
 Önce kartı, kullanacaksanız şeridi ve silindirleri hazırlayın:
 
 ![Alan ve engel](gorseller/10-alan-ve-engel.png)
 
 - **Mavi kart (zorunlu):** alanın bandı da sınır gibi siyah olduğu için robot ikisini karttan ayırır, alanın yönünü ve ortasını da karttan ölçer. Kart **15 × 10 cm, düz, dik ve arka kenarın tam ortasında** olmalı.
-- **Kartı hangi kenara koyacağınızı siz seçersiniz. Kartın karşısındaki kenar "ön kenar" olur ve robot kutuları oraya dizer.** Ön kenarın önünde **en az 1 m boşluk** olsun, engele ve duvara bakmasın. Simülasyonda en çok bu belirledi başarıyı: arada 25 cm'den az boşluk kalınca robot, kutuyla birlikte (~37 cm) fiziken sığmıyor.
+- **Kartı hangi kenara koyacağınızı siz seçersiniz. Kartın karşısındaki kenar "ön kenar" olur ve robot kutuları oraya dizer.** Ön kenarın önünde **en az 1 m boşluk** olsun, engele ve duvara bakmasın: robot kutuyla birlikte dönebilmek için orada yer ister.
 - **Sarı silindirler (isteğe bağlı):** engelin uçlarını telefondan haritaya kaydettiyseniz gerekmez. Kullanacaksanız engelin iki ucuna birer tane. Çap ~8 cm, yükseklik 10 cm; sarı kâğıda sarılmış bir rulo ya da bardak olur. Silindir her yönden aynı göründüğü için kamera uçların yerini ölçer, robot engeli haritaya işler ve etrafından **planlı** geçer. Engelin rengi sarıya yakınsa başka bir renk seçin, kırmızı ve maviden uzak olsun.
 - **Engel (zorunlu):** engelin tamamını ya da üstüne yapıştırdığınız yeşil şeridi öğretebilirsiniz. Hangisini öğrettiyseniz telefonda **Ayar → Engel sınırı** ona uymalı: tamamı için 195, yalnız şerit için 125. Yanlış olursa robot uzaktaki engelden kaçıp kutuya gidemez.
 
@@ -721,7 +705,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 4. Telefondaki Test sekmesinin ekran görüntüsü, USB takılıysa Seri Monitör çıktısı
 5. Bağlantıların net bir fotoğrafı ve ölçtüğünüz voltajlar
 
-> Kodun son sürümü simülasyonla denendi, **görevin tamamı robotta henüz başarılmadı**. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve çıktıyı yazın.
+> **Görev robotta henüz hiç başarılmadı**, robot yeni gövdeyle baştan kuruluyor. İlk denemelerde sorun çıkması beklenen bir şey. Vazgeçmeyin, adımı ve çıktıyı yazın.
 
 ---
 
@@ -817,51 +801,13 @@ Robota özel değerler telefondaki **Ayar** sekmesindedir. Buradakiler seyrek de
 | `KESIF_ILERI_MM` | 700 | Saha küçükse azaltın |
 | `GOREV_SURESI_MS` | 600000 | Süre sınırı |
 
-## Ek E: Simülasyon sonuçları
+## Ek E: Bilinen riskler
 
-**Bu bölümdeki tablolar 2 Aralık sürümüne aittir.** O sürüm engelde yeşil şerit ve sarı silindirlerle, bilgisayarda sanal bir sahada çalıştırıldı: teker kayması, jiroskop ve kamera gürültüsü, kameranın nesneleri %6 kaçırması, eğik yüzeyden yankı vermeyen ultrasonik, rastgele robot, kutu ve engel yerleşimi. Kartın, ön kenarın önü en açık kenara konduğu varsayıldı. Sonuçlar, ayar yaparken **hiç kullanılmamış** 500'er sahadan:
-
-| Durum | Kusursuz (3 kutu kurallara uygun, çarpma ve sahadan çıkma yok) | Ortalama süre |
-|---|---|---|
-| 4×4 m, engelsiz | 495 / 500 | 1.8 dk |
-| 4×4 m, 1 m engel, sarı silindirli | **483 / 500** | 2.3 dk |
-| 4×4 m, 1 m engel, telefonla haritalanmış | 486 / 500 | 1.9 dk |
-| 4×4 m, 1 m engel, silindirsiz | 414 / 500 | 4.6 dk |
-| 4×4 m, 2 m engel | 367 / 500 | 4.1 dk |
-| 3×3 m, engelsiz | 493 / 500 | 1.6 dk |
-| 3×3 m, 1 m engel | **304 / 500** | 4.7 dk |
-| 3×3 m, 2 m engel | 33 / 500 | |
-
-**Bozulmuş koşullarda** (4×4 m, 1 m engel, 500 saha): kamera nesneleri %25 kaçırırsa 467, kalibrasyon ±%5 hatalıysa 451, ±%10 hatalıysa 414. Kalibrasyonu özenle yapmak önemli.
-
-**3×3 m'de** başarıyı en çok ön kenarın önündeki boşluk belirliyor: 35 cm'den azsa neredeyse hiç başaramıyor, 45 cm'den fazlaysa çoğunlukla başarıyor. Kartı buna göre koyun.
-
-**Mega'nın hız sınırı:** yol planlama bilgisayarda anında biter. Mega'da tek planlamanın tipik ~0.5 s, en fazla ~1 s süreceği tahmin ediliyor (bu sırada robot durur, DURDUR çalışır). 3×3 m'de görev başına toplam ~10 s eklenebilir.
-
-**Uzaktan durdurma:** görevin rastgele anlarında 550 kez DURDUR denendi, 550'sinde de robot durdu. Komut Mega'ya ulaştıktan sonra motorların kesilmesi en fazla 35 ms sürdü. WiFi gecikmesi ve tekerlerin kayması buna dahil değil; kamera cevap vermiyorsa ~0.1 s eklenebilir. Gerçek robotta ölçülmeli.
-
-**24 Aralık sürümü** ayrı ve daha basit bir simülasyonla denendi (4×4 m, 1 m engel, engelin tamamı öğretilmiş, silindirsiz, durum başına 100-200 deneme):
-
-| Durum | Kusursuz |
-|---|---|
-| Önceki sürüm | %40 |
-| Haritasız | %74-80 |
-| Haritalı, alan dahil | %98 |
-| Haritalı, enkoder yok | %95 |
-| Haritalı, jiroskop yok | %84 |
-| Haritalı, ikisi de yok | %7 |
-
-Aynı sürümde görevin rastgele anlarında basılan 192 DURDUR'un 192'si robotu durdurdu.
-
-**Zayıf nokta engel.** Sanal sahada ışık değişimi, parlama, çapraz duran kutu ve kutuya takılan çatal **yok**; kameranın nesneleri bazen kaçırması ve ultrasoniğin eğik yüzeyden yankı alamaması **var**. Gerçek başarı bundan düşük olabilir; bu sayılar bir garanti değil, kodun mantığının çalıştığının göstergesi.
-
-## Ek F: Bilinen riskler
-
-- **Görevin tamamı robotta henüz başarılmadı.** Son sürüm yalnız simülasyonda denendi.
-- **Engel ve dar saha** en zayıf nokta ([Ek E](#ek-e-simülasyon-sonuçları)).
+- **Görev robotta hiç başarılmadı.** Eski gövdedeki denemede robot sürekli döndü, kutuya yaklaşmadı.
+- **Engel ve dar saha** en zor kısım.
 - **Kayıtlı harita başlangıç noktasına bağlı.** Robot başka yerden ya da yanlış yöne bakarak başlarsa harita kayar.
 - **Mega'da yol planlama** bilgisayardakinden yavaş; gerçek süre ölçülmeli.
-- **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir. Bu durum simülasyonda yok.
+- **Döndürülmüş kutular:** kutu robota çapraz duruyorsa çatal ayaklara çarpabilir.
 - **Duvar dibindeki kutular** zor alınır.
 - **Kamera:** HuskyLens'in kartın enini ve boyunu ne kadar kararlı ölçtüğü gerçek kartla denenmeli; alan bulma buna dayanıyor.
 - **Işık ve renkler:** gösterim odasında yeniden eğitin, saha çevresinde kutularla aynı renkte eşya bırakmayın.

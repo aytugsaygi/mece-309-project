@@ -2,7 +2,7 @@
 //  AYAR KAYDI: telefondan değiştirilen ayarları EEPROM'da saklar
 // =====================================================================
 const int AYAR_ADRES = 256;            // harita kaydı 0. adreste, ondan sonra
-const uint16_t AYAR_IMZA = 0x3A00 + AYAR_SAYISI;   // ayar sayısı değişirse eski kayıt geçersiz olur
+const uint16_t AYAR_IMZA = 0x3B00 + AYAR_SAYISI;   // 0x3B: yeni gövde (R10), eski ayarlar geçersiz. Ayar sayısı değişirse de geçersiz olur
 
 uint8_t ayarSaglama(const int16_t *a) {
   const uint8_t *p = (const uint8_t *)a;
