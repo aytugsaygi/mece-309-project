@@ -18,6 +18,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--saha);outline-o
 .ana{background:var(--saha);border-color:var(--saha);color:#fff;font-size:17px;min-height:52px}.ana:hover{background:var(--saha2)}.ana:active{background:#103823}
 .sari{background:var(--sari);border-color:#d9a300}.sari:hover{border-color:#a87e00}.sari:active{background:#d9a300}
 button.i{flex:none;min-height:0;width:26px;height:26px;padding:0;border-radius:50%;font:italic 700 14px/1 Georgia,serif;color:var(--saha);border-color:#9fb5a8;background:#fff}
+button.i.acik_{background:var(--saha);color:#fff;border-color:var(--saha)}
 /* ---------- üst bant ---------- */
 #ust{position:sticky;top:0;z-index:20;height:var(--ust);display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--cizgi)}
 .marka{display:flex;align-items:center;gap:10px;flex:none}.marka svg{display:block}
@@ -35,7 +36,7 @@ button.i{flex:none;min-height:0;width:26px;height:26px;padding:0;border-radius:5
 #dur{display:block;width:100%;min-width:176px;min-height:44px;border:0;border-radius:5px;background:var(--kirmizi);color:#fff;font:800 22px/1 var(--yazi);letter-spacing:.06em}
 #dur:hover{background:#b0241c}#dur:active{background:#8e1c15}
 /* ---------- ana ekran ---------- */
-main{padding:16px 20px 20px;max-width:1600px;margin:auto;display:grid;gap:16px;
+main{padding:16px 20px 12px;max-width:1820px;margin:auto;display:grid;gap:16px;
 grid-template-columns:minmax(0,1.55fr) minmax(310px,.9fr) minmax(280px,.85fr);
 grid-template-areas:"kam gorev gun" "kam surus gun" "sen surus gun";align-items:start}
 #kKam{grid-area:kam}#kGorev{grid-area:gorev}#kSurus{grid-area:surus}#kSen{grid-area:sen}#kGun{grid-area:gun;position:sticky;top:calc(var(--ust) + 16px)}
@@ -45,7 +46,7 @@ p.not{margin:8px 0 0;color:var(--soluk);font-size:13.5px}
 /* kamera vizörü */
 .vizor{background:var(--vizor);border-color:var(--vizor);color:#e4ebe7}.vizor .bas h2{color:#fff}
 .vizor button.i{background:transparent;color:var(--sari);border-color:#5b6a65}.vizor p.not{color:#9fb0aa}
-canvas#kam{display:block;width:100%;height:auto;border-radius:4px;background:#121816}
+canvas#kam{display:block;width:auto;height:auto;max-width:100%;max-height:max(240px,calc(100vh - var(--ust) - 420px));margin:0 auto;border-radius:4px;background:#121816}
 /* görev */
 #gorY{margin:0 0 10px;color:var(--soluk)}
 .cipler{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
@@ -65,10 +66,10 @@ canvas#kam{display:block;width:100%;height:auto;border-radius:4px;background:#12
 input[type=range]{flex:1;width:100%;accent-color:var(--saha);height:28px;cursor:pointer}
 #hizY{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}
 /* sensörler */
-.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-.kut{border:1px solid var(--cizgi);border-radius:6px;padding:7px 9px 8px;background:#fff;min-width:0}
+.izgara{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kut{border:1px solid var(--cizgi);border-radius:6px;padding:5px 9px 6px;background:#fff;min-width:0}
 .kut small{display:block;color:var(--soluk);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kut b{display:block;font-size:21px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kut b{display:block;font-size:19px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kut .alt{display:block;color:var(--soluk);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kut.bant{background:var(--sari);border-color:#d9a300}.kut.bant small,.kut.bant .alt{color:#3d3200}.kut.yok b{color:var(--soluk);font-size:16px}
 .olcek{display:block;height:5px;border-radius:3px;background:#e4e8e3;margin-top:5px;overflow:hidden}.olcek i{display:block;height:100%;background:var(--saha)}.kut.bant .olcek i{background:var(--murekkep)}
@@ -90,11 +91,11 @@ input[type=range]{flex:1;width:100%;accent-color:var(--saha);height:28px;cursor:
 .deg span{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.deg button{min-height:40px;padding:0;font-size:22px}
 .olc{display:flex;gap:8px;margin-top:8px}.olc input{flex:1;min-width:0;font:inherit;padding:0 10px;min-height:42px;border:1px solid var(--cizgi);border-radius:6px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
 .ac_{display:flex;border:1px solid var(--cizgi);border-radius:6px;overflow:hidden;margin-top:8px;background:#fff}.ac_ button{flex:1;border:0;border-radius:0;min-height:38px;background:transparent;color:var(--soluk)}.ac_ button[aria-pressed=true]{background:var(--murekkep);color:#fff}
-#balon{position:fixed;z-index:30;max-width:320px;background:var(--murekkep);color:#fff;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#balon{position:fixed;z-index:30;max-width:320px;cursor:pointer;background:var(--murekkep);color:#fff;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #bil{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(var(--alt) + 18px);max-width:min(480px,calc(100vw - 28px));background:var(--murekkep);color:#fff;padding:12px 16px;border-radius:6px;display:none}
 .gizli{display:none!important}
 /* ---------- orta genişlik ---------- */
-@media(max-width:1180px){main{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);grid-template-areas:"kam gorev" "kam surus" "sen surus" "gun gun"}#kGun{position:static}#gun{height:300px}
+@media(max-width:1180px){canvas#kam{width:100%;max-height:none}main{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);grid-template-areas:"kam gorev" "kam surus" "sen surus" "gun gun"}#kGun{position:static}#gun{height:300px}
 .ustDgm button{min-width:0}#dur{min-width:140px}.marka b{display:none}}
 /* ---------- telefon ---------- */
 @media(max-width:760px){:root{--ust:58px;--alt:calc(80px + env(safe-area-inset-bottom))}
@@ -103,7 +104,7 @@ input[type=range]{flex:1;width:100%;accent-color:var(--saha);height:28px;cursor:
 #kontrol{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--cizgi);padding:8px 10px env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr 1.7fr 1fr;gap:8px}
 .ustDgm{display:contents}.ustDgm button:first-child{order:1}.durS{order:2}.ustDgm button:last-child{order:3}
 .ustDgm button{min-height:60px;min-width:0}.durS{min-width:0}.durS .serit{flex:1}.durS .i{display:none}#dur{min-width:0;min-height:50px;font-size:21px}
-main{display:block;padding:12px 12px calc(var(--alt) + 16px)}.kart{margin-bottom:12px}
+main{display:block;padding:12px 12px calc(var(--alt) + 16px)}.kart{margin-bottom:12px}.izgara{grid-template-columns:repeat(3,minmax(0,1fr))}
 #gun{height:46vh}.cekmece,.cekmece.genis{left:0;width:auto;border-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -171,8 +172,8 @@ var $=function(i){return document.getElementById(i)},ileri=0,donus=0,mesgul=fals
 var AD=['Bekliyor','Kutu arıyor','Kutuya gidiyor','Kutuyu alıyor','Alana gidiyor','Kutuyu bırakıyor','Görev bitti'];
 var BILGI={
 kam:"HuskyLens Arduino'ya görüntü göndermez; yalnız gördüğü nesnelerin numarasını, yerini ve boyunu gönderir. Burada o nesneler kameradaki yerlerinde çerçeve olarak çizilir. Yanındaki cm, kameraya tahmini uzaklık: Testler'deki \"Kutu mesafesi\" ayarlandıysa doğrudur. Sarı kesikli çizgi çatalın ortası.",
-surus:"Robotu elle sürmek için. Bırakınca robot durur. Görev sürerken sürmeye başlarsan görev duraklar ve kontrol sana geçer. Bilgisayarda klavyenin ok tuşları da sürer, boşluk tuşu DURDUR'dur.",
-mod:"Joystick: daireye bas, gitmek istediğin yöne kaydır. Ok tuşları: basılı tuttuğun sürece o yöne gider.",
+surus:"Robotu elle sürmek için. Bırakınca robot durur. Görev sürerken sürmeye başlarsan görev duraklar ve kontrol sana geçer. Bilgisayarda W A S D ya da ok tuşları da sürer (W ileri, S geri, A sola, D sağa), boşluk tuşu DURDUR'dur.",
+mod:"Joystick: daireye bas, gitmek istediğin yöne kaydır. Ok tuşları: basılı tuttuğun sürece o yöne gider; bilgisayarda klavyedeki W A S D ya da ok tuşlarıyla da sürersin, ekrandaki tuşlar da yanar.",
 hiz:"Elle sürüşte en yüksek hız. Görevdeki hızlar Ayarlar'da.",
 Y:"Çatalı üst açıya kaldırır (Ayarlar → Çatalın üst açısı).",A:"Çatalı alt açıya indirir (Ayarlar → Çatalın alt açısı).",
 sensor:"Çizgi: \"Bant\" görünce kutu sarıya döner; küçük yazı sensörün okuması ve açılışta ölçülen zemin değeri. Robotu açarken çizgi sensörleri bandın üstünde olmamalı. Ultrasonik: önündeki cismin uzaklığı, çubuk 1 m'den yakınlaştıkça dolar (\"boş\": 1 m içinde bir şey yok). Enkoder: teker dönünce artan sayaç. Yön: robotun açısı (sola dönünce artar). Konum: görev başlangıcına göre robotun yeri.",
@@ -246,13 +247,13 @@ function yaz(m){var b=$('bil');b.textContent=m;b.style.display='block';clearTime
 function saat(){var d=new Date();return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
 function telGunluk(m){var t=Date.now();gunluk['t'+t+Math.random()]={n:t,s:saat(),m:m,tel:1};gunCiz()}
 /* bilgi balonu */
-var balon=$('balon'),balonSahibi=null,fareVar=matchMedia('(hover:hover)').matches;
-function balonAc(b){var r=b.getBoundingClientRect();balon.textContent=BILGI[b.dataset.i]||b.dataset.t||'';balon.style.display='block';var w=balon.offsetWidth,h=balon.offsetHeight,x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.top-h-8;if(y<8)y=r.bottom+8;balon.style.left=x+'px';balon.style.top=y+'px';balonSahibi=b}
-function balonKapat(){balon.style.display='none';balonSahibi=null}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.i');if(b){e.stopPropagation();if(balonSahibi===b&&!fareVar)balonKapat();else balonAc(b);return}if(!balon.contains(e.target))balonKapat()},true);
-document.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('button.i');if(b&&fareVar)balonAc(b)});
-document.addEventListener('mouseout',function(e){var b=e.target.closest&&e.target.closest('button.i');if(b&&fareVar)balonKapat()});
-document.addEventListener('scroll',balonKapat,true);
+var balon=$('balon'),balonSahibi=null;
+function balonAc(b){if(balonSahibi&&balonSahibi!==b)balonSahibi.classList.remove('acik_');b.classList.add('acik_');var r=b.getBoundingClientRect();balon.textContent=BILGI[b.dataset.i]||b.dataset.t||'';balon.style.display='block';var w=balon.offsetWidth,h=balon.offsetHeight,x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.top-h-8;if(y<8)y=r.bottom+8;balon.style.left=x+'px';balon.style.top=y+'px';balonSahibi=b}
+function balonKapat(){if(balonSahibi)balonSahibi.classList.remove('acik_');balon.style.display='none';balonSahibi=null}
+/* bas-çek: i'ye basınca açılır, aynı i'ye ya da balona basınca kapanır */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.i');if(b){e.stopPropagation();e.preventDefault();if(balonSahibi===b)balonKapat();else balonAc(b);return}if(balon.contains(e.target))balonKapat()},true);
+function balonIzle(){if(!balonSahibi)return;var r=balonSahibi.getBoundingClientRect();if(!r.width){balonKapat();return}balonAc(balonSahibi)}
+document.addEventListener('scroll',balonIzle,true);addEventListener('resize',balonIzle);
 /* çekmeceler */
 function cekmece(id){document.querySelectorAll('.cekmece').forEach(function(c){var ac=c.id===id&&!c.classList.contains('acik');c.classList.toggle('acik',ac)});
 document.querySelectorAll('[data-c]').forEach(function(b){b.setAttribute('aria-expanded',$(b.dataset.c).classList.contains('acik'))});balonKapat()}
@@ -289,9 +290,12 @@ b.addEventListener('pointerdown',function(e){e.preventDefault();b.setPointerCapt
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){b.addEventListener(n,function(){ok[o]=0;b.classList.remove('bas_');okHesap()})})});
 document.querySelectorAll('#mod button').forEach(function(b){b.onclick=function(){var m=b.dataset.m;document.querySelectorAll('#mod button').forEach(function(c){c.setAttribute('aria-pressed',c===b)});$('pad').className=m=='0'?'':'gizli';$('oklar').className=m=='1'?'':'gizli';birak()}});
 document.addEventListener('visibilitychange',function(){if(document.hidden)birak()});
-var tus={};function klavye(){if(basili!==null)return;ileri=Math.round(((tus.ArrowUp?1:0)-(tus.ArrowDown?1:0))*100*k());donus=Math.round(((tus.ArrowRight?1:0)-(tus.ArrowLeft?1:0))*70*k())}
-addEventListener('keydown',function(e){if(e.target.tagName=='INPUT')return;if(e.code=='Space'){e.preventDefault();durdur()}else if(e.key=='Escape'){cekmece(null)}else if(/^Arrow/.test(e.key)){e.preventDefault();tus[e.key]=1;klavye()}});
-addEventListener('keyup',function(e){if(/^Arrow/.test(e.key)){tus[e.key]=0;klavye()}});addEventListener('blur',function(){tus={};birak()});
+/* klavye: W A S D ya da ok tuşları sürer, boşluk DURDUR, Esc kapatır */
+var TUS={KeyW:'i',ArrowUp:'i',KeyS:'g',ArrowDown:'g',KeyA:'s',ArrowLeft:'s',KeyD:'r',ArrowRight:'r'};
+function okIsik(o,v){var b=document.querySelector('#oklar [data-o="'+o+'"]');if(b)b.classList.toggle('bas_',!!v)}
+addEventListener('keydown',function(e){if(e.target.tagName=='INPUT')return;if(e.code=='Space'){e.preventDefault();durdur();return}if(e.key=='Escape'){if(balonSahibi)balonKapat();else cekmece(null);return}
+var o=TUS[e.code];if(!o||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.repeat||basili!==null)return;ok[o]=1;okIsik(o,1);okHesap()});
+addEventListener('keyup',function(e){var o=TUS[e.code];if(!o)return;ok[o]=0;okIsik(o,0);if(basili===null)okHesap()});addEventListener('blur',birak);
 /* kamera vizörü */
 function ad(id){var r=A[21]==1;if(id==A[22])return r?'Kutu':'Kutu A';if(!r&&id==A[23])return'Kutu B';if(!r&&id==A[24])return'Kutu C';if(!r&&id==A[25])return'Kolon D';if(!r&&id==A[26])return'Kolon E';if(id==A[27])return r?'Engel':'Engel F';return'ID '+id}
 function renk(id){if(id==A[22]||id==A[23]||id==A[24])return'#ff5a4b';if(id==A[25]||id==A[26])return'#46c98a';if(id==A[27])return'#f2b705';return'#a5b1ad'}

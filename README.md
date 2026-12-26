@@ -47,7 +47,7 @@ Her şey tek ekranda. Laptopta üç sütun, telefonda alt alta:
 | **Testler** (üstteki düğme) | Sağdan açılan panel: hareket testleri ve ölçerek ayarlama |
 | **Ayarlar** (üstteki düğme) | Sağdan açılan panel: robotun bütün ayarları, −/+ ve kaydırma çubuğu |
 
-Testler ve Ayarlar panelleri açıkken laptopta kamera ve sensörler solda görünmeye devam eder. Her düğmenin ve ayarın yanındaki **i** ne işe yaradığını anlatır. **DURDUR** hep görünür: laptopta sağ üstte, telefonda altta. Laptopta boşluk tuşu da DURDUR'dur.
+Testler ve Ayarlar panelleri açıkken laptopta kamera ve sensörler solda görünmeye devam eder. Her düğmenin ve ayarın yanındaki **i** ne işe yaradığını anlatır. **DURDUR** hep görünür: laptopta sağ üstte, telefonda altta. Laptopta **W A S D** ya da ok tuşları robotu sürer, **boşluk** tuşu DURDUR'dur, **Esc** açık paneli kapatır. **i**'ye basınca açıklama açılır, bir daha basınca kapanır.
 
 | Hata | Çözüm |
 |---|---|
@@ -511,7 +511,7 @@ Hepsi telefondan yapılır, kodu yeniden yüklemek gerekmez. Robotu düz zemine 
 4. **Chrome**'da **http://192.168.4.1** açın (başında `http` olsun). Chrome "yerel ağdaki cihazlara bağlanmak istiyor" diye sorarsa **İzin Ver** deyin. Sormadıysa ve sayfa açılmıyorsa: **Ayarlar → Gizlilik ve Güvenlik → Yerel Ağ → Chrome**'u açın. Yine olmazsa hücresel veriyi kapatın.
 5. **Ayarlar → Ekran ve Parlaklık → Otomatik Kilit → Hiçbir Zaman** yapın. Ekran kilitlenirse DURDUR'a basamazsınız.
 
-**Sürüş:** Sürüş panelinde **Joystick** ya da **Ok tuşları**'nı seçin. Joystick'te parmağınızı daireye koyup kaydırın; ok tuşlarında basılı tuttuğunuz sürece gider. **Hız** çubuğu en yüksek hızı belirler. Bırakınca robot durur. Bilgisayarda klavyenin ok tuşları sürer, **boşluk tuşu** DURDUR'dur.
+**Sürüş:** Sürüş panelinde **Joystick** ya da **Ok tuşları**'nı seçin. Joystick'te parmağınızı daireye koyup kaydırın; ok tuşlarında basılı tuttuğunuz sürece gider. **Hız** çubuğu en yüksek hızı belirler. Bırakınca robot durur. Bilgisayarda klavyedeki **W A S D** ya da ok tuşları sürer (W ileri, S geri, A sola, D sağa; ekrandaki ok tuşları da yanar), **boşluk tuşu** DURDUR'dur.
 
 ### Görev sırasında kontrol
 
