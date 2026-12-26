@@ -31,7 +31,7 @@ unsigned long sonTelefonMs = 0, sonHatMs = 0, sonMegaMs = 0;
 IPAddress surucu;
 
 String bilgiT = "", bilgiS = "", bilgiB = "";
-const uint8_t AYAR_SATIR = 7;            // 39 ayar, satırda 6
+const uint8_t AYAR_SATIR = 7;            // 37 ayar, satırda 6
 String bilgiA[AYAR_SATIR];
 const uint8_t GUNLUK_SATIR = 30;         // telefona son 30 günlük satırı
 String gunluk[GUNLUK_SATIR];

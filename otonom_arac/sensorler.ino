@@ -90,29 +90,35 @@ int usOlc(uint8_t trig, uint8_t echo) {
 void usGuncelle() {
   if (millis() - usSonOlcumMs < 30) return;
   usSonOlcumMs = millis();
-  if (usSiradakiSol) usSolCm = usOlc(PIN_US_SOL_TRIG, PIN_US_SOL_ECHO);
-  else               usSagCm = usOlc(PIN_US_SAG_TRIG, PIN_US_SAG_ECHO);
+  if (usSiradakiSol) { usSolCm = usOlc(PIN_US_SOL_TRIG, PIN_US_SOL_ECHO); usSolMs = millis(); }
+  else               { usSagCm = usOlc(PIN_US_SAG_TRIG, PIN_US_SAG_ECHO); usSagMs = millis(); }
   usSiradakiSol = !usSiradakiSol;
 }
 
 // Önümüzde engel var mı: ön ultrasoniklerden biri yakın ölçtü ya da kamera engeli (veya kolonu) yakında, yolda görüyor
 bool onumdeEngelVar() {
+  return onumdeEngel(true);
+}
+
+// usKullan = false: yalnız kamera (kutuya yaklaşırken ultrasonik kutunun kendisini görür)
+bool onumdeEngel(bool usKullan) {
   usGuncelle();
   int alt = tasinanKutu ? 14 : 2;        // kutu taşırken çok yakın yankı kutunun kendisi
   int sinir = AYAR(ENGEL_MESAFESI);
-  if ((usSolCm > alt && usSolCm < sinir) || (usSagCm > alt && usSagCm < sinir)) return true;
+  bool solTaze = millis() - usSolMs < 120, sagTaze = millis() - usSagMs < 120;   // dönmeden önceki ölçüm sayılmaz
+  if (usKullan && ((solTaze && usSolCm > alt && usSolCm < sinir) || (sagTaze && usSagCm > alt && usSagCm < sinir))) return true;
   if (millis() - sonKameraMs > 300) return false;
   for (uint8_t i = 0; i < nesneSayisi; i++) {
     const Nesne &n = nesneler[i];
     bool engel = n.id == AYAR(ID_ENGEL);
-    bool kolon = n.id == AYAR(ID_KOLON_D) || n.id == AYAR(ID_KOLON_E);
+    bool kolon = n.id == AYAR(ID_KOLON);
     if (!engel && !kolon) continue;
     if (abs(n.x - KAMERA_ORTA_X) > 110) continue;                  // yolumuzda değil
     if (AYAR(KAMERA_MODU) == 1) {                                  // renk: engelin alt kenarı görüntünün altına yakınsa yakın
       if (engel && n.y + n.h / 2 > 190) return true;
       continue;
     }
-    if (yukseklikMesafe(n, engel ? ETIKET_ENGEL_MM : ETIKET_KOLON_MM) < 450) return true;
+    if (dikeyMesafe(n, engel ? ETIKET_ENGEL_MM : ETIKET_KOLON_MM) < 450) return true;
   }
   return false;
 }

@@ -3,7 +3,7 @@
 //
 //  Görev: sahadaki 3 kutuyu kamerayla (HuskyLens) bul, forkliftle al,
 //  sahanın köşesindeki bırakma alanına bırak. Robot görev başında alanın
-//  A kenarının önüne, sahaya bakacak şekilde konur; alanın yerini oradan bilir.
+//  giriş kenarının önüne, sahaya bakacak şekilde konur; alanın yerini oradan bilir.
 //
 //  Dosyalar:
 //    ayarlar.h        ayarlar tablosu, pinler, sabitler
@@ -51,6 +51,7 @@ uint8_t kesifSira = 0;             // sıradaki keşif noktası
 int8_t taramaYonu = 1;             // +1 sola, -1 sağa
 unsigned long sonGorulmeMs = 0;
 int sonHataPx = 0;                 // hedef en son görüntünün neresindeydi (+ sağ)
+float sonKutuMesafe = 0;           // hedef en son ne kadar uzaktaydı (mm)
 
 // Uzun bir hareket telefondan her an kesilebilsin diye: kesme gelince program
 // nerede olursa olsun loop() başına döner (bkz. manuel.ino: kontroluAl)
@@ -86,6 +87,7 @@ bool arkaCizgiYoksay = false;      // alanın içinden geri çıkarken bantta du
 bool sonCizgiSol = false, sonCizgiSag = false;
 int usSolCm = 999, usSagCm = 999, usArkaCm = 999;
 unsigned long usSonOlcumMs = 0, usArkaMs = 0;
+unsigned long usSolMs = 0, usSagMs = 0;     // ön sensörlerin son ölçüm zamanı
 bool usSiradakiSol = true;
 
 // ---------------------------- Kamera ----------------------------------

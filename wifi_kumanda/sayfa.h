@@ -122,9 +122,9 @@ main{display:block;padding:12px 12px calc(var(--alt) + 16px)}.kart{margin-bottom
 
 <section class="kart" id="kGorev"><div class="bas"><h2>Görev</h2><button class="i" data-i="gorev" aria-label="Bilgi">i</button></div>
 <p id="gorY"></p><div class="cipler" id="cip"></div>
-<div id="g0"><div class="dgm"><button class="ana" data-k="G" data-sor="Robot alanın A kenarının önünde, sahaya bakıyor mu? Robot kendi başına yürüyecek.">Görevi başlat</button><button class="i" data-i="G" aria-label="Bilgi">i</button></div></div>
+<div id="g0"><div class="dgm"><button class="ana" data-k="G" data-sor="Robot alanın giriş kenarının önünde, sahaya bakıyor mu? Robot kendi başına yürüyecek.">Görevi başlat</button><button class="i" data-i="G" aria-label="Bilgi">i</button></div></div>
 <div id="g2" class="gizli"><div class="dgm"><button class="ana" data-k="R" data-sor="Robot kendi başına yürümeye devam edecek. Hazır mı?">Göreve devam et</button><button class="i" data-i="R" aria-label="Bilgi">i</button></div></div>
-<div class="iki"><div class="dgm"><button data-k="B" data-sor="Görev bitirilsin mi?">Görevi bitir</button><button class="i" data-i="B" aria-label="Bilgi">i</button></div><div class="dgm"><button data-k="Z" data-sor="Robot şu an başlangıç yerinde mi (A kenarının önü, sahaya bakarak)?">Konumu sıfırla</button><button class="i" data-i="Z" aria-label="Bilgi">i</button></div></div>
+<div class="iki"><div class="dgm"><button data-k="B" data-sor="Görev bitirilsin mi?">Görevi bitir</button><button class="i" data-i="B" aria-label="Bilgi">i</button></div><div class="dgm"><button data-k="Z" data-sor="Robot şu an başlangıç yerinde mi (alanın giriş kenarının önü, sahaya bakarak)?">Konumu sıfırla</button><button class="i" data-i="Z" aria-label="Bilgi">i</button></div></div>
 <div class="iki"><div class="dgm"><button data-k="T" id="tas">Çatal boş</button><button class="i" data-i="T" aria-label="Bilgi">i</button></div><div class="dgm"><button data-k="N">Bırakılan +1</button><button class="i" data-i="N" aria-label="Bilgi">i</button></div></div>
 </section>
 
@@ -178,10 +178,10 @@ hiz:"Elle sürüşte en yüksek hız. Görevdeki hızlar Ayarlar'da.",
 Y:"Çatalı üst açıya kaldırır (Ayarlar → Çatalın üst açısı).",A:"Çatalı alt açıya indirir (Ayarlar → Çatalın alt açısı).",
 sensor:"Çizgi: \"Bant\" görünce kutu sarıya döner; küçük yazı sensörün okuması ve açılışta ölçülen zemin değeri. Robotu açarken çizgi sensörleri bandın üstünde olmamalı. Ultrasonik: önündeki cismin uzaklığı, çubuk 1 m'den yakınlaştıkça dolar (\"boş\": 1 m içinde bir şey yok). Enkoder: teker dönünce artan sayaç. Yön: robotun açısı (sola dönünce artar). Konum: görev başlangıcına göre robotun yeri.",
 gorev:"Robot üç kutuyu bulup alır ve bırakma alanına bırakır. Alanın yerini görev başladığı noktaya göre bilir.",
-G:"Robotu alanın A kenarının önüne, sahaya bakacak şekilde koy ve bas (uzaklık: Ayarlar → Başlangıç mesafesi). Robot kendi başına çalışır, 10 dakika saymaya başlar.",
+G:"Robotu alanın giriş kenarının önüne, sahaya bakacak şekilde koy ve bas (uzaklık: Ayarlar → Başlangıç mesafesi). Robot kendi başına çalışır, 10 dakika saymaya başlar.",
 R:"DURDUR'dan sonra göreve kaldığı yerden devam eder: çatalda kutu varsa alana, yoksa kutu aramaya gider. Robotu elle sürdüysen konumunu takip etmeye devam etmiştir.",
 B:"Görevi bitirir. Robot bekler, kontrol sende kalır.",
-Z:"Robotu elle başlangıç yerine (A kenarının önü, sahaya bakarak) koyduysan bas: robot konumunu sıfırlar ve alanın yerini yeniden bilir.",
+Z:"Robotu elle başlangıç yerine (alanın giriş kenarının önü, sahaya bakarak) koyduysan bas: robot konumunu sıfırlar ve alanın yerini yeniden bilir.",
 T:"Çatalda kutu var mı bilgisini düzeltir. Kutuyu elle çatala koyduysan ya da çataldan aldıysan kullan.",
 N:"Alana elle bir kutu koyduysan bırakılan kutu sayısını bir artırır.",
 dur:"Robotu hemen durdurur. Görev sürüyorsa duraklar ve kontrol sana geçer; devam etmek için \"Göreve devam et\". Bilgisayarda boşluk tuşu.",
@@ -228,21 +228,19 @@ var AY=[['Çatal'],
 [22,'Kutu A\'nın ID\'si','HuskyLens\'te Kutu 1\'in etiketine verilen numara. Renk modunda kutunun renginin numarası.','',1,1,0,20],
 [23,'Kutu B\'nin ID\'si','Kutu 2\'nin etiketi. Renk modunda 0.','',1,1,0,20],
 [24,'Kutu C\'nin ID\'si','Kutu 3\'ün etiketi. Renk modunda 0.','',1,1,0,20],
-[25,'Kolon D\'nin ID\'si','Kolonun A kenarına bakan yüzündeki etiket. Yoksa 0.','',1,1,0,20],
-[26,'Kolon E\'nin ID\'si','Kolonun B kenarına bakan yüzündeki etiket. Yoksa 0.','',1,1,0,20],
-[27,'Engelin ID\'si','Engelin etiketi. Renk modunda engelin renginin numarası.','',1,1,0,20],
-[28,'Mesafe sabiti','Kameranın kutuya uzaklığı bundan hesaplanır. Testler\'deki "Kutu mesafesi" ile bulunur.','',1,5,20,2000],
-[29,'Çatalın ortası','Kutu çatalın tam önündeyken etiketin görüntüdeki yatay yeri. Testler\'deki "Çatalın ortası" ile bulunur.','px',1,1,60,260],
-[30,'Düz duran etiketin oranı','Kutu tam karşıdayken etiketin boyu/eni. Testler\'deki "Düz duran etiket" ile bulunur.','',1000,10,500,1300],
-[31,'Çapraz sınırı','Kutu bundan çok dönükse robot önce kutunun karşısına geçer.','°',1,1,3,45],
-[32,'Son yaklaşma mesafesi','Kamera kutuya bu kadar yaklaşınca robot durur, hizalanır ve çatalı sokar.','mm',1,10,150,800],
+[25,'Kolonun ID\'si (D)','Kolonun alana bakan yüzündeki etiketin numarası. Yoksa 0.','',1,1,0,20],
+[26,'Engelin ID\'si (F)','Engelin etiketi. Renk modunda engelin renginin numarası.','',1,1,0,20],
+[27,'Mesafe sabiti','Kameranın kutuya uzaklığı bundan hesaplanır. Testler\'deki "Kutu mesafesi" ile bulunur.','',1,5,20,2000],
+[28,'Çatalın ortası','Kutu çatalın tam önündeyken etiketin görüntüdeki yatay yeri. Testler\'deki "Çatalın ortası" ile bulunur.','px',1,1,60,260],
+[29,'Düz duran etiketin oranı','Kutu tam karşıdayken etiketin boyu/eni. Testler\'deki "Düz duran etiket" ile bulunur.','',1000,10,500,1300],
+[30,'Çapraz sınırı','Kutu bundan çok dönükse robot önce kutunun karşısına geçer.','°',1,1,3,45],
+[31,'Son yaklaşma mesafesi','Kamera kutuya bu kadar yaklaşınca robot durur, hizalanır ve çatalı sokar.','mm',1,10,150,800],
 ['Saha ve bırakma alanı'],
-[33,'Başlangıç mesafesi','Görev başında robotun teker ekseni ile alanın A kenarındaki bant arası. Robotu her denemede aynı yere koy.','mm',1,10,0,1500],
-[34,'Alanın derinliği','Bırakma alanının A kenarından içeri derinliği. Okulda ölç.','mm',1,10,300,1500],
-[35,'Alanın genişliği','Bırakma alanının A kenarı boyunca genişliği. Okulda ölç.','mm',1,10,300,1500],
-[36,'Kolon nerede','Görev başında robot sahaya bakarken kolon ve saha robotun solunda mı sağında mı?','',1,1,0,1,['Solda','Sağda']],
-[37,'Kolonun eni','Kolonun bir yüzünün eni. Robot kolon etiketini görünce konumunu buna göre düzeltir.','mm',1,10,50,1000],
-[38,'Bırakma kayması','Kutular alanın ortasından kolonun ters tarafına bu kadar kayık bırakılır, robot kolona çarpmasın.','mm',1,10,0,500]];
+[32,'Başlangıç mesafesi','Görev başında robotun teker ekseni ile alanın giriş bandı arası. Robotu her denemede aynı yere koy.','mm',1,10,0,1500],
+[33,'Alanın derinliği','Bırakma alanının giriş bandından kolona kadar derinliği. Okulda ölç.','mm',1,10,300,1500],
+[34,'Alanın genişliği','Bırakma alanının giriş kenarı boyunca genişliği. Okulda ölç.','mm',1,10,300,1500],
+[35,'Saha nerede','Görev başında robot sahaya bakarken saha robotun solunda mı sağında mı? Kolon robotun arkasında, alanın gerisinde kalır.','',1,1,0,1,['Solda','Sağda']],
+[36,'Bırakma kayması','Kutuların bırakıldığı çizgi alanın ortasından saha tarafına bu kadar kayık. Normalde 0.','mm',1,10,0,500]];
 function yaz(m){var b=$('bil');b.textContent=m;b.style.display='block';clearTimeout(b.z);b.z=setTimeout(function(){b.style.display='none'},4500)}
 function saat(){var d=new Date();return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2)}
 function telGunluk(m){var t=Date.now();gunluk['t'+t+Math.random()]={n:t,s:saat(),m:m,tel:1};gunCiz()}
@@ -297,16 +295,16 @@ addEventListener('keydown',function(e){if(e.target.tagName=='INPUT')return;if(e.
 var o=TUS[e.code];if(!o||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();if(e.repeat||basili!==null)return;ok[o]=1;okIsik(o,1);okHesap()});
 addEventListener('keyup',function(e){var o=TUS[e.code];if(!o)return;ok[o]=0;okIsik(o,0);if(basili===null)okHesap()});addEventListener('blur',birak);
 /* kamera vizörü */
-function ad(id){var r=A[21]==1;if(id==A[22])return r?'Kutu':'Kutu A';if(!r&&id==A[23])return'Kutu B';if(!r&&id==A[24])return'Kutu C';if(!r&&id==A[25])return'Kolon D';if(!r&&id==A[26])return'Kolon E';if(id==A[27])return r?'Engel':'Engel F';return'ID '+id}
-function renk(id){if(id==A[22]||id==A[23]||id==A[24])return'#ff5a4b';if(id==A[25]||id==A[26])return'#46c98a';if(id==A[27])return'#f2b705';return'#a5b1ad'}
-function boy(id){return id==A[25]||id==A[26]?150:id==A[27]?70:60}
+function ad(id){var r=A[21]==1;if(id==A[22])return r?'Kutu':'Kutu A';if(!r&&id==A[23])return'Kutu B';if(!r&&id==A[24])return'Kutu C';if(!r&&id==A[25])return'Kolon D';if(id==A[26])return r?'Engel':'Engel F';return'ID '+id}
+function renk(id){if(id==A[22]||id==A[23]||id==A[24])return'#ff5a4b';if(id==A[25])return'#46c98a';if(id==A[26])return'#f2b705';return'#a5b1ad'}
+function boy(id){return id==A[25]?150:id==A[26]?70:60}
 function kamera(){var c=$('kam'),g=c.getContext('2d'),n=0,x,y;g.fillStyle='#121816';g.fillRect(0,0,640,480);g.strokeStyle='#212b28';g.lineWidth=1;
 for(x=80;x<640;x+=80){g.beginPath();g.moveTo(x,0);g.lineTo(x,480);g.stroke()}for(y=80;y<480;y+=80){g.beginPath();g.moveTo(0,y);g.lineTo(640,y);g.stroke()}
 g.strokeStyle='#5f6e69';g.lineWidth=3;[[0,0,1,1],[640,0,-1,1],[0,480,1,-1],[640,480,-1,-1]].forEach(function(q){g.beginPath();g.moveTo(q[0]+q[2]*34,q[1]+q[3]*10);g.lineTo(q[0]+q[2]*10,q[1]+q[3]*10);g.lineTo(q[0]+q[2]*10,q[1]+q[3]*34);g.stroke()});
-if(A[29]){g.setLineDash([12,10]);g.strokeStyle='#f2b705';g.lineWidth=2;g.beginPath();g.moveTo(A[29]*2,0);g.lineTo(A[29]*2,480);g.stroke();g.setLineDash([])}
+if(A[28]){g.setLineDash([12,10]);g.strokeStyle='#f2b705';g.lineWidth=2;g.beginPath();g.moveTo(A[28]*2,0);g.lineTo(A[28]*2,480);g.stroke();g.setLineDash([])}
 var sayi=B[1]||0,dolu=[];if(canli&&(T[5]&8))for(var i=0;i<sayi;i++){var o=B.slice(2+i*5,7+i*5);if(o.length<5)break;n++;var r=renk(o[0]),sol=(o[1]-o[3]/2)*2,ust=(o[2]-o[4]/2)*2;
 g.strokeStyle=r;g.lineWidth=5;g.strokeRect(sol,ust,o[3]*2,o[4]*2);
-var cm=A[28]&&o[3]?Math.round(A[28]*100*(boy(o[0])/60)/o[3]/10):0,yazi=ad(o[0])+(cm?'  ~'+cm+' cm':'');g.font='700 21px Bahnschrift,"DIN Alternate",system-ui,sans-serif';var tw=g.measureText(yazi).width,alt_=ust+o[4]*2+26;x=Math.min(Math.max(6,sol),634-tw);y=ust-12;
+var cm=A[27]&&o[3]?Math.round(A[27]*100*(boy(o[0])/60)/o[3]/10):0,yazi=ad(o[0])+(cm?'  ~'+cm+' cm':'');g.font='700 21px Bahnschrift,"DIN Alternate",system-ui,sans-serif';var tw=g.measureText(yazi).width,alt_=ust+o[4]*2+26;x=Math.min(Math.max(6,sol),634-tw);y=ust-12;
 var carp=function(){return dolu.some(function(q){return x<q[0]+q[2]+8&&q[0]<x+tw+8&&Math.abs(q[1]-y)<28})};for(var t=0;t<6&&(y<26||carp());t++)y=y<26?alt_:y-28;if(y<26)y=alt_;dolu.push([x,y,tw]);
 g.fillStyle='rgba(18,24,22,.85)';g.fillRect(x-5,y-21,tw+10,28);g.fillStyle=r;g.fillText(yazi,x,y)}
 if(!canli||!(T[5]&8)){g.fillStyle='#7f8f89';g.font='600 24px Bahnschrift,system-ui,sans-serif';g.textAlign='center';g.fillText(!canli?'Robot bağlı değil':'Kamera cevap vermiyor',320,248);g.textAlign='left'}
@@ -359,8 +357,8 @@ $('b1').onclick=function(){var q=oran('o1',500,250,1000);if(!q)return;if(T[5]&2)
 $('b2').onclick=function(){var q=oran('o2',360,180,720);if(!q)return;if(T[5]&1)ayarla(17,A[17]*q);else ayarla(13,A[13]/q);yaz('Düzeltildi. Bir daha dene: tam tur dönmeli.')};
 $('ceB').onclick=function(){var f=[1,3].concat(S[5]>=0?[5]:[]).map(function(q){return Math.abs(S[q]-S[q+1])}),e=Math.min.apply(0,f);if(!(e>=40))return yaz('Sensörlerden biri bandı görmüyor (en küçük fark '+e+'). Bandın üstüne getir ya da sensörü yere yaklaştır.');ayarla(19,e/2);yaz('Çizgi eşiği '+Math.round(e/2)+' yapıldı.')};
 function enBuyukKutu(){var en=null,sayi=B[1]||0;for(var i=0;i<sayi;i++){var o=B.slice(2+i*5,7+i*5);if((o[0]==A[22]||o[0]==A[23]||o[0]==A[24])&&(!en||o[3]>en[3]))en=o}return en}
-$('q1').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');ayarla(28,o[3]*5);yaz('Mesafe sabiti '+o[3]*5+' yapıldı.')};
-$('q2').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');ayarla(29,o[1]);yaz('Çatalın ortası '+o[1]+' piksel yapıldı.')};
-$('q3').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');if(A[21]==1)return yaz('Bu ayar etiket modunda kullanılır.');ayarla(30,o[4]/o[3]*1000);yaz('Düz duran etiket oranı ayarlandı.')};
+$('q1').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');ayarla(27,o[3]*5);yaz('Mesafe sabiti '+o[3]*5+' yapıldı.')};
+$('q2').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');ayarla(28,o[1]);yaz('Çatalın ortası '+o[1]+' piksel yapıldı.')};
+$('q3').onclick=function(){var o=enBuyukKutu();if(!o)return yaz('Kamera kutuyu görmüyor.');if(A[21]==1)return yaz('Bu ayar etiket modunda kullanılır.');ayarla(29,o[4]/o[3]*1000);yaz('Düz duran etiket oranı ayarlandı.')};
 kamera();sensor();
 </script></body></html>)HTML";

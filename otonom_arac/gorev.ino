@@ -3,15 +3,18 @@
 //    KUTU_ARA  : yavaşça dönerek bak; görünmezse sıradaki keşif noktasına git
 //    KUTUYA_GIT: kutuyu görüntünün ortasında tutarak yaklaş
 //    KUTU_AL   : kutu çaprazsa karşısına geç, hizalan, çatalı sok, kaldır, kontrol et
-//    ALANA_GIT : A kenarının önüne git, alana dön, banda kadar git ve hizalan
+//    ALANA_GIT : alanın giriş kenarının önüne git, kolon etiketiyle konumu düzelt, alana dön,
+//                banda kadar git ve hizalan
 //    BIRAK     : kutuyu sıradaki yere bırak, geri çık
 //
 //  Konum çerçevesi: görev başında robotun durduğu yer (0, 0), baktığı yön 0.
-//  x ileri (sahaya doğru), y sola. A kenarının bandı x = -BASLANGIC_MESAFESI çizgisinde,
-//  alan bu çizginin arkasında. Kolon, alanın A kenarı ile B kenarının birleştiği köşede.
+//  x ileri (sahaya doğru), y sola. Alanın giriş bandı x = -BASLANGIC_MESAFESI çizgisinde,
+//  alan bu çizginin arkasında. Kolon alanın arkasında (sahanın dışında, alana bitişik); etiketi (D)
+//  kolonun alana bakan yüzünün ortasında, girişe bakar. Saha robotun bir yanında (SAHA_SAGDA),
+//  öbür yanda alanın altından geçen saha bandı var.
 // =====================================================================
 
-// Sahanın ve kolonun olduğu yan: sola +1, sağa -1
+// Sahanın olduğu yan: sola +1, sağa -1
 float sahaYani() {
   return AYAR(SAHA_SAGDA) ? -1.0 : 1.0;
 }
@@ -26,16 +29,10 @@ bool alandaMi(float x, float y, float pay) {
   return x < b + pay && x > b - AYAR(ALAN_DERINLIGI) - pay && fabs(y) < AYAR(ALAN_GENISLIGI) / 2.0 + pay;
 }
 
-// Kolon etiketinin yeri. d: true -> D (A kenarı yönüne bakar), false -> E (B kenarı yönüne bakar)
-void kolonEtiketYeri(bool d, float &x, float &y) {
-  float s = sahaYani(), c = AYAR(KOLON_ENI), g = AYAR(ALAN_GENISLIGI) / 2.0;
-  if (d) {
-    x = bantX() + c;
-    y = s * (g + c / 2);
-  } else {
-    x = bantX() + c / 2;
-    y = s * (g + c);
-  }
+// Kolon etiketinin yeri: kolon alanın tam arkasında, etiket kolonun alana bakan yüzünün ortasında
+void kolonEtiketYeri(float &x, float &y) {
+  x = bantX() - AYAR(ALAN_DERINLIGI);
+  y = 0;
 }
 
 bool sureDoldu() {
@@ -143,6 +140,12 @@ void kesfeGit() {
 void kutuyaGit() {
   Nesne n;
   if (!hedefiGor(n)) {
+    // Uzaktaki etiket okuma sınırında: bir an görünmeyebilir. Son görülen yöne biraz daha git, yaklaşınca görünür.
+    if (sonKutuMesafe > 800 && millis() - sonGorulmeMs < 1500) {
+      motorlar(AYAR(YAKLASMA_HIZI), AYAR(YAKLASMA_HIZI));
+      bekle(20);
+      return;
+    }
     dur();
     if (millis() - sonGorulmeMs > 1000) {
       taramaYonu = sonHataPx > 0 ? -1 : 1;   // kutu en son sağdaysa sağa dönerek ara
@@ -155,13 +158,14 @@ void kutuyaGit() {
   int hata = n.x - AYAR(CATAL_ORTASI_X);
   sonHataPx = hata;
   float d = mesafeMm(n, ETIKET_KUTU_MM);
+  sonKutuMesafe = d;
 
   if (cizgiVarMi()) {                  // kutular banda değmiyor: görülen bant saha sınırı
     cizgidenKac();
     durumDegistir(KUTU_ARA);
     return;
   }
-  if (d > AYAR(SON_YAKLASMA) + 150 && onumdeEngelVar()) {
+  if (d > AYAR(SON_YAKLASMA) + 150 && onumdeEngel(d > 800)) {
     engeldenKac();
     durumDegistir(KUTU_ARA);
     return;
@@ -219,8 +223,10 @@ bool kutuyuKaldir() {
   // Anahtar yoksa: biraz geri çekil. Kutu yerde kaldıysa uzaklaşmış görünür.
   git(-100, AYAR(YAKLASMA_HIZI), false, false, false);
   bekle(150);
-  if (icerdeD < 0 || !hedefiGor(n)) return true;
-  return mesafeMm(n, ETIKET_KUTU_MM) < icerdeD + 60;
+  if (!hedefiGor(n)) return true;                  // kutu görünmüyor: çatalda, kameranın altında
+  float sonra = mesafeMm(n, ETIKET_KUTU_MM);
+  if (icerdeD < 0) return sonra < AYAR(KUTU_ONDE) - AYAR(KAMERA_ONDE);   // yerde kaldıysa geri çekilince uzakta görünür
+  return sonra < icerdeD + 60;
 }
 
 // Düz ileri git: anahtar varsa basılana kadar, yoksa SON_ITIS kadar
@@ -256,10 +262,10 @@ bool kutununKarsisinaGec() {
     if (derece <= AYAR(CAPRAZ_SINIRI)) return true;
     if (olculenYon != 0) yon = olculenYon;       // iki yüz görünüyor: yön belli
     else if (yon == 0) yon = 1;                  // bilinmiyor: önce sola dene
-    else if (aci > oncekiAci) yon = -yon;        // kötüleşti: öbür tarafa
+    else if (aci > oncekiAci * 0.8) yon = -yon;  // yeterince düzelmedi: öbür tarafa
     oncekiAci = aci;
     float d = mesafeMm(n, ETIKET_KUTU_MM) + AYAR(KAMERA_ONDE) + 50;   // teker ekseninden kutunun ortasına
-    yanaGec(yon, d, aci);
+    yanaGec(yon, d, aci * 0.6);                  // ölçüm açıyı büyük gösteriyor: fazla kayıp kutuyu geçmesin
   }
   return true;
 }
@@ -269,10 +275,10 @@ void yanaGec(int8_t yon, float d, float aci) {
   odometriGuncelle();
   float t0 = odoTeta;
   yoneDon(t0 + yon * HALF_PI, AYAR(DONUS_HIZI));
-  git((int)(d * sin(aci)), AYAR(YAKLASMA_HIZI), true, true, false);
+  git((int)(d * sin(aci)), AYAR(YAKLASMA_HIZI), true, false, false);   // kısa yol: ultrasonik kutuyu engel sanmasın
   yoneDon(t0, AYAR(DONUS_HIZI));
   int ileri = (int)(d * (1 - cos(aci)));
-  if (ileri > 20) git(ileri, AYAR(YAKLASMA_HIZI), true, true, false);
+  if (ileri > 20) git(ileri, AYAR(YAKLASMA_HIZI), true, false, false);
   yoneDon(t0 - yon * aci, AYAR(DONUS_HIZI));
   bekle(150);
 }
@@ -300,19 +306,26 @@ bool ortala() {
 
 // ------------------------- ALANA_GIT ---------------------------------
 float birakmaYani() {
-  return -sahaYani() * AYAR(BIRAKMA_KAYMASI);   // kolonun ters tarafı
+  return sahaYani() * AYAR(BIRAKMA_KAYMASI);    // alanın altındaki banttan uzağa
 }
 
 void alanaGit() {
   float yb = birakmaYani();
-  // 1) A kenarının önündeki noktaya git (yolda kolon etiketi görünürse konum düzelir)
+  // 1) Alanın giriş kenarının önündeki noktaya git (yolda kolon etiketi görünürse konum düzelir)
   if (!noktayaGit(bantX() + 700, yb, false)) {
     gunluk(F("Alanin onune varilamadi, kolon araniyor"));
     kolonaBak();
     return;
   }
-  // 2) Alana dön, banda kadar dümdüz git
-  yoneDon(PI, AYAR(DONUS_HIZI));
+  // 2) Alana dön. Kolon etiketi görünüyorsa konum düzelir: yana kaymışsak bir kez daha alanın önüne geç
+  for (uint8_t i = 0; i < 2; i++) {
+    yoneDon(PI, AYAR(DONUS_HIZI));
+    if (!kolonaBakipDuzelt()) break;
+    if (fabs(odoY - yb) < 60 && fabs(odoX - (bantX() + 700)) < 150) break;
+    GUNLUK("Alanin onunde %d mm kaymis, duzeltiliyor", (int)(odoY - yb));
+    noktayaGit(bantX() + 700, yb, false);
+  }
+  // 3) Banda kadar dümdüz git
   float beklenen = 700 - AYAR(CIZGI_ONDE);
   if (!bandaGit(beklenen + 300)) {
     gunluk(F("Alanin bandi bulunamadi, kolon araniyor"));
@@ -320,7 +333,7 @@ void alanaGit() {
     kolonaBak();
     return;
   }
-  // 3) Banda dik hizalan: yön ve uzaklık burada kesinleşir
+  // 4) Banda dik hizalan: yön ve uzaklık burada kesinleşir
   if (cizgiyeHizalan()) odoTeta = PI;
   odoX = bantX() + AYAR(CIZGI_ONDE);
   durumDegistir(BIRAK);
@@ -372,6 +385,16 @@ bool kenaraGel(bool ileri, unsigned long sure) {
   return false;
 }
 
+// Dururken kolon etiketine bak: görünüyorsa konum her karede ona doğru düzelir (kolonlaDuzelt)
+bool kolonaBakipDuzelt() {
+  bool goruldu = false;
+  for (uint8_t i = 0; i < 12; i++) {
+    if (kameraGuncelle() && kolonGorunuyor()) goruldu = true;
+    bekle(50);
+  }
+  return goruldu;
+}
+
 // Kolon etiketlerini görmek için yavaşça dön (görülürse konum düzelir)
 void kolonaBak() {
   odometriGuncelle();
@@ -413,7 +436,7 @@ void birak() {
   birakilan++;
   GUNLUK("Kutu birakildi, alanda %d kutu", birakilan);
   arkaCizgiYoksay = true;              // geri çıkarken arka sensör bandı görecek
-  git(-(int)((ileri > 0 ? ileri : 0) + 250), AYAR(YAKLASMA_HIZI), false, false, false);
+  git(-(int)(bantX() + 650 - odoX), AYAR(YAKLASMA_HIZI), false, false, false);   // dönmeden önce duvardan ve kolondan uzaklaş
   arkaCizgiYoksay = false;
   if (birakilan >= KUTU_SAYISI) {
     durumDegistir(BITTI);

@@ -46,21 +46,19 @@
   X( ID_KUTU_A,               1,     0,    20) /* ID        Kutu 1'in etiketi. Renk modunda kutunun rengi               */ \
   X( ID_KUTU_B,               2,     0,    20) /* ID        Kutu 2'nin etiketi. Renk modunda 0                          */ \
   X( ID_KUTU_C,               3,     0,    20) /* ID        Kutu 3'ün etiketi. Renk modunda 0                           */ \
-  X( ID_KOLON_D,              4,     0,    20) /* ID        Kolonun A kenarına bakan yüzündeki etiket (yoksa 0)         */ \
-  X( ID_KOLON_E,              5,     0,    20) /* ID        Kolonun B kenarına bakan yüzündeki etiket (yoksa 0)         */ \
-  X( ID_ENGEL,                6,     0,    20) /* ID        Engelin etiketi. Renk modunda engelin rengi                 */ \
+  X( ID_KOLON,                4,     0,    20) /* ID        Kolonun alana bakan yüzündeki etiket (D). Yoksa 0           */ \
+  X( ID_ENGEL,                5,     0,    20) /* ID        Engelin etiketi (F). Renk modunda engelin rengi             */ \
   X( MESAFE_SABITI,         180,    20,  2000) /* px x 5    Kutu kameradan 50 cm uzaktayken etiketin eni x 5            */ \
   X( CATAL_ORTASI_X,        160,    60,   260) /* piksel    Kutu çatalın tam önündeyken etiketin görüntüdeki yeri       */ \
   X( DUZ_ORAN,              950,   500,  1300) /* binde     Kutu tam karşıdayken etiketin boyu / eni                    */ \
   X( CAPRAZ_SINIRI,          15,     3,    45) /* derece    Kutu bundan çok dönükse robot önce karşısına geçer          */ \
   X( SON_YAKLASMA,          300,   150,   800) /* mm        Kamera kutuya bu kadar yaklaşınca hizalanıp çatalı sokar    */ \
 /* ---- Saha ve bırakma alanı ------------------------------------------------------------------------------------- */ \
-  X( BASLANGIC_MESAFESI,    300,     0,  1500) /* mm        Başlangıçta teker ekseni ile A kenarının bandı arası        */ \
-  X( ALAN_DERINLIGI,        500,   300,  1500) /* mm        Bırakma alanının A kenarından içeri derinliği               */ \
-  X( ALAN_GENISLIGI,        500,   300,  1500) /* mm        Bırakma alanının A kenarı boyunca genişliği                 */ \
-  X( SAHA_SAGDA,              1,     0,     1) /* 0/1       Başlangıçta kolon ve saha robotun sağında: 1, solunda: 0    */ \
-  X( KOLON_ENI,             300,    50,  1000) /* mm        Kolonun bir yüzünün eni                                     */ \
-  X( BIRAKMA_KAYMASI,       100,     0,   500) /* mm        Kutular alanın ortasından kolonun ters tarafına bu kadar kayık */
+  X( BASLANGIC_MESAFESI,    300,     0,  1500) /* mm        Başlangıçta teker ekseni ile alanın giriş bandı arası       */ \
+  X( ALAN_DERINLIGI,        500,   300,  1500) /* mm        Bırakma alanının giriş bandından kolona derinliği           */ \
+  X( ALAN_GENISLIGI,        500,   300,  1500) /* mm        Bırakma alanının giriş kenarı boyunca genişliği             */ \
+  X( SAHA_SAGDA,              0,     0,     1) /* 0/1       Başlangıçta saha robotun sağında: 1, solunda: 0 (kolon arkada) */ \
+  X( BIRAKMA_KAYMASI,         0,     0,   500) /* mm        Kutuların bırakıldığı çizgi alanın ortasından saha tarafına kayık */
 
 // Tablodan üretilenler (dokunmayın)
 #define AYAR_NO_(ad, d, a, b) AY_##ad,
@@ -113,6 +111,7 @@ const int ARKA_MESAFE_CM = 10;           // geri giderken arkada bundan yakın b
 
 const int KAMERA_ORTA_X = 160;           // görüntü 320 x 240 piksel
 const float KAMERA_DERECE_PIKSEL = 0.19; // yatay görüş açısı / 320 (yaklaşık, ölçülmedi)
+const float KAMERA_EGIM_DERECE = 15.0;   // R10: kamera 15 derece aşağı bakıyor
 // Etiketlerin siyah karesinin kenarı (mm). Etiket boyunu değiştirirseniz bunları da değiştirin.
 const float ETIKET_KUTU_MM = 60.0, ETIKET_KOLON_MM = 150.0, ETIKET_ENGEL_MM = 70.0;
 

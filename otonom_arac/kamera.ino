@@ -1,6 +1,6 @@
 // =====================================================================
 //  KAMERA: HuskyLens V1
-//  Etiket modunda (Tag Recognition): A, B, C kutular, D, E kolon, F engel (ID'ler ayarlarda).
+//  Etiket modunda (Tag Recognition): A, B, C kutular, D kolon (alanın arkası), F engel (ID'ler ayarlarda).
 //  Renk modunda (Color Recognition): kutu rengi ID_KUTU_A, engel rengi ID_ENGEL.
 //  Görüntü 320 x 240 piksel; x, y nesnenin ortası, w, h eni ve boyu.
 // =====================================================================
@@ -38,6 +38,17 @@ float mesafeMm(const Nesne &n, float boy) {
 // Aynı uzaklık, görünen boyundan: etiket yan dursa da doğru (eni daralır, boyu değişmez)
 float yukseklikMesafe(const Nesne &n, float boy) {
   return AYAR(MESAFE_SABITI) * 100.0 * (boy / ETIKET_KUTU_MM) * (AYAR(DUZ_ORAN) / 1000.0) / max((int)n.h, 1);
+}
+
+// Etikete yatay uzaklık (mm), etiketin üst ve alt kenarının görüş açısından. Etiketin yerden yüksekliği ve
+// yana dönüklüğü sonucu pek değiştirmez. Odak uzaklığı MESAFE_SABITI'nden, eğim KAMERA_EGIM_DERECE'den.
+float dikeyMesafe(const Nesne &n, float boy) {
+  float f = AYAR(MESAFE_SABITI) * 100.0 / ETIKET_KUTU_MM;
+  float e = KAMERA_EGIM_DERECE * DEG_TO_RAD;
+  float ust = atan((120 - (n.y - n.h / 2.0)) / f) - e;
+  float alt = atan((120 - (n.y + n.h / 2.0)) / f) - e;
+  float fark = tan(ust) - tan(alt);
+  return fark > 0.01 ? boy / fark : 99999;
 }
 
 // Nesnenin sahadaki yaklaşık yeri (başlangıç çerçevesinde)
@@ -146,7 +157,7 @@ bool kutuAcisiOlc(Nesne &n, float &aci, int8_t &yon) {
 
 bool kolonGorunuyor() {
   Nesne n;
-  return nesneBul(AYAR(ID_KOLON_D), n) || nesneBul(AYAR(ID_KOLON_E), n);
+  return nesneBul(AYAR(ID_KOLON), n);
 }
 
 // Kolon etiketi görünüyorsa konumu ona göre düzelt (alana giderken)
@@ -154,12 +165,11 @@ void kolonlaDuzelt() {
   if (AYAR(KAMERA_MODU) == 1) return;
   for (uint8_t i = 0; i < nesneSayisi; i++) {
     const Nesne &n = nesneler[i];
-    bool d = n.id == AYAR(ID_KOLON_D), e = n.id == AYAR(ID_KOLON_E);
-    if ((!d && !e) || n.h < 10) continue;
+    if (n.id != AYAR(ID_KOLON) || n.h < 10) continue;
     if (n.x - n.w / 2 < 4 || n.x + n.w / 2 > 2 * KAMERA_ORTA_X - 4) continue;   // kenarda kesilmiş
     float tx, ty;
-    kolonEtiketYeri(d, tx, ty);
-    float mesafe = yukseklikMesafe(n, ETIKET_KOLON_MM);
+    kolonEtiketYeri(tx, ty);
+    float mesafe = dikeyMesafe(n, ETIKET_KOLON_MM);
     float aci = odoTeta - (n.x - KAMERA_ORTA_X) * KAMERA_DERECE_PIKSEL * DEG_TO_RAD;
     float rx = tx - mesafe * cos(aci) - AYAR(KAMERA_ONDE) * cos(odoTeta);
     float ry = ty - mesafe * sin(aci) - AYAR(KAMERA_ONDE) * sin(odoTeta);

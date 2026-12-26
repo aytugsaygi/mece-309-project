@@ -96,12 +96,12 @@ Sahaya rastgele konmuş 3 özdeş kutuyu robot kendi başına bulur, forkliftle 
 | Konu | Durum |
 |---|---|
 | Gövde | Yeni gövde **R10** basılıyor, henüz kurulmadı. Pin bağlantıları eskisiyle aynı ([Ek C](#ek-c-pin-özeti)) |
-| Kod | **Sade, yeni kod yazıldı** (görev akışı, etiketle kamera, yeni telefon arayüzü). İki kart için hatasız derleniyor. **Robotta hiç denenmedi**. Telefon arayüzü bilgisayarda sahte robot verisiyle denendi |
+| Kod | **Sade, yeni kod yazıldı** (görev akışı, etiketle kamera, yeni telefon arayüzü). Simülasyonda bulunan hatalar düzeltildi, saha düzeni çizime göre (kolon alanın arkasında). İki kart için hatasız derleniyor. **Robotta hiç denenmedi**. Telefon arayüzü bilgisayarda sahte robot verisiyle denendi |
 | Eski gövdede çalışanlar | Motorlar, HuskyLens, çatal ve çizgi sensörleri. Sağ enkoder sayı vermiyordu |
 | Otonom görev | Eski gövdede eski kodla denendi, **çalışmadı** (robot döndü, kutuya yaklaşmadı) |
 | Kalibrasyon | **Sıfırlandı**, yeni gövdede baştan yapılacak. Yeni kod yüklenince robottaki eski ayarlar geçersiz sayılır |
 | Kamera | Plan: Tag Recognition (AprilTag etiketleri). Robotta şu an yalnız Color Recognition'da ID1 kutular, ID2 engel öğretili. Etiket denemesi bekleniyor |
-| Simülasyon | Geçerli bir simülasyon sonucu yok |
+| Simülasyon | Kod bilgisayarda sanal bir 6×5 m sahada denendi (**robotta değil**): 40 rastgele yerleşimde ortalama 2,7 kutu, denemelerin %78'inde üç kutu da alanda. Sonuç, ölçülmemiş varsayımlara dayanıyor (kamera yüksekliği, etiketin okunma mesafesi, çatal boşluğu); ayrıntı [PROJE_DURUMU.md](PROJE_DURUMU.md) |
 | Kamera döndürme | Kodu yok, D12 ayrıldı |
 
 ## Klasörler
@@ -467,9 +467,10 @@ Kamera **Tag Recognition** ile çalışacak: kutular, kolon (bırakma alanının
 | ID1 | A | Kutu 1'in dört yüzü | Kutu A'nın ID'si |
 | ID2 | B | Kutu 2'nin dört yüzü | Kutu B'nin ID'si |
 | ID3 | C | Kutu 3'ün dört yüzü | Kutu C'nin ID'si |
-| ID4 | D | Kolonun A kenarına bakan yüzü | Kolon D'nin ID'si |
-| ID5 | E | Kolonun B kenarına bakan yüzü | Kolon E'nin ID'si |
-| ID6 | F | Engelin yanları | Engelin ID'si |
+| ID4 | D | Kolonun alana bakan yüzünün ortası (alanın tam arkası, girişe bakar) | Kolonun ID'si (D) |
+| ID5 | F | Engelin iki uzun yüzü | Engelin ID'si (F) |
+
+E etiketi kullanılmıyor: kolonun sahadan görünen tek yüzü alana bakan yüz.
 
 6. Kabloları geri takın, robotu açın. **Ayarlar → Kamera modu** "Etiket" olmalı (varsayılan).
 
@@ -477,7 +478,7 @@ Sırayı farklı öğrettiyseniz yeniden öğretmeniz gerekmez: **Ayarlar → Ka
 
 ✅ **Kameranın gördüğü** panelinde her etiket doğru adla (Kutu A, Kolon D, Engel F...) çizilmeli. Boş zeminde hiçbir şey çıkmamalı.
 
-**Renk moduyla çalışmak (etiket kullanılamazsa):** HuskyLens'te Color Recognition'da kutuyu ve engelin rengini öğretin. Telefonda **Ayarlar → Kamera modu → Renk**, **Kutu A'nın ID'si** = kutunun rengi, **Kutu B ve C** = 0, **Kolon D ve E** = 0, **Engelin ID'si** = engelin rengi. Bu modda robot kutuları birbirinden ayıramaz; bırakılan kutuları alanın içinde olduklarından anlar, kutunun çapraz durduğunu da ölçemez.
+**Renk moduyla çalışmak (etiket kullanılamazsa):** HuskyLens'te Color Recognition'da kutuyu ve engelin rengini öğretin. Telefonda **Ayarlar → Kamera modu → Renk**, **Kutu A'nın ID'si** = kutunun rengi, **Kutu B ve C** = 0, **Kolonun ID'si** = 0, **Engelin ID'si** = engelin rengi. Bu modda robot kutuları birbirinden ayıramaz; bırakılan kutuları alanın içinde olduklarından anlar, kutunun çapraz durduğunu da ölçemez.
 
 ---
 
@@ -499,7 +500,7 @@ Hepsi telefondan yapılır, kodu yeniden yüklemek gerekmez. Robotu düz zemine 
 | 10 | Testler → **Çatalın ortası** | Kutu alınacakmış gibi çatalın tam önünde, ortalı, **Ayarla** |
 | 11 | Testler → **Kutuyu takip et** | Kutu 1 m önde. Robot ona dönüp yaklaşmalı. **Uzağa** dönüyorsa motorlar yer değiştirmiştir ya da kamera ters takılmıştır |
 | 12 | Testler → **Kutuyu al** | Takipten sonra. Robot hizalanıp çatalı sokar, kaldırır. Çatal yarım giriyorsa **Çatalı sokma yolu**'nu artırın, kutuyu itiyorsa azaltın. Çok uzakta ya da çok yakında duruyorsa **Son yaklaşma mesafesi** |
-| 13 | Ayarlar → **Saha ve bırakma alanı** | Okulda ölçün: alanın derinliği ve genişliği, kolonun eni. **Kolon nerede**: görev başında robot sahaya bakarken kolon sağında mı solunda mı. **Başlangıç mesafesi**: robotu her denemede A kenarının bandından kaç mm öteye koyacağınız |
+| 13 | Ayarlar → **Saha ve bırakma alanı** | Okulda ölçün: alanın derinliği (giriş bandından kolona) ve genişliği (giriş kenarı boyunca). **Saha nerede**: görev başında robot sahaya bakarken saha solunda mı sağında mı (kolon robotun arkasında kalır). **Başlangıç mesafesi**: robotu her denemede giriş bandından kaç mm öteye koyacağınız |
 
 ---
 
@@ -551,7 +552,7 @@ Durdurduktan sonra robotu sürebilirsiniz; robot nerede olduğunu takip etmeye d
 ### Görevi başlatma
 
 1. USB'yi çıkarın.
-2. Robotu alanın **A kenarının önüne**, kenarın ortasına, **sahaya bakacak** şekilde koyun. Teker ekseni ile A kenarının bandı arası **Ayarlar → Başlangıç mesafesi** kadar olsun (yere bantla işaretleyin, her denemede aynı yer).
+2. Robotu alanın **giriş kenarının önüne** (alanın sahaya bakan, bantlı kenarı), kenarın ortasına, **sahaya bakacak** şekilde koyun. Kolon robotun arkasında, alanın gerisinde kalır. Teker ekseni ile giriş bandı arası **Ayarlar → Başlangıç mesafesi** kadar olsun (yere bantla işaretleyin, her denemede aynı yer).
 3. Anahtarı açın, 3 saniye dokunmayın.
 4. Sayfayı açın, **Sensörler**'de bir sorun yok mu bakın ve **DURDUR'u bir kez deneyin**.
 5. **Görevi başlat**'a basın. Telefonun ekranı açık, parmağınız DURDUR'un yanında olsun. Üstte kalan süre görünür.
@@ -562,10 +563,10 @@ Durdurduktan sonra robotu sürebilirsiniz; robot nerede olduğunu takip etmeye d
 ### Robot ne yapar
 
 1. **Kutu arar:** yerinde yavaşça döner, kameraya sürekli bakar, kutu görünce durur. Tam turda göremezse sahada sıradaki keşif noktasına gider (yolda kutu görünürse durur) ve yeniden bakar.
-2. **Kutuya gider:** kutunun etiketini görüntünün ortasında tutarak yaklaşır. Bant görürse geri çekilip döner, engel görürse yana kaçar.
-3. **Kutuyu alır:** son yaklaşma mesafesinde durur. Kutu çapraz duruyorsa (etiket daralmış görünür) kutunun bir yüzünün karşısına geçer. Etiketi çatalın ortasına getirir, çatalı indirir, kutunun altına sokar, kaldırır. Kutu yerde kaldıysa tekrar dener; 3 kez olmazsa o kutuyu 1 dakika aramaz.
-4. **Alana gider:** A kenarının önündeki noktaya gider. Yolda kolondaki D ya da E etiketini görürse konumunu düzeltir. Alana döner, banda kadar düz gider, iki ön sensörle banda dik hizalanır.
-5. **Bırakır:** kutuları bant boyunca derinden sığa doğru tek sıra bırakır (aralarında ~5 cm), kolonun ters tarafına kayık. Geri çıkar, sahaya döner, sıradaki kutuyu arar.
+2. **Kutuya gider:** kutunun etiketini görüntünün ortasında tutarak yaklaşır. Uzaktaki etiket bir an görünmezse son gördüğü yöne biraz daha gider. Bant görürse geri çekilip döner, engel görürse yana kaçar.
+3. **Kutuyu alır:** son yaklaşma mesafesinde durur. Kutu çapraz duruyorsa (etiket daralmış görünür) kutunun bir yüzünün karşısına geçer. Etiketi çatalın ortasına getirir, çatalı indirir, kutunun altına sokar, kaldırır. Biraz geri çekilip kutunun çatalda olup olmadığına bakar; kutu yerde kaldıysa tekrar dener, 3 kez olmazsa o kutuyu 1 dakika aramaz.
+4. **Alana gider:** alanın giriş kenarının önündeki noktaya gider; yolda kolondaki D etiketini görürse konumunu düzeltir. Alana döner ve D etiketine bakar: yana kaymışsa bir kez daha alanın önüne geçer. Sonra banda kadar düz gider, iki ön sensörle banda dik hizalanır.
+5. **Bırakır:** kutuları derinden sığa doğru tek sıra bırakır (ilk kutu kolonun dibine, aralarında ~5 cm). Geri çıkar, sahaya döner, sıradaki kutuyu arar.
 6. Üç kutu bitince ya da 10 dakika dolunca durur, kontrol telefona geçer.
 
 Robot bıraktığı kutunun etiketini (A, B ya da C) hatırlar ve alanın içindeki kutuları yok sayar, bıraktığı kutuyu yeniden almaz.
@@ -599,7 +600,7 @@ Her denemede ne olduğunu yazın: kutuların yeri, ne yaptı, nerede takıldı, 
 | Günlük'te sürekli `Engel` | Önü boşken ultrasonikler yakın bir şey ölçüyor mu (**Sensörler**)? Çatal çubuğunu görüyor olabilir. **Engel mesafesi**'ni azaltın |
 | Günlük'te sürekli `Bant goruldu` | Robot bandın üstünde açılmış olabilir, düz zeminde yeniden açın. Değilse **Çizgi eşiği**'ni artırın |
 | Sınırı geçiyor | **Çizgi eşiği**'ni azaltın, hızı düşürün |
-| `Alanin bandi bulunamadi` | **Başlangıç mesafesi**, **Kolon nerede** doğru mu, robot başlangıç yerine doğru konmuş muydu? Kolon etiketleri görünüyor mu |
+| `Alanin bandi bulunamadi` | **Başlangıç mesafesi**, **Saha nerede** doğru mu, robot başlangıç yerine doğru konmuş muydu? Kolondaki D etiketi görünüyor mu |
 | Kutuları alanın dışına bırakıyor | **Alanın derinliği**, **Kutunun yeri**, **Çizgi sensörlerinin yeri** ölçüleri |
 | Robot yanlış açıyla dönüyor | Jiroskop yönü ve çarpanı: kalibrasyon 2 ve 6 |
 | Servo kalkınca Mega resetleniyor | Servo düşürücüden mi besleniyor, kondansatör takılı mı, GND ortak mı |
@@ -619,10 +620,10 @@ Her denemede ne olduğunu yazın: kutuların yeri, ne yaptı, nerede takıldı, 
 - [ ] Yedek etiketler, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
 
 **Salonda**
-- [ ] Kolondaki D ve E etiketleri yerinde, engel yükseltilmiş ve F etiketleri yapıştırılmış
-- [ ] Alan ve kolon ölçülüp **Ayarlar → Saha ve bırakma alanı**'na girildi
+- [ ] Kolondaki D etiketi yerinde (alana bakan yüzün ortası), engel yükseltilmiş ve F etiketleri yapıştırılmış
+- [ ] Alan ölçülüp **Ayarlar → Saha ve bırakma alanı**'na girildi
 - [ ] Zemin farklıysa Testler → **Çizgi eşiği** yeniden ayarlandı
-- [ ] Başlangıç yeri bantla işaretlendi (A kenarının önü, **Başlangıç mesafesi** kadar)
+- [ ] Başlangıç yeri bantla işaretlendi (alanın giriş kenarının önü, **Başlangıç mesafesi** kadar)
 - [ ] Kamera panelinde etiketler doğru adla görünüyor
 - [ ] İki kartta da güncel kod yüklü, telefonda sayfa açılıyor
 
@@ -660,7 +661,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 - Tek engel: 1 m uzunluğunda, 5-10 cm genişliğinde.
 - Serbest: engelin, kutuların ve kutuların toplandığı alanın üstüne istediğimizi koymak; her kamera ve sensör; kablolu ya da kablosuz ek ekipman. **Yasak:** sahadan robota kablo.
 
-**Gerçek saha ve hocanın sözlü izinleri** (ekipten): saha 5×6 m, zemin beyaz, bant koyu yeşil. Bırakma alanı sahanın köşesinde: iki kenarı duvar, açık iki kenarı bant, açık kenarların birleştiği köşede bir kolon (alana dahil değil). Kutular 10 cm, dört yüzünde çatal boşluğu var, hoca rastgele yere ve yöne koyuyor. Engel zemin renginde, rastgele yere konuyor, üstüne istediğimizi yapıştırıp yükseltebiliriz. Süre 10 dakika, bu sürede istediğimiz kadar deneme; robotu telefondan sürüp yerleştirebiliriz ama taşıma tamamen otonom olmalı. Ayrıntılar: [PROJE_DURUMU.md](PROJE_DURUMU.md).
+**Gerçek saha ve hocanın sözlü izinleri** (ekipten): saha 5×6 m, zemin beyaz, bant koyu yeşil. Bırakma alanı sahanın bant olan iki kenarının birleştiği köşede, sahanın içinde; sahanın öbür iki kenarı duvar. Bina kolonu sahanın dışında, alanın arkasına bitişik; sahanın alt bandı alanın altından geçer, alanın sahaya bakan tek kenarı (giriş) bantlı. Kutular 10 cm, dört yüzünde çatal boşluğu var, hoca rastgele yere ve yöne koyuyor. Engel zemin renginde, rastgele yere konuyor, üstüne istediğimizi yapıştırıp yükseltebiliriz. Süre 10 dakika, bu sürede istediğimiz kadar deneme; robotu telefondan sürüp yerleştirebiliriz ama taşıma tamamen otonom olmalı. Ayrıntılar: [PROJE_DURUMU.md](PROJE_DURUMU.md).
 
 ## Ek B: Malzemeler
 
@@ -684,7 +685,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 | 100 nF kondansatör | 4 | 2'si enkoderlere, 2'si motorlara |
 | 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
 | Mikro anahtar (isteğe bağlı) | 1 | "Kutu oturdu" |
-| Basılmış etiketler | 26 | Kutular, kolon, engel ([belgeler](belgeler/)) |
+| Basılmış etiketler | 24 | Kutular, kolon, engel ([belgeler](belgeler/)) |
 
 ## Ek C: Pin özeti
 
@@ -722,26 +723,25 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Çizgi eşiği | `CIZGI_ESIGI` | 150 | Testler → Çizgi eşiği |
 | Engel mesafesi | `ENGEL_MESAFESI` | 25 cm | Ön ultrasonik bundan yakın ölçerse engel |
 | Kamera modu | `KAMERA_MODU` | Etiket | Etiket ya da Renk |
-| Kutu A/B/C, Kolon D/E, Engelin ID'si | `ID_KUTU_A` ... `ID_ENGEL` | 1, 2, 3, 4, 5, 6 | HuskyLens'teki numaralar |
+| Kutu A/B/C, Kolon (D), Engelin (F) ID'si | `ID_KUTU_A` ... `ID_ENGEL` | 1, 2, 3, 4, 5 | HuskyLens'teki numaralar |
 | Mesafe sabiti | `MESAFE_SABITI` | 180 | Testler → Kutu mesafesi |
 | Çatalın ortası | `CATAL_ORTASI_X` | 160 px | Testler → Çatalın ortası |
 | Düz duran etiketin oranı | `DUZ_ORAN` | 0.950 | Testler → Düz duran etiket |
 | Çapraz sınırı | `CAPRAZ_SINIRI` | 15° | Kutu bundan çok dönükse karşısına geçer |
 | Son yaklaşma mesafesi | `SON_YAKLASMA` | 300 mm | Kamera kutuya bu kadar yaklaşınca hizalanıp çatalı sokar |
-| Başlangıç mesafesi | `BASLANGIC_MESAFESI` | 300 mm | Başlangıçta teker ekseni ile A kenarının bandı arası |
-| Alanın derinliği, genişliği | `ALAN_DERINLIGI`, `ALAN_GENISLIGI` | 500, 500 mm | Okulda ölçülecek |
-| Kolon nerede | `SAHA_SAGDA` | Sağda | Başlangıçta kolon robotun sağında mı solunda mı |
-| Kolonun eni | `KOLON_ENI` | 300 mm | Kolonun bir yüzü |
-| Bırakma kayması | `BIRAKMA_KAYMASI` | 100 mm | Kutular kolonun ters tarafına bu kadar kayık bırakılır |
+| Başlangıç mesafesi | `BASLANGIC_MESAFESI` | 300 mm | Başlangıçta teker ekseni ile alanın giriş bandı arası |
+| Alanın derinliği, genişliği | `ALAN_DERINLIGI`, `ALAN_GENISLIGI` | 500, 500 mm | Giriş bandından kolona derinlik, giriş kenarı boyunca genişlik. Okulda ölçülecek |
+| Saha nerede | `SAHA_SAGDA` | Solda | Başlangıçta saha robotun solunda mı sağında mı (kolon arkada) |
+| Bırakma kayması | `BIRAKMA_KAYMASI` | 0 mm | Kutuların bırakıldığı çizgi alanın ortasından saha tarafına bu kadar kayık |
 
-Tablonun altında, genelde değişmeyen sabitler var: pinler, etiket boyları (`ETIKET_KUTU_MM` 60, `ETIKET_KOLON_MM` 150, `ETIKET_ENGEL_MM` 70), görev süresi (10 dakika), kameranın yaklaşık görüş açısı (`KAMERA_DERECE_PIKSEL`).
+Tablonun altında, genelde değişmeyen sabitler var: pinler, etiket boyları (`ETIKET_KUTU_MM` 60, `ETIKET_KOLON_MM` 150, `ETIKET_ENGEL_MM` 70), görev süresi (10 dakika), kameranın yaklaşık görüş açısı (`KAMERA_DERECE_PIKSEL`), kameranın aşağı eğimi (`KAMERA_EGIM_DERECE` 15, R10'daki gibi; kolon etiketine uzaklık bununla hesaplanır).
 
 ## Ek E: Bilinen riskler
 
 - **Yeni kod robotta hiç denenmedi.** Görev robotta hiç başarılmadı.
 - **Etiketin okunma mesafesi bilinmiyor.** 6 cm etiket uzaktan okunmazsa robot kutuları bulmak için çok gezer; etiket denemesi bunu gösterecek.
-- **Robot alanın yerini başlangıç yerinden biliyor.** Başlangıç yeri ya da yönü yanlışsa alanı ıskalar; kolondaki etiketler bunu kısmen düzeltir.
+- **Robot alanın yerini başlangıç yerinden biliyor.** Yolda biriken hatayı kolondaki D etiketi düzeltir: robot alana girmeden etikete bakar. Etiket görünmezse alanı ıskalayabilir.
 - **Çapraz kutu:** kutunun dönüklüğü etiketin eninden ölçülüyor; bunun ne kadar doğru olduğu robotta denenmeli. Çatal ancak kutuya neredeyse dik girerse alabiliyor.
-- **Engel:** başta yalnız "görünce yana kaç" var; engelin etrafından planlı geçme yok.
-- **Kameranın görüş açısı** (`KAMERA_DERECE_PIKSEL`) ölçülmedi; kolon etiketiyle konum düzeltme buna bağlı.
+- **Engel:** başta yalnız "görünce yana kaç" var; engelin etrafından planlı geçme yok. Ön ultrasonikler 15° dışa baktığı için tam önde dar bir kör şerit var: robot engele ucundan yaklaşırsa ne ultrasonik ne kamera görüyor. Simülasyonda engelin uçlarına da F etiketi yapıştırmak çarpmayı çok azalttı (karar bekliyor).
+- **Kameranın görüş açısı** (`KAMERA_DERECE_PIKSEL`) ve eğimi (`KAMERA_EGIM_DERECE`) ölçülmedi; kolon etiketiyle konum düzeltme bunlara bağlı.
 - **WiFi koparsa uzaktan durdurma çalışmaz**, görev sürer. Geriye güç anahtarı kalır.
