@@ -19,14 +19,14 @@
 /* ---- Çatal ----------------------------------------------------------------------------------------------------- */ \
   X( CATAL_ALT_ACI,          20,     0,   180) /* derece    Çatal aşağıda: yerden ~5 mm, kutunun altına girer           */ \
   X( CATAL_UST_ACI,          70,     0,   180) /* derece    Çatal yukarıda: kutu yerden 1-2 cm kalkmış                  */ \
-  X( SON_ITIS,              150,     0,   400) /* mm        Hizalandıktan sonra çatalı kutunun altına sokan düz yol     */ \
+  X( SON_ITIS,              230,     0,   400) /* mm        Hizalandıktan sonra çatalı kutunun altına sokan düz yol     */ \
   X( CATAL_ANAHTARI,          0,     0,     1) /* 0/1       Çatalın arkasında "kutu oturdu" anahtarı takılı mı (D4)     */ \
 /* ---- Motorlar ve hızlar ---------------------------------------------------------------------------------------- */ \
   X( SOL_MOTOR_TERS,          0,     0,     1) /* 0/1       "İleri"de sol teker geri dönüyorsa 1                        */ \
   X( SAG_MOTOR_TERS,          1,     0,     1) /* 0/1       "İleri"de sağ teker geri dönüyorsa 1                        */ \
   X( SAG_MOTOR_GUCU,        100,    70,   130) /* %         Düz gitmiyorsa: sola kayıyorsa azalt, sağa kayıyorsa artır  */ \
   X( EN_DUSUK_GUC,           90,    40,   200) /* 0-255     Tekerin dönmeye başladığı güç                               */ \
-  X( SURUS_HIZI,             60,    20,   100) /* %         Görevde normal ilerleme hızı                                */ \
+  X( SURUS_HIZI,             40,    20,   100) /* %         Görevde normal ilerleme hızı                                */ \
   X( YAKLASMA_HIZI,          40,    15,   100) /* %         Kutuya ve alana yaklaşırken hız                             */ \
   X( DONUS_HIZI,             50,    20,   100) /* %         Yerinde dönme hızı                                          */ \
   X( TARAMA_HIZI,            20,    10,   100) /* %         Kutu ararken yavaş dönme hızı (kamera yetişsin)             */ \
@@ -34,7 +34,7 @@
   X( TEKER_CAPI,            650,   400,  1000) /* 0.1 mm    Teker çapı (650 = 65.0 mm). Düz gitme testiyle düzeltilir   */ \
   X( TEKER_ARASI,          1500,   800,  3000) /* 0.1 mm    İki tekerin yere değdiği noktalar arası                     */ \
   X( CIZGI_ONDE,             90,     0,   300) /* mm        Teker ekseninden ön çizgi sensörlerine                      */ \
-  X( KUTU_ONDE,             200,    50,   400) /* mm        Kutu çatala tam oturunca kutunun ortası teker ekseninin önünde */ \
+  X( KUTU_ONDE,             162,    50,   400) /* mm        Kutu çatala tam oturunca kutunun ortası teker ekseninin önünde */ \
   X( KAMERA_ONDE,            40,  -100,   300) /* mm        Teker ekseninden kameraya (önde +)                          */ \
   X( JIRO_CARPANI,         1000,   800,  1200) /* binde     Jiroskop düzeltmesi. Dönüş testiyle düzeltilir              */ \
   X( JIRO_TERS,               0,     0,     1) /* 0/1       Sola dönünce açı azalıyorsa 1                               */ \

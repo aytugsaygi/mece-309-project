@@ -714,14 +714,14 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 |---|---|---|---|
 | Çatalın alt açısı | `CATAL_ALT_ACI` | 20° | Çatal aşağıda, kutunun altına girer |
 | Çatalın üst açısı | `CATAL_UST_ACI` | 70° | Kutu yerden 1-2 cm kalkmış |
-| Çatalı sokma yolu | `SON_ITIS` | 150 mm | Hizalandıktan sonra çatalı kutunun altına sokan düz yol |
+| Çatalı sokma yolu | `SON_ITIS` | 230 mm | Hizalandıktan sonra çatalı kutunun altına sokan düz yol |
 | Kutu oturdu anahtarı | `CATAL_ANAHTARI` | Yok | D4'teki kutu oturdu sensörü takılı ve denenmiş mi (denedikten sonra Var) |
 | Sol / Sağ motor yönü | `SOL_MOTOR_TERS`, `SAG_MOTOR_TERS` | Normal / Ters | "İleri"de geri dönen tekeri çevirir |
 | Sağ motor gücü | `SAG_MOTOR_GUCU` | %100 | Robot düz gitmiyorsa |
 | En düşük güç | `EN_DUSUK_GUC` | 90 | Tekerin dönmeye başladığı güç (0-255) |
-| Sürüş / Yaklaşma / Dönüş / Tarama hızı | `SURUS_HIZI`, `YAKLASMA_HIZI`, `DONUS_HIZI`, `TARAMA_HIZI` | %60 / 40 / 50 / 20 | Görevdeki hızlar |
+| Sürüş / Yaklaşma / Dönüş / Tarama hızı | `SURUS_HIZI`, `YAKLASMA_HIZI`, `DONUS_HIZI`, `TARAMA_HIZI` | %40 / 40 / 50 / 20 | Görevdeki hızlar |
 | Teker çapı, Tekerler arası | `TEKER_CAPI`, `TEKER_ARASI` | 65.0 mm, 150.0 mm | Düz gitme ve dönüş testleriyle düzeltilir |
-| Çizgi sensörlerinin / Kutunun / Kameranın yeri | `CIZGI_ONDE`, `KUTU_ONDE`, `KAMERA_ONDE` | 90, 200, 40 mm | Teker ekseninden uzaklıklar, cetvelle |
+| Çizgi sensörlerinin / Kutunun / Kameranın yeri | `CIZGI_ONDE`, `KUTU_ONDE`, `KAMERA_ONDE` | 90, 162, 40 mm | Teker ekseninden uzaklıklar, cetvelle (162: R10 tasarımı) |
 | Jiroskop çarpanı, yönü | `JIRO_CARPANI`, `JIRO_TERS` | 1.000, Normal | Dönüş testiyle |
 | Çizgi eşiği | `CIZGI_ESIGI` | 150 | Testler → Çizgi eşiği |
 | Engel mesafesi | `ENGEL_MESAFESI` | 25 cm | Ön ultrasonik bundan yakın ölçerse engel |
