@@ -74,8 +74,8 @@ Sahaya rastgele konmuş 3 özdeş kutuyu robot kendi başına bulur, forkliftle 
 - [ ] Okulda bırakma alanını ve kolonu ölçün, telefonda **Ayarlar → Saha ve bırakma alanı**'na girin
 
 **Robot**
-- [ ] R10'u kurun, kabloları [7. aşamaya](#7-parçaları-tek-tek-bağlayıp-deneyin) göre **tek tek deneyerek** bağlayın
-- [ ] Pil yatağı 7-8.4 V, iki voltaj düşürücü 5.0 V ([6. aşama](#6-gücü-hazırlayın))
+- [ ] R10'u montaj kılavuzuna göre kurun, sonra [Montaj bittiyse](#montaj-bittiyse-buradan-devam) bölümündeki sırayı izleyin
+- [ ] Pil 7-8.4 V, iki voltaj düşürücü 5.0 V ([6. aşama](#6-gücü-hazırlayın)); pili her çalıştırmadan önce ve sonra ölçün
 - [ ] Çatalın arkasındaki "kutu oturdu" sensörünü (dördüncü TCRT5000, DO → D4) takın ve deneyin ([7.9](#79-kutu-oturdu-sensörü-tcrt5000))
 
 **Kod ve ayarlar**
@@ -84,6 +84,23 @@ Sahaya rastgele konmuş 3 özdeş kutuyu robot kendi başına bulur, forkliftle 
 - [ ] [Kalibrasyon](#9-kalibrasyon) adımlarını telefondan yapın
 - [ ] Tekerler havadayken DURDUR'u 10 kez deneyin
 - [ ] [Görev denemelerini](#11-görev-denemeleri) kolaydan zora yapın
+
+---
+
+## Montaj bittiyse buradan devam
+
+Parçaların gövdeye takılması ve bütün kablolar **R10 montaj kılavuzunda** (ekip arkadaşınızdaki 3D sayfa, 64 adım). Bu README montajı tekrarlamaz; kılavuzdaki pinler ve kablolar bu koda göre. Montaj bitince sıra:
+
+1. **Güç ölçümleri** ([6. aşama](#6-gücü-hazırlayın)): kısa devre kontrolü, pil 7-8.4 V, iki düşürücü 5.0 V, Mega 5V 4.8-5.2 V. Kılavuzun 31. ve 48. adımları aynı ölçümler.
+2. **Kodu yükleyin** ([Kod atma kılavuzu](#kod-atma-kılavuzu)): önce Mega, sonra D1 mini (WiFi şifresini değiştirerek).
+3. **Telefondan bağlanın:** `MECE309-Robot` ağı, `http://192.168.4.1`, üstte "Hazır, kontrol sende".
+4. **Parçaları tek tek deneyin** ([7. aşama](#7-parçaları-tek-tek-bağlayıp-deneyin)): kablolar zaten takılı, her parçada yalnız deneme ve "Olmadıysa" tablosu. Tekerler havada olsun. Servo için kılavuzun 56. ve 61. adımları, kutu oturdu sensörü için 62. ve 63. adımları.
+5. **Kalibrasyon** ([9. aşama](#9-kalibrasyon)).
+6. **HuskyLens'e etiketleri öğretin** ([8. aşama](#8-huskylensi-eğitin)).
+7. **Telefonla sürün, DURDUR'u 10 kez deneyin** ([10. aşama](#10-telefonla-ilk-sürüş)).
+8. **Görev denemeleri** ([11. aşama](#11-görev-denemeleri)), kolaydan zora.
+
+> ⚠️ **Pilde koruma yok.** R10'un pil paketinde sigorta ve koruma kartı yok, pili durduracak bir şey yok. Her çalıştırmadan önce ve sonra pil soketinden ölçün; **6,4 V'a inince durup şarj edin** (pil başına 3,2 V). Pilleri yataktan çıkarıp 4,2 V'luk gerçek bir Li-ion şarj cihazında, yanında durarak şarj edin; robotun kabloları üzerinden asla şarj etmeyin. Robot açıkken yalnız bırakmayın, kullanılmıyorken soketi çekin.
 
 ---
 
@@ -117,6 +134,8 @@ Sahaya rastgele konmuş 3 özdeş kutuyu robot kendi başına bulur, forkliftle 
 ---
 
 ## Adım adım
+
+**R10 montajı bittiyse önce [Montaj bittiyse](#montaj-bittiyse-buradan-devam) bölümüne bakın**, aşağıdaki aşamalara oradan gidilir.
 
 Daha önce hiç Arduino kullanmadıysanız buradan başlayın. **Sırayı bozmayın:** her adımda tek bir şey ekleyip deniyoruz, böylece bir sorun çıktığında nerede olduğu belli oluyor. Bir adım çalışmadan sonrakine geçmeyin.
 
@@ -300,16 +319,23 @@ Görev sürerken ayar değişmez; önce **DURDUR**.
 
 ![Güç](gorseller/01-guc.png)
 
-R10'da iki tane **XL4015** var: 1. XL4015 servoyu, 2. XL4015 HuskyLens ile D1 mini'yi besler.
+R10'da güç şöyle bağlı (montaj kılavuzunun 20-31, 38-40. adımları):
+
+- İki tane 2'li 18650 yatağı **paralel** bağlı: 7,4 V, dolu 8,4 V.
+- Kırmızı: pil soketi → **anahtar** → L298N 12V vidası. Siyah: pil soketi → L298N GND vidası.
+- **1. XL4015** girişini L298N vidalarından alır, servoyu besler.
+- **2. XL4015** ve **Mega VIN**, katlar arasındaki güç soketinden beslenir. 2. XL4015 HuskyLens ile D1 mini'yi besler.
+- Mega'nın 5V ve GND'si mini breadboard satırlarından sensörlere dağıtılır ([Ek C](#ek-c-pin-özeti)).
+- Pil paketinde **sigorta ve koruma kartı yok** (yukarıdaki pil uyarısına bakın). Elinizde 5 A sigorta varsa kırmızı hatta pil soketi ile anahtar arasına takmak güvenliği artırır.
 
 Sırayla yapın ve her ölçümü not edin:
 
-1. **Pil yatağı** (hiçbir yere bağlı değil): artı ile eksi arası **7-8.4 V** olmalı. 14-16 V çıkarsa **durun**, yataklar seri bağlıdır.
-2. **Sigorta ve anahtar:** pil (+) → sigorta → anahtar. Anahtar kapalıyken çıkış 0 V, açıkken pil gerilimi olmalı.
-3. **Düşürücüler:** yalnızca girişlerini bağlayın (IN+ ve IN−), çıkışı boş kalsın. Anahtarı açın, OUT+ ile OUT− arasını ölçerken vidayı çevirip **5.0 V**'a getirin. Ekranlı modelde ekrana değil multimetreye güvenin.
-4. Anahtarı **kapatın**. 1000 µF kondansatörleri iki düşürücünün çıkışına takın: **uzun bacak artıya, çizgili taraf eksiye**. Ters takılırsa patlar.
-5. **Ortak GND:** pil −, L298N GND, Mega GND, iki düşürücünün − ucu hepsi birleşsin.
-6. **Mega:** pil (+) (anahtardan sonra) → **VIN pini**. DC jakı kullanmayın.
+1. **Pil yatakları** (hiçbir yere bağlı değil): her yatak tek başına **7-8.4 V**, dört pil birbirine **0,05 V** kadar yakın olmalı. Birleşik pakette de 7-8.4 V; 14-16 V çıkarsa **durun**, yataklar seri bağlanmıştır.
+2. **Anahtar:** anahtar kapalıyken L298N 12V vidasında 0 V, açıkken pil gerilimi olmalı.
+3. **Düşürücüler:** masada, yalnızca girişleri bağlıyken (IN+ ve IN−) OUT+ ile OUT− arasını ölçerek vidayı çevirip **5.0 V**'a getirin. Ekranlı modelde ekrana değil multimetreye güvenin.
+4. 1000 µF kondansatörler iki düşürücünün çıkışında: **uzun bacak artıya, çizgili taraf eksiye**. Ters takılırsa patlar.
+5. **Ortak GND:** pil −, L298N GND, Mega GND, iki düşürücünün − ucu birleşik olmalı.
+6. **Mega:** **VIN pininden** beslenir, DC jak kullanılmaz.
 7. Kısa devre kontrolü: anahtar kapalıyken multimetreyi **bip** (süreklilik) kademesine alın, anahtardan sonraki artı hat ile GND arasına değdirin. **Sürekli ötüyorsa** kısa devre var, açmayın. Kondansatör yüzünden bir an ötüp susması normaldir.
 8. Anahtarı açın. ✅ Mega'nın ışığı yanmalı, Mega'nın **5V** pini ile GND arası **4.8-5.2 V** olmalı.
 
@@ -317,7 +343,7 @@ Sırayla yapın ve her ölçümü not edin:
 
 ## 7. Parçaları tek tek bağlayıp deneyin
 
-Her parça için aynı sıra: **gücü kapat → resimdeki gibi bağla → kabloları ikinci kişi kontrol etsin → gücü aç → dene.** Modüllerin pin sırası değişebilir, **sıraya değil üstünde yazan isme** bakın.
+**R10 kılavuzuyla kablolar zaten takıldıysa** her parçada "bağla" kısmını atlayın, yalnız deneyin ve sorun olursa "Olmadıysa" tablosuna bakın. Kablolar takılı değilse her parça için aynı sıra: **gücü kapat → resimdeki gibi bağla → kabloları ikinci kişi kontrol etsin → gücü aç → dene.** Modüllerin pin sırası değişebilir, **sıraya değil üstünde yazan isme** bakın. R10'da 5V ve GND resimdeki gibi doğrudan Mega'dan değil, mini breadboard satırlarından gelir ([Ek C](#ek-c-pin-özeti)); elektrik olarak aynıdır.
 
 Parçaların gövdedeki yeri R10 montaj kılavuzunda. Denemeleri telefondan yapacaksanız sensör değerleri **Sensörler** panelinde, testler **Testler** panelinde. Telefon yoksa Seri Monitör'den harflerle.
 
@@ -416,13 +442,11 @@ Resim 7.3'teki ile aynı. **Düşürücünün 5.0 V olduğunu bir daha ölçün*
 
 ![Servo](gorseller/04-servo.png)
 
-> ⚠️ Servo, güç gelince **üst açıya** gider. **Çatalı servoya henüz vidalamayın**, yoksa mekanizmayı zorlayabilir.
+> ⚠️ Servo, güç gelince **üst açıya** (70°) gider. Servo kolunu güç verip açıyı ayarlamadan takmayın, mekanizmayı zorlayabilir.
 
-1. **Ayarlar → Çatalın üst açısı**'nı değiştirin: çatal hemen o açıya gider.
-2. Çatalı **yukarıda** olacak şekilde takın.
-3. **Ayarlar → Çatalın alt açısı**'nı küçük adımlarla değiştirip çatalın yerden ~5 mm yukarıda olduğu açıyı bulun. Çatal bir yere dayanır ya da servo vızıldarsa hemen geri alın.
-
-Seri Monitör'den: `s90`, `s45` gibi açı yazarak da deneyebilirsiniz.
+1. **Kolu takmak** (kılavuz adım 56): kol takılı değilken robotu açın, Seri Monitör'den `s45` yazın. Servo 45°'ye gidip durunca anahtarı kapatıp soketi çekin, kolu mile **yatay** takın.
+2. **Çatalı denemek** (kılavuz adım 61): elinizi çatalın altından çekip anahtarı açın. Servo 70°'ye gider, çatal kalkar. `s60`, `s50`, `s40` gibi 10'ar derece indirin; en alt 20°, en üst 70°. Zorlanma sesi gelirse ya da çatal ters yöne giderse hemen kapatın.
+3. **En altta** çatalın kalkık ucunun üstü yerden **16,5 mm** olmalı; 18 mm'yi geçerse kutuya takılır. Gerekirse **Ayarlar → Çatalın alt açısı** ile ince ayar yapın; üst açı **Ayarlar → Çatalın üst açısı**.
 
 ✅ Servo titremeden gitmeli, Mega resetlenmemeli (Günlük'te `Robot hazir` yeniden çıkıyorsa resetlenmiştir: servo düşürücüden mi besleniyor, kondansatör takılı mı).
 
@@ -682,8 +706,9 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 | HuskyLens V1 | 1 | Etiketler (ya da renkler) |
 | MG996R | 1 | Çatal |
 | XL4015 düşürücü | 2 | Servo; HuskyLens ve D1 mini |
-| 2×2 18650 pil yatağı ve piller | 1 | Güç (7-8.4 V) |
-| Sigorta, anahtar | 1 | Güvenlik |
+| 2'li 18650 pil yatağı (paralel bağlanır) ve 4 pil | 2 yatak | Güç (7-8.4 V). Koruma kartı yok |
+| Anahtar | 1 | Güç anahtarı (5 A sigorta varsa önüne takın) |
+| Mini breadboard (170 delik) | 1 | 5V ve GND dağıtımı (R10) |
 | 1000 µF / 16 V kondansatör | 2 | Düşürücü çıkışları |
 | 100 nF kondansatör | 4 | 2'si enkoderlere, 2'si motorlara |
 | 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
@@ -702,7 +727,20 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 | D8, D9 | Sağ motor yön (R10: IN1, IN2) | | D24 / D25 | Sağ HC-SR04 TRIG / ECHO |
 | D10 | Sağ motor PWM (R10: ENA) | | D26 / D27 | Arka HC-SR04 TRIG / ECHO |
 | D11 | MG996R sinyal | | A0, A1, A2 | Sol, sağ, arka TCRT5000 AO |
-| D13 | Kart üstündeki LED (çatalda kutu varken yanar) | | VIN | Pil + |
+| D13 | Kart üstündeki LED (çatalda kutu varken yanar) | | VIN | Pil + (anahtardan sonra, katlar arasındaki soketten) |
+
+**R10 mini breadboard satırları** (montaj kılavuzu adım 35-51):
+
+| Satır | Ne | Kim kullanıyor |
+|---|---|---|
+| 1 / 2 | Mega 5V / GND | Enkoderler, ön çizgi sensörleri |
+| 3 / 4 | Mega 5V / GND | Arka çizgi sensörü, ultrasonikler |
+| 5 / 6 | Mega 5V / GND | Jiroskop, kutu oturdu sensörü |
+| 7 / 8 | D20 SDA / D21 SCL | Jiroskop, HuskyLens (yeşil T → 7, mavi R → 8) |
+| 9 / 10 | D2 / D3 | Sol / sağ enkoder OUT (her biriyle satır 6 arasında 100 nF) |
+| 11 | Bölücünün orta noktası | D1 mini D5 (15 ile 11 arası 1 kΩ, 11 ile 6 arası 2 kΩ) |
+| 15 | D18 | Bölücünün girişi |
+| 16 / 17 | 2. XL4015 GND / 5V | HuskyLens, D1 mini (17 ile 16 arası 1000 µF) |
 
 Pin değiştirirseniz `ayarlar.h`'yi güncelleyin. Enkoderler kesme pininde (2, 3), motor PWM'leri PWM pininde kalmalı. Bağlantı resimleri [`gorseller/kaynak/ciz.js`](gorseller/kaynak/ciz.js) ile üretilir.
 

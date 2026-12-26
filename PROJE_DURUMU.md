@@ -13,6 +13,7 @@
 
 - **Bugün yapılan:** kod ve arayüz sade şekilde yeniden yazıldı; genel kontrol; kod bilgisayarda simülasyonla denendi. Simülasyonda bulunan hatalar düzeltildi, saha düzeni ekibin çizimine göre koda kondu (kolon alanın arkasında, tek kolon etiketi D). Repodaki son kod simülasyonda 40 rastgele yerleşimde ortalama **2,70 kutu**, denemelerin **%78'inde üç kutu** (robotta değil). Etiket belgeleri ve README buna göre güncellendi.
 - **26 Aralık öğlen:** R10'un kutu oturdu sensörü (TCRT5000, D4) belgelere işlendi; ayar testi yapıldı, varsayılanlar en iyi sonuca göre güncellendi (karar 20). Ekip kararı: bütün montaj bitmeden teste geçilmeyecek; montaj bitince kod yüklenip testlere geçilecek.
+- **README, R10 montaj kılavuzunun elektrik ve test adımlarıyla (20-63) karşılaştırıldı:** pinler ve kablolar aynı. README'ye "Montaj bittiyse buradan devam" sırası, R10'daki güç bağlantısı (iki pil yatağı paralel, sigorta ve koruma kartı yok, pil ölçme kuralı), mini breadboard satırları ve servo adımları eklendi. Ekip arkadaşı montajı pazar günü bitirecek.
 - **Yarın ilk iş (yazılım):** robot gördüğü kutuların yerini aklında tutsun, bir kutuyu bıraktıktan sonra yeniden aramak yerine diğerine doğrudan gitsin. Simülasyonda zamanın %58'i kutu aramaya gidiyor.
 - **Verilen kararlar (26 Aralık gecesi):** engelin iki ucuna da F etiketi yapıştırılacak (karar 19). Simülatör repoya eklenmeyecek; yalnız bu bilgisayarda, `yerel_araclar/` klasöründe kalıyor.
 - **Ekipten beklenen:** etiket denemesi, R10'un kurulması, ölçüler (alan, çatal ve kutu boşluğu, kamera yüksekliği).
@@ -149,7 +150,7 @@
 - [ ] **Etiketleri bas, kes, yapıştır:** [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx). Deneme sonucu gelene kadar maskeleme bandıyla geçici
 - [ ] **HuskyLens'e A, B, C, D, F etiketlerini öğret** (Tag Recognition) ve hangi harfin hangi ID olduğunu yaz
 - [ ] **Engeli yükselt** (en az 12 cm) ve F etiketlerini yapıştır: uzun yüzlere 3'er, uçlara 1'er. Uç 9 cm'den darsa önce uca en az 9 cm genişliğinde karton
-- [ ] **R10'u kur**
+- [ ] **R10'u kur** (pazar günü bitecek), sonra README'deki "Montaj bittiyse buradan devam" sırası
 - [ ] **Sağ enkoderin** sayıp saymadığını kontrol et
 - [ ] **Çataldaki "kutu oturdu" sensörünü (TCRT5000) tak**, ayar vidasıyla ayarla ve üç etiketli kutunun dört yüzüyle dene (R10 montajı adım 58-62). Sensör etiketin siyah yerine bakarsa kutuyu görmez
 - [ ] **Ölç ve yaz:** bırakma alanının iki kenarı (okulda), kolonun bir yüzünün eni, kutudaki çatal boşluğunun eni ve yüksekliği, R10'da HuskyLens merceğinin ve ön ultrasoniklerin yerden yüksekliği, çatalın genişliği ve kaç mm kalktığı, engelin yeni yüksekliği
@@ -200,7 +201,8 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 | Etiket ne kadar uzaktan ve hangi açıdan okunuyor? | Kameranın yalnız etiketle mi, renkle birlikte mi kullanılacağını belirliyor |
 | HuskyLens bu etiket ailesini (AprilTag 36h11) okuyor mu? | Etiketler bu aileden üretildi; DFRobot'un verdiği dosyanın adı TAG36H11. Kamera çerçeveye almazsa aile değişir |
 | Görev sırasında müdahale serbest mi? | Takılınca kurtarma yapılıp yapılamayacağı |
-| R10 ne zaman kurulu olacak? | Robotta deneme ancak o zaman başlayabilir |
+| R10 ne zaman kurulu olacak? | Robotta deneme ancak o zaman başlayabilir. Ekip arkadaşı montajı pazar günü bitirecek |
+| Elde 5 A sigorta var mı? | R10'un pil hattında sigorta ve koruma kartı yok; varsa pil soketi ile anahtar arasına takılması güvenliği artırır |
 | Kutudaki çatal boşluğu ve çatal ne kadar geniş? | Çatal kutuya ne kadar açıyla girebiliyor, kutu alma başarısını bu belirliyor |
 
 ---

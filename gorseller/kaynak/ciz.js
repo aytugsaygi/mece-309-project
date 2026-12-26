@@ -104,7 +104,7 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   const kutu = (x, y, w, h, r, ...s) => K(x, y, w, h, r) + s.map((t, i) => T(x + w / 2, y + h / 2 + (i - (s.length - 1) / 2) * 28, t, { h: "middle", b: i ? 18 : 22, k: i ? 400 : 700 })).join("");
   g += C("M260 270 H310 M430 270 H480 M600 270 H660", R.kirmizi, 8) + C("M660 140 V620", R.kirmizi, 8);
   [140, 270, 430, 620].forEach(y => g += C(`M660 ${y} H740`, R.kirmizi, 8) + `<circle cx="660" cy="${y}" r="9" fill="${R.kirmizi}"/>`);
-  g += kutu(30, 200, 230, 140, "#fff3bf", "2S pil yatağı", "7.4 V (dolu 8.4 V)", "+ 2S BMS") + kutu(310, 225, 120, 90, "#ffe3e3", "Sigorta", "5 A") + kutu(480, 225, 120, 90, "#e9ecef", "Anahtar", "ON / OFF");
+  g += kutu(30, 200, 230, 140, "#fff3bf", "2 pil yatağı", "paralel, 7.4 V", "koruma kartı yok") + kutu(310, 225, 120, 90, "#ffe3e3", "Sigorta", "(varsa) 5 A") + kutu(480, 225, 120, 90, "#e9ecef", "Anahtar", "ON / OFF");
   g += kutu(740, 95, 280, 90, "#d3f9d8", "L298N", "+12V vidası") + kutu(740, 225, 280, 90, "#d0ebff", "Arduino Mega", "VIN pini (DC jak DEĞİL)");
   g += kutu(740, 375, 280, 110, "#ffe8cc", "1. XL4015", "giriş IN+", "çıkış 5.0 V'a ayarlı") + kutu(740, 565, 280, 110, "#ffdeeb", "2. XL4015", "giriş IN+", "çıkış 5.0 V'a ayarlı");
   g += C("M1020 430 H1070 M1070 400 V465 M1070 400 H1110 M1070 465 H1110", R.turuncu, 8) + kutu(1110, 370, 260, 60, "#fff4e6", "MG996R kırmızı (+)") + kutu(1110, 438, 260, 60, "#fff4e6", "1000 µF (+)");
@@ -112,7 +112,7 @@ D.push(baglanti("07-kamera-jiroskop", "HuskyLens ve MPU6050 (aynı I2C hattı)",
   g += C("M1020 270 H1110", R.kirmizi, 8) + kutu(1110, 215, 260, 110, "#e7f5ff", "Mega 5V pini", "enkoder, TCRT5000,", "HC-SR04, MPU6050");
   g += C("M40 800 H1360", R.siyah, 10) + T(700, 850, "ORTAK GND: hepsinin eksi ucu aynı noktada birleşir", { h: "middle", b: 24, k: 700 });
   [["Pil −", 80], ["L298N", 225], ["Mega", 360], ["1. XL4015 −", 500], ["2. XL4015 −", 655], ["Servo", 800], ["HuskyLens", 935], ["D1 mini", 1080], ["Sensörler", 1210], ["Kond. −", 1325]].forEach(([s, x]) => g += C(`M${x} 770 V800`, R.siyah, 6) + T(x, 754, s, { h: "middle", b: 17 }));
-  ["Önce ölçün: pil yatağı 7-8.4 V vermeli. 14-16 V ölçerseniz piller 4S bağlıdır, devreye BAĞLAMAYIN.", "İki düşürücüyü de yüksüz hâlde, multimetreyle 5.0 V'a ayarlayın. Sonra servo, kamera ve D1 mini'yi bağlayın.", "Kondansatörün uzun bacağı +, çizgili tarafı − uçtur. Ters takılırsa patlar."].forEach((n, i) => g += K(40, 890 + i * 56, 1320, 46, "#fff0f0", "#d62828", 8, 2) + T(58, 913 + i * 56, n, { b: 20, k: 600, r: "#a61e1e" }));
+  ["Pilde koruma yok: her çalıştırmadan önce ve sonra ölçün, 6.4 V'a inince durup şarj edin. 14-16 V ölçerseniz yataklar seri bağlıdır.", "İki düşürücüyü de yüksüz hâlde, multimetreyle 5.0 V'a ayarlayın. Sonra servo, kamera ve D1 mini'yi bağlayın.", "Kondansatörün uzun bacağı +, çizgili tarafı − uçtur. Ters takılırsa patlar."].forEach((n, i) => g += K(40, 890 + i * 56, 1320, 46, "#fff0f0", "#d62828", 8, 2) + T(58, 913 + i * 56, n, { b: 20, k: 600, r: "#a61e1e" }));
   D.push(["01-guc", 1400, 1075, g]);
 })();
 (function () { // Genel bakış
