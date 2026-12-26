@@ -76,7 +76,7 @@ Sahaya rastgele konmuş 3 özdeş kutuyu robot kendi başına bulur, forkliftle 
 **Robot**
 - [ ] R10'u kurun, kabloları [7. aşamaya](#7-parçaları-tek-tek-bağlayıp-deneyin) göre **tek tek deneyerek** bağlayın
 - [ ] Pil yatağı 7-8.4 V, iki voltaj düşürücü 5.0 V ([6. aşama](#6-gücü-hazırlayın))
-- [ ] İsteğe bağlı: çatalın arkasına "kutu oturdu" anahtarı (D4 ve GND, [7.9](#79-kutu-oturdu-anahtarı-isteğe-bağlı))
+- [ ] Çatalın arkasındaki "kutu oturdu" sensörünü (dördüncü TCRT5000, DO → D4) takın ve deneyin ([7.9](#79-kutu-oturdu-sensörü-tcrt5000))
 
 **Kod ve ayarlar**
 - [ ] İki karta da güncel kodu yükleyin
@@ -441,14 +441,17 @@ Seri Monitör'den: `s90`, `s45` gibi açı yazarak da deneyebilirsiniz.
 | `Mega cevap vermiyor` | Mega'ya güncel kod yüklü mü, D18 → D5 ve D6 → D19 doğru mu, GND ortak mı |
 | Değerler geliyor ama düğmeler çalışmıyor | D6 → D19 kablosu kopuk olabilir |
 
-### 7.9 "Kutu oturdu" anahtarı (isteğe bağlı)
+### 7.9 "Kutu oturdu" sensörü (TCRT5000)
 
-Çatalın arkasına, kutu çatala tam oturunca basılan küçük bir mikro anahtar. Robot çatalı ne zaman kaldıracağını tahminle değil, anahtar basılınca anlar.
+R10'da çatalın arkasındaki sensör yuvasında dördüncü bir TCRT5000 var (çizgi sensörleriyle aynı modül, R10 montajında adım 58-62). Kutu çatala tam oturunca arka yüzü sensörün önüne gelir. Robot çatalı ne zaman kaldıracağını tahminle değil sensörden anlar, kaldırdıktan sonra kutunun gerçekten çatalda olduğunu da bununla kontrol eder.
 
-1. Anahtarın bir ucunu **D4**'e, öbür ucunu **GND**'ye bağlayın (normalde açık uçlar).
-2. **Ayarlar → Kutu oturdu anahtarı → Var**.
+1. VCC → 5 V, GND → GND, **DO → D4**. AO boş kalır.
+2. Çatal boşken modüldeki mavi ayar vidasını çevirin: DO ışığı sönük kalsın. Kutuyu sensöre dayayınca ışık yanmalı, kutu 1 cm uzaktayken sönmeli.
+3. **Ayarlar → Kutu oturdu anahtarı → Var**.
 
-✅ **Sensörler → Kutu oturdu**: anahtara basınca "basılı" yazmalı.
+✅ **Sensörler → Kutu oturdu**: kutu dayalıyken "basılı" yazmalı, kutu çekilince yazmamalı.
+
+**Etiketli kutularla deneyin:** üç kutunun da dört yüzünü sırayla dayayın. Sensör etiketin siyah yerine bakarsa kutuyu görmez. Bir yüzde görmüyorsa sensörün kutunun neresine baktığını ölçüp haber verin; çözüm etiketin altında sensörün göreceği beyaz bir yer bırakmak.
 
 ---
 
@@ -684,7 +687,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 | 1000 µF / 16 V kondansatör | 2 | Düşürücü çıkışları |
 | 100 nF kondansatör | 4 | 2'si enkoderlere, 2'si motorlara |
 | 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
-| Mikro anahtar (isteğe bağlı) | 1 | "Kutu oturdu" |
+| TCRT5000 (dördüncü) | 1 | "Kutu oturdu" sensörü, çatalın arkasında |
 | Basılmış etiketler | 26 | Kutular, kolon, engel ([belgeler](belgeler/)) |
 
 ## Ek C: Pin özeti
@@ -693,7 +696,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 |---|---|---|---|---|
 | D2 | Sol enkoder DO | | D18 | D1 mini D5 (1k/2k ile) |
 | D3 | Sağ enkoder DO | | D19 | D1 mini D6 |
-| D4 | "Kutu oturdu" anahtarı (öbür ucu GND), isteğe bağlı | | D20 | SDA: HuskyLens T, MPU6050 SDA |
+| D4 | "Kutu oturdu" sensörü (TCRT5000 DO) | | D20 | SDA: HuskyLens T, MPU6050 SDA |
 | D5 | Sol motor PWM (R10: ENB) | | D21 | SCL: HuskyLens R, MPU6050 SCL |
 | D6, D7 | Sol motor yön (R10: IN3, IN4) | | D22 / D23 | Sol HC-SR04 TRIG / ECHO |
 | D8, D9 | Sağ motor yön (R10: IN1, IN2) | | D24 / D25 | Sağ HC-SR04 TRIG / ECHO |
@@ -712,7 +715,7 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Çatalın alt açısı | `CATAL_ALT_ACI` | 20° | Çatal aşağıda, kutunun altına girer |
 | Çatalın üst açısı | `CATAL_UST_ACI` | 70° | Kutu yerden 1-2 cm kalkmış |
 | Çatalı sokma yolu | `SON_ITIS` | 150 mm | Hizalandıktan sonra çatalı kutunun altına sokan düz yol |
-| Kutu oturdu anahtarı | `CATAL_ANAHTARI` | Yok | D4'te anahtar takılı mı |
+| Kutu oturdu anahtarı | `CATAL_ANAHTARI` | Yok | D4'teki kutu oturdu sensörü takılı ve denenmiş mi (denedikten sonra Var) |
 | Sol / Sağ motor yönü | `SOL_MOTOR_TERS`, `SAG_MOTOR_TERS` | Normal / Ters | "İleri"de geri dönen tekeri çevirir |
 | Sağ motor gücü | `SAG_MOTOR_GUCU` | %100 | Robot düz gitmiyorsa |
 | En düşük güç | `EN_DUSUK_GUC` | 90 | Tekerin dönmeye başladığı güç (0-255) |

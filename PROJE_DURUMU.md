@@ -58,6 +58,7 @@
 
 - **Eski gövde söküldü.** Yeni gövde **R10**, ekip arkadaşının hazırladığı 3D modelden basılıyor. Henüz kurulmadı.
 - R10'da parçalar eskisiyle aynı, **pin bağlantıları değişmiyor**. Kamera bir direğin üstünde ve 15° aşağı eğik. Çatal raylarda dikey kayıyor ve MG996R servoyla kalkıyor.
+- **R10 tasarımına göre (ölçülmedi):** çatal yaklaşık 26 mm kalkıyor; kutu iki yan çubuğun arasından girip arkası sensör yuvasının düz yüzüne dayanıyor, çatalın kalkık ucu kutunun önünden çıkıyor. Tasarım telefonda **Çatalı sokma yolu 230 mm, Kutunun yeri 162 mm** girilmesini söylüyor (koddaki varsayılanlar 150 ve 200).
 
 | Parça | Görevi |
 |---|---|
@@ -69,6 +70,7 @@
 | L298N | Motor sürücü |
 | 2 LM393 hız sensörü (enkoder) | Tekerin ne kadar döndüğünü sayar |
 | 3 TCRT5000 | Çizgi sensörü: önde iki, arkada bir |
+| 1 TCRT5000 (dördüncü) | "Kutu oturdu" sensörü, çatalın arkasındaki yuvada; sipariş verildi |
 | 3 HC-SR04 | Ultrasonik mesafe: önde iki, arkada bir |
 | MG996R | Çatal servosu |
 | 2×2 18650 pil, 2 XL4015 | Güç (R10 parça listesine göre) |
@@ -80,6 +82,7 @@
 | Çizgi sensörleri (AO ucu) | A0 sol, A1 sağ, A2 arka |
 | Ultrasonikler (Trig/Echo) | D22/D23 sol, D24/D25 sağ, D26/D27 arka |
 | Çatal servosu | D11 |
+| Kutu oturdu sensörü (TCRT5000 DO) | D4 |
 | HuskyLens ve MPU6050 (I2C) | D20 (SDA), D21 (SCL) |
 | D1 mini (Serial1) | D18 (TX1) → bölücüyle D1 mini D5 · D19 (RX1) ← D1 mini D6 |
 
@@ -106,7 +109,7 @@
 - **ayarlar.h** tablo halinde: her ayarın değeri adının yanında; telefondaki Ayarlar paneli aynı sırayı kullanıyor.
 - Kalibrasyon sıfırlandı. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir.
 - **Genel kontrol (26 Aralık):** ayar tablosu ile telefon arayüzü (o zaman 39 ayar: sıra, sınırlar, varsayılanlar), telefonun gönderdiği komutlar, Mega ile D1 mini arasındaki satırlar karşılaştırıldı; uyumsuzluk yok. Düzeltilenler: tarama hızının varsayılanı %35 → %20, çapraz sınırı 12° → 15°, kutunun dönüklüğü 6 ölçümün ortalamasından hesaplanıyor (tek tek ölçümler açıyı büyük gösteriyordu), arayüzde ayar çubuğu bırakılınca ok tuşları yine robotu sürüyor. Bağlantı resimleri R10'a göre güncellendi (iki XL4015, sol motor B kanalında, D4 çatal anahtarı); eski yerleşim, saha, akış ve arayüz resimleri silindi. Etiket belgelerindeki "Mega kamerayı Color Recognition'a alıyor" uyarısı yeni koda göre düzeltildi.
-- **Simülasyon testi (26 Aralık, robotta DEĞİL):** Mega kodu bilgisayarda, sanal bir sahada çalıştırıldı (kod değiştirilmeden derlendi; motor, enkoder, jiroskop, çizgi, ultrasonik, servo ve HuskyLens sahte). İlk denemede saha yanlış kurulmuştu (alanın yanında duvar, kolon köşede); o sonuçlar (0,07 ve 1,27 kutu) geçersiz. Saha kullanıcının çizimine göre yeniden kuruldu (6×5 m, kolon alanın arkasında). Varsayımlar ölçülmedi: dönüş yarıçapı ~250 mm (R10 tasarımcısının değeri), kamera yerden 150 mm ve 15° aşağı, kutu etiketi ~1,3 m'den okunuyor, kutudaki çatal boşluğu 80 mm ve çatal 60 mm, alan 50×50 cm. Sonuçlar (40 rastgele yerleşim, ortalama kutu / üç kutunun da alana girdiği deneme): **mevcut kod 0,82 / %5**; önerilen düzeltmelerle 2,50 / %70; alana girmeden kolon etiketine bakıp kayma düzeltilince 2,70 / %78 (alan dışına bırakılan kutu kalmadı); ekip engelin iki ucuna da F etiketi yapıştırırsa 2,88 / %88 (engele çarpma 5 kat azaldı). Ön ultrasonikleri düz öne çevirmek sonucu kötüleştirdi. Mevcut kodda bulunan sorunlar: (1) ultrasonik dönmeden önceki eski ölçümü kullanıyor, robot olmayan engelden kaçıyor; (2) kutuya yaklaşırken ultrasonik kutunun kendisini engel sanıyor; (3) kutunun dönüklüğü etiketten büyük ölçülüyor (gerçek 10° → 16-21°), robot fazla yana kayıp kutuyu kaybediyor; (4) kutu çatala oturunca etiketi görünmüyorsa "Kutu alındı" kontrolü atlanıyor; (5) kolon etiketine uzaklık %15-20 kısa hesaplanıyor; (6) koddaki kolon etiketi yeri çizimdeki sahaya uymuyor; (7) uzaktaki kutu okuma sınırında görünüp kayboluyor, robot aynı kutuyu aramaya dönüp duruyor. **Düzeltmeler 26 Aralık'ta koda kondu**; repodaki kod simülasyonda yine 2,70 kutu / %78 veriyor. Ayrıca kolonda tek etiket kaldı (E ve kolon eni ayarları çıktı, 37 ayar), engel etiketi ID5 oldu. Kalan zayıf yerler: zamanın %58'i kutu aramaya gidiyor; kutu alma denemelerinin ~%30'unda çatal açılı girip kutuyu itiyor (çatal toleransı ölçülmedi). Simülasyon robotun çalışacağını göstermez; etiket denemesi ve robotta deneme yine şart.
+- **Simülasyon testi (26 Aralık, robotta DEĞİL):** Mega kodu bilgisayarda, sanal bir sahada çalıştırıldı (kod değiştirilmeden derlendi; motor, enkoder, jiroskop, çizgi, ultrasonik, servo ve HuskyLens sahte). İlk denemede saha yanlış kurulmuştu (alanın yanında duvar, kolon köşede); o sonuçlar (0,07 ve 1,27 kutu) geçersiz. Saha kullanıcının çizimine göre yeniden kuruldu (6×5 m, kolon alanın arkasında). Varsayımlar ölçülmedi: dönüş yarıçapı ~250 mm (R10 tasarımcısının değeri), kamera yerden 150 mm ve 15° aşağı, kutu etiketi ~1,3 m'den okunuyor, kutudaki çatal boşluğu 80 mm ve çatal 60 mm, alan 50×50 cm. Sonuçlar (40 rastgele yerleşim, ortalama kutu / üç kutunun da alana girdiği deneme): **mevcut kod 0,82 / %5**; önerilen düzeltmelerle 2,50 / %70; alana girmeden kolon etiketine bakıp kayma düzeltilince 2,70 / %78 (alan dışına bırakılan kutu kalmadı); ekip engelin iki ucuna da F etiketi yapıştırırsa 2,88 / %88 (engele çarpma 5 kat azaldı). Ön ultrasonikleri düz öne çevirmek sonucu kötüleştirdi. Mevcut kodda bulunan sorunlar: (1) ultrasonik dönmeden önceki eski ölçümü kullanıyor, robot olmayan engelden kaçıyor; (2) kutuya yaklaşırken ultrasonik kutunun kendisini engel sanıyor; (3) kutunun dönüklüğü etiketten büyük ölçülüyor (gerçek 10° → 16-21°), robot fazla yana kayıp kutuyu kaybediyor; (4) kutu çatala oturunca etiketi görünmüyorsa "Kutu alındı" kontrolü atlanıyor; (5) kolon etiketine uzaklık %15-20 kısa hesaplanıyor; (6) koddaki kolon etiketi yeri çizimdeki sahaya uymuyor; (7) uzaktaki kutu okuma sınırında görünüp kayboluyor, robot aynı kutuyu aramaya dönüp duruyor. **Düzeltmeler 26 Aralık'ta koda kondu**; repodaki kod simülasyonda yine 2,70 kutu / %78 veriyor. Ayrıca kolonda tek etiket kaldı (E ve kolon eni ayarları çıktı, 37 ayar), engel etiketi ID5 oldu. R10 tasarımındaki çatal geometrisiyle (kutu çatala oturunca ortası eksenin 162 mm önünde) ayrıca denendi, engelin uçlarında F varken 40 yerleşim: varsayılan 150/200 ile çatal kutunun altına çoğu zaman yetersiz giriyor (202 kalkmayan deneme), tasarımdaki 230/162 ile 57; kutu oturdu sensörü de açılınca ortalama 2,85 kutu, %85 denemede üç kutu ve kalkmayan kutunun "alındı" sayılması tamamen kalkıyor (sensör yokken kutu itilip görüş alanından çıkınca kod onu çatalda sanabiliyor); sürüş hızı %40 olunca 2,90 kutu ama üç kutu ~45 s daha geç bitiyor. Kalan zayıf yerler: zamanın %58'i kutu aramaya gidiyor; kutu alma denemelerinin ~%30'unda çatal açılı girip kutuyu itiyor (çatal toleransı ölçülmedi). Simülasyon robotun çalışacağını göstermez; etiket denemesi ve robotta deneme yine şart.
 
 ---
 
@@ -124,14 +127,14 @@
 | 8 | **Bırakılan kutu tekrar alınmaz:** robot bıraktığı kutunun etiketini (A, B ya da C) hatırlar, ayrıca alanın içindeki kutuları yok sayar | Bırakılan kutu da kamerada görünüyor |
 | 9 | **Tarama:** robot yavaş ve sürekli dönecek, kameraya her an bakacak, kutuyu görünce hemen duracak | 30°'lik hızlı adımlarda kamera kutuyu yakalayamıyordu |
 | 10 | **Çapraz kutu:** robot kutunun etiketinin ortasını çatalın ortasına getirir; etiketin daralmasından kutunun döndüğünü anlar ve kutunun bir yüzünün karşısına geçer | Çatal kutuya ancak dik girerse alabiliyor |
-| 11 | **Çatala "kutu oturdu" sensörü** (mikro anahtar) eklenecek | Robot çatalı ne zaman kaldıracağını tahminle değil, kutu dayanınca anlar |
+| 11 | **Çatala "kutu oturdu" sensörü** eklenecek: mikro anahtar yerine dördüncü bir TCRT5000, R10'da çatalın arkasındaki yuvada | Robot çatalı ne zaman kaldıracağını tahminle değil, kutu dayanınca anlar |
 | 12 | **Kutular kâğıtla kaplanmayacak** | Ekip kararı |
 | 13 | **Ayarlar:** telefondan değiştirilen değer anında robota geçer ve robotun hafızasında kalır; telefondan kaydedilen değer geçerlidir. `ayarlar.h`'de bir ayar değiştirilip kod yüklenirse o ayar için `ayarlar.h`'deki değer geçerli olur | Kalibrasyon kolay olmalı; iki yerden de değiştirilebilsin |
 | 14 | **Telefon arayüzü yeniden yapıldı, tek ekran:** kamera, görev, sürüş, sensörler ve günlük aynı ekranda; Testler ve Ayarlar sağdan açılan panellerde; her düğmenin yanında bilgi (i) düğmesi; joystick ile ok tuşları arasında geçiş; tek hız ayarı; ayarlarda −/+ ve kaydırma çubuğu; laptop ve telefon için ayrı düzen | Eski arayüz anlaşılmıyordu; laptopta da rahat kullanılsın |
 | 15 | **Canlı kamera görüntüsü yok.** HuskyLens Arduino'ya görüntü göndermiyor, yalnız sayılar gönderiyor; arayüz kameranın gördüğü nesneleri yerleriyle çizecek | Donanım sınırı |
 | 16 | **DURDUR her zaman çalışır.** Robot telefondan durdurulup sürülebilir | Güvenlik, hoca uzaktan kumandaya izin verdi |
 | 17 | **Kutular alanda derinden sığa tek sıra bırakılır:** ilk kutu kolonun dibine, aralarında ~5 cm, alanın ortasından (çizimden sonra kayma kaldırıldı) | Robot hep aynı çizgide girip çıkar, bıraktığı kutulara çarpmaz; sıra 1-7 cm kuralına da uyabilir |
-| 18 | **"Kutu oturdu" anahtarı D4'e bağlanacak** (öbür ucu GND), ayarlardan açılır | D4 boştaydı |
+| 18 | **"Kutu oturdu" sensörü D4'e bağlanacak:** TCRT5000'in DO ucu D4'e, AO boş. Takılıp denendikten sonra ayarlardan açılır | D4 boştaydı. Kod sensörü "DO düşük = kutu var" diye okur, TCRT5000 modülü kutuyu görünce DO'yu düşürür; kod değişikliği gerekmiyor |
 | 19 | **Engelin iki ucuna da birer F etiketi** (7 cm, uzun yüzlerdekiyle aynı). Uç 9 cm'den darsa önce uca en az 9 cm genişliğinde karton | Ön ultrasonikler robotun tam önünü göremiyor; engele ucundan yaklaşınca ne ultrasonik ne kamera görüyordu. Simülasyonda çarpma 5 kat azaldı, sonuç 2,70'ten 2,88 kutuya çıktı |
 
 ---
@@ -146,7 +149,7 @@
 - [ ] **Engeli yükselt** (en az 12 cm) ve F etiketlerini yapıştır: uzun yüzlere 3'er, uçlara 1'er. Uç 9 cm'den darsa önce uca en az 9 cm genişliğinde karton
 - [ ] **R10'u kur**
 - [ ] **Sağ enkoderin** sayıp saymadığını kontrol et
-- [ ] **Çataldaki "kutu oturdu" anahtarını** ekle
+- [ ] **Çataldaki "kutu oturdu" sensörünü (TCRT5000) tak**, ayar vidasıyla ayarla ve üç etiketli kutunun dört yüzüyle dene (R10 montajı adım 58-62). Sensör etiketin siyah yerine bakarsa kutuyu görmez
 - [ ] **Ölç ve yaz:** bırakma alanının iki kenarı (okulda), kolonun bir yüzünün eni, kutudaki çatal boşluğunun eni ve yüksekliği, R10'da HuskyLens merceğinin ve ön ultrasoniklerin yerden yüksekliği, çatalın genişliği ve kaç mm kalktığı, engelin yeni yüksekliği
 - [ ] **Çizgi sensörlerini gerçek sahadaki koyu yeşil bantta dene**
 - [ ] **Hocaya sor:** görev sırasında DURDUR'a basıp robotu kurtarıp devam ettirmek serbest mi?
