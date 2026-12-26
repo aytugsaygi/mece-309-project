@@ -29,7 +29,7 @@
   X( SURUS_HIZI,             60,    20,   100) /* %         Görevde normal ilerleme hızı                                */ \
   X( YAKLASMA_HIZI,          40,    15,   100) /* %         Kutuya ve alana yaklaşırken hız                             */ \
   X( DONUS_HIZI,             50,    20,   100) /* %         Yerinde dönme hızı                                          */ \
-  X( TARAMA_HIZI,            35,    10,   100) /* %         Kutu ararken yavaş dönme hızı (kamera yetişsin)             */ \
+  X( TARAMA_HIZI,            20,    10,   100) /* %         Kutu ararken yavaş dönme hızı (kamera yetişsin)             */ \
 /* ---- Robotun ölçüleri ------------------------------------------------------------------------------------------ */ \
   X( TEKER_CAPI,            650,   400,  1000) /* 0.1 mm    Teker çapı (650 = 65.0 mm). Düz gitme testiyle düzeltilir   */ \
   X( TEKER_ARASI,          1500,   800,  3000) /* 0.1 mm    İki tekerin yere değdiği noktalar arası                     */ \
@@ -52,7 +52,7 @@
   X( MESAFE_SABITI,         180,    20,  2000) /* px x 5    Kutu kameradan 50 cm uzaktayken etiketin eni x 5            */ \
   X( CATAL_ORTASI_X,        160,    60,   260) /* piksel    Kutu çatalın tam önündeyken etiketin görüntüdeki yeri       */ \
   X( DUZ_ORAN,              950,   500,  1300) /* binde     Kutu tam karşıdayken etiketin boyu / eni                    */ \
-  X( CAPRAZ_SINIRI,          12,     3,    45) /* derece    Kutu bundan çok dönükse robot önce karşısına geçer          */ \
+  X( CAPRAZ_SINIRI,          15,     3,    45) /* derece    Kutu bundan çok dönükse robot önce karşısına geçer          */ \
   X( SON_YAKLASMA,          300,   150,   800) /* mm        Kamera kutuya bu kadar yaklaşınca hizalanıp çatalı sokar    */ \
 /* ---- Saha ve bırakma alanı ------------------------------------------------------------------------------------- */ \
   X( BASLANGIC_MESAFESI,    300,     0,  1500) /* mm        Başlangıçta teker ekseni ile A kenarının bandı arası        */ \

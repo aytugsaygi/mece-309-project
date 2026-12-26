@@ -96,9 +96,10 @@
 - **Kod baştan, sade yazıldı (26 Aralık).** Eski koddaki haritalama ve yol planlama çıkarıldı. Görev akışı: kutu ara (yavaş, sürekli dönerek) → kutuya git → çaprazsa karşısına geç → hizalan → çatalı sok, kaldır, kontrol et → alanın önüne git → banda dik hizalan → bırak → geri çık. Kamera etiket modunda (Tag Recognition), renk moduna bir ayarla geçiliyor.
 - **Durum:** Mega ve D1 mini kodu hatasız derleniyor. **Robotta hiç denenmedi.** Telefon arayüzü bilgisayarda, robotu taklit eden küçük bir programla denendi: sayfalar açılıyor, ayar değişikliği robota ulaşıyor.
 - **Yeni arayüz:** tek ekran. Laptopta üç sütun: kamera vizörü ve sensörler, görev ve sürüş (joystick ya da ok tuşları), günlük. Testler ve Ayarlar sağdan açılan panellerde; açıkken kamera ve sensörler görünmeye devam eder. DURDUR hep görünür (laptopta sağ üstte ikaz şeritli, telefonda altta). Her düğmenin yanında bilgi (i) düğmesi var. Telefonda paneller alt alta.
-- **ayarlar.h** tablo halinde: her ayarın değeri adının yanında; telefondaki Ayarlar sekmesi aynı sırayı kullanıyor.
+- **ayarlar.h** tablo halinde: her ayarın değeri adının yanında; telefondaki Ayarlar paneli aynı sırayı kullanıyor.
 - Kalibrasyon sıfırlandı. Yeni kod yüklenince robotun hafızasındaki eski ayarlar ve harita kendiliğinden silinir.
 - Önceki simülasyon sonuçlarının hepsi silindi; geçerli bir simülasyon sonucu yok.
+- **Genel kontrol (26 Aralık):** ayar tablosu ile telefon arayüzü (39 ayar: sıra, sınırlar, varsayılanlar), telefonun gönderdiği komutlar, Mega ile D1 mini arasındaki satırlar karşılaştırıldı; uyumsuzluk yok. Düzeltilenler: tarama hızının varsayılanı %35 → %20, çapraz sınırı 12° → 15°, kutunun dönüklüğü 6 ölçümün ortalamasından hesaplanıyor (tek tek ölçümler açıyı büyük gösteriyordu), arayüzde ayar çubuğu bırakılınca ok tuşları yine robotu sürüyor. Bağlantı resimleri R10'a göre güncellendi (iki XL4015, sol motor B kanalında, D4 çatal anahtarı); eski yerleşim, saha, akış ve arayüz resimleri silindi. Etiket belgelerindeki "Mega kamerayı Color Recognition'a alıyor" uyarısı yeni koda göre düzeltildi.
 
 ---
 
@@ -197,7 +198,7 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 | [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Gerçek boyutlu etiketler ve nereye nasıl yapıştırılacakları |
 | [otonom_arac/](otonom_arac/) | Mega kodu. Ayarlar tablosu [ayarlar.h](otonom_arac/ayarlar.h) içinde, görev akışı [gorev.ino](otonom_arac/gorev.ino)'da |
 | [wifi_kumanda/](wifi_kumanda/) | D1 mini kodu ve telefon arayüzü (`sayfa.h`) |
-| [gorseller/](gorseller/) | Bağlantı ve saha resimleri |
+| [gorseller/](gorseller/) | Bağlantı resimleri (R10). Kaynağı `gorseller/kaynak/ciz.js` |
 
 ---
 
@@ -208,4 +209,4 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 | Aralık başı | Parçalar alındı (Mega, D1 mini, HuskyLens, sensörler). İlk kod, telefon arayüzü ve README yazıldı; kod yalnız bilgisayarda simülasyonla denendi |
 | 15–17 Aralık | İlk gövde çizimi (R08) baskıya uygun değildi; R09 tasarlandı. İlerleme sunumu hazırlandı. Kodda iki hata düzeltildi |
 | 24–25 Aralık | Robot kuruldu, parçalar tek tek denendi. Kamera Color Recognition'a geçti. Haritanın kalıcı kaydı ve tek telefon arayüzü eklendi. Görev robotta denendi, çalışmadı |
-| 26 Aralık | Yeni gövde R10'a geçildi. Kalibrasyon sıfırlandı, simülasyon sonuçları silindi. Bu dosyadaki kararlar verildi, etiket belgeleri hazırlandı. Kod ve telefon arayüzü sade şekilde baştan yazıldı, README yeni koda göre yeniden yazıldı |
+| 26 Aralık | Yeni gövde R10'a geçildi. Kalibrasyon sıfırlandı, simülasyon sonuçları silindi. Bu dosyadaki kararlar verildi, etiket belgeleri hazırlandı. Kod ve telefon arayüzü sade şekilde baştan yazıldı, README yeni koda göre yeniden yazıldı. Arayüz tek ekrana alındı (laptop düzeni, WASD ile sürüş). Bütün sisteme genel kontrol yapıldı, eskiden kalanlar düzeltildi |

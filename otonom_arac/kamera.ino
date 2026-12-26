@@ -135,12 +135,12 @@ bool kutuAcisiOlc(Nesne &n, float &aci, int8_t &yon) {
       }
     }
     if (iki) yon = n.x < ikinci.x ? 1 : -1;           // sol yüze yönelirsek sola gitmeliyiz
-    float c = (AYAR(DUZ_ORAN) / 1000.0) * n.w / max((int)n.h, 1);
-    toplam += acos(constrain(c, 0.0, 1.0));
+    toplam += (AYAR(DUZ_ORAN) / 1000.0) * n.w / max((int)n.h, 1);   // tam karşıdan 1, döndükçe küçülür
     adet++;
   }
   if (adet == 0) return false;
-  aci = toplam / adet;
+  // Önce oranların ortalaması, sonra açı: 1'e yakın değerlerde tek tek açı almak gürültüyü büyütür
+  aci = acos(constrain(toplam / adet, 0.0, 1.0));
   return true;
 }
 

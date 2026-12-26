@@ -300,7 +300,7 @@ Görev sürerken ayar değişmez; önce **DURDUR**.
 
 ![Güç](gorseller/01-guc.png)
 
-R10'da iki tane **XL4015** var: biri servoyu, öbürü HuskyLens ile D1 mini'yi besler. Resimde LM2596 yazan düşürücünün yerinde ikinci XL4015 var, bağlantısı aynı.
+R10'da iki tane **XL4015** var: 1. XL4015 servoyu, 2. XL4015 HuskyLens ile D1 mini'yi besler.
 
 Sırayla yapın ve her ölçümü not edin:
 
@@ -328,7 +328,7 @@ Parçaların gövdedeki yeri R10 montaj kılavuzunda. Denemeleri telefondan yapa
 
 ![Motor](gorseller/02-motor-surucu.png)
 
-R10'da sol motor sürücünün B kanalına (D5→ENB, D6→IN3, D7→IN4), sağ motor A kanalına (D8→IN1, D9→IN2, D10→ENA) bağlanıyor. Kod için fark etmez. ENA ve ENB jumper'larını **çıkarın**.
+Sol motor sürücünün B kanalında (D5→ENB, D6→IN3, D7→IN4, motor OUT3/OUT4), sağ motor A kanalında (D8→IN1, D9→IN2, D10→ENA, motor OUT1/OUT2). ENA ve ENB jumper'larını **çıkarın**.
 
 **Tekerler havada.** Telefonda **Testler → Motorlar** (ya da Seri Monitör'den `m`).
 
@@ -458,7 +458,7 @@ Kamera **Tag Recognition** ile çalışacak: kutular, kolon (bırakma alanının
 
 1. Etiket denemesini yapın: [belgeler/HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx).
 2. Etiketleri basın, kesin, yapıştırın: [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx).
-3. Öğretirken HuskyLens'in Mega'ya giden **yeşil (T) ve mavi (R)** kablolarını çıkarın (ya da Mega kapalı olsun).
+3. Öğretirken HuskyLens'in Mega'ya giden **yeşil (T) ve mavi (R)** kablolarını çıkarın (ya da Mega kapalı olsun): Mega açılışta kamerayı **Ayarlar → Kamera modu**'ndaki moda alır, öğretirken mod değişmesin.
 4. HuskyLens'te **Tag Recognition**'a geçin, fonksiyon düğmesine uzun basıp **Learn Multiple**'ı açın, **Save & Return → Yes**.
 5. Sırayla öğretin, ID'ler sıraya göre verilir:
 
@@ -715,7 +715,7 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Sol / Sağ motor yönü | `SOL_MOTOR_TERS`, `SAG_MOTOR_TERS` | Normal / Ters | "İleri"de geri dönen tekeri çevirir |
 | Sağ motor gücü | `SAG_MOTOR_GUCU` | %100 | Robot düz gitmiyorsa |
 | En düşük güç | `EN_DUSUK_GUC` | 90 | Tekerin dönmeye başladığı güç (0-255) |
-| Sürüş / Yaklaşma / Dönüş / Tarama hızı | `SURUS_HIZI`, `YAKLASMA_HIZI`, `DONUS_HIZI`, `TARAMA_HIZI` | %60 / 40 / 50 / 35 | Görevdeki hızlar |
+| Sürüş / Yaklaşma / Dönüş / Tarama hızı | `SURUS_HIZI`, `YAKLASMA_HIZI`, `DONUS_HIZI`, `TARAMA_HIZI` | %60 / 40 / 50 / 20 | Görevdeki hızlar |
 | Teker çapı, Tekerler arası | `TEKER_CAPI`, `TEKER_ARASI` | 65.0 mm, 150.0 mm | Düz gitme ve dönüş testleriyle düzeltilir |
 | Çizgi sensörlerinin / Kutunun / Kameranın yeri | `CIZGI_ONDE`, `KUTU_ONDE`, `KAMERA_ONDE` | 90, 200, 40 mm | Teker ekseninden uzaklıklar, cetvelle |
 | Jiroskop çarpanı, yönü | `JIRO_CARPANI`, `JIRO_TERS` | 1.000, Normal | Dönüş testiyle |
@@ -726,7 +726,7 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Mesafe sabiti | `MESAFE_SABITI` | 180 | Testler → Kutu mesafesi |
 | Çatalın ortası | `CATAL_ORTASI_X` | 160 px | Testler → Çatalın ortası |
 | Düz duran etiketin oranı | `DUZ_ORAN` | 0.950 | Testler → Düz duran etiket |
-| Çapraz sınırı | `CAPRAZ_SINIRI` | 12° | Kutu bundan çok dönükse karşısına geçer |
+| Çapraz sınırı | `CAPRAZ_SINIRI` | 15° | Kutu bundan çok dönükse karşısına geçer |
 | Son yaklaşma mesafesi | `SON_YAKLASMA` | 300 mm | Kamera kutuya bu kadar yaklaşınca hizalanıp çatalı sokar |
 | Başlangıç mesafesi | `BASLANGIC_MESAFESI` | 300 mm | Başlangıçta teker ekseni ile A kenarının bandı arası |
 | Alanın derinliği, genişliği | `ALAN_DERINLIGI`, `ALAN_GENISLIGI` | 500, 500 mm | Okulda ölçülecek |

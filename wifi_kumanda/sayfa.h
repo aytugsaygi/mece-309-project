@@ -270,7 +270,7 @@ function ayarYaz(){AY.forEach(function(a){if(a.length==1)return;var n=a[0],v=yer
 function ayarla(n,v){if(isNaN(v))return;var a=AY.filter(function(x){return x[0]===n})[0];if(a)v=Math.min(a[7],Math.max(a[6],v));yerel[n]={v:Math.round(v),t:Date.now(),g:0};ayarYaz()}
 document.querySelectorAll('[data-a][data-y]').forEach(function(b){b.onclick=function(){var n=+b.dataset.a,v=yerel[n]?yerel[n].v:A[n];if(v===undefined)return yaz('Önce robota bağlan.');ayarla(n,v+ +b.dataset.y)}});
 document.querySelectorAll('[data-a][data-v]').forEach(function(b){b.onclick=function(){if(A[+b.dataset.a]===undefined)return yaz('Önce robota bağlan.');ayarla(+b.dataset.a,+b.dataset.v)}});
-document.querySelectorAll('input[type=range][data-a]').forEach(function(r){r.oninput=function(){if(A[+r.dataset.a]===undefined)return;ayarla(+r.dataset.a,+r.value)}});
+document.querySelectorAll('input[type=range][data-a]').forEach(function(r){r.oninput=function(){if(A[+r.dataset.a]===undefined)return;ayarla(+r.dataset.a,+r.value)};r.onchange=function(){r.blur()}});
 setInterval(function(){var su=Date.now();for(var n in yerel){var y=yerel[n];if(A[n]==y.v&&(y.g||su-y.t>400)){delete yerel[n];continue}
 if(y.g&&su-y.g>9000){delete yerel[n];ayarYaz();yaz('Ayar robota ulaşmadı. Görev sürüyorsa önce DURDUR.');continue}
 if(!y.g&&su-y.t>400&&!J.bekliyor&&canli&&T[9]!=1&&!(T[5]&16)){y.g=su;iste('/a?n='+n+'&v='+y.v).then(function(s){if(s!=200)y.g=0});return}}},150);
@@ -352,6 +352,7 @@ document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){i
 var dt=0;function durdur(){birak();yerel={};dt=20;telGunluk('DURDUR');dene()}
 function dene(){if(dt--<=0)return;var c=new AbortController(),z=setTimeout(function(){c.abort()},400);fetch('/d',{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(z);dt=0;return r.json()}).then(goster).catch(function(){clearTimeout(z);setTimeout(dene,50)})}
 $('dur').addEventListener('pointerdown',function(e){e.preventDefault();durdur()});
+$('dur').addEventListener('click',function(e){if(e.detail===0)durdur()});   /* klavyeyle (Enter) basılırsa */
 /* ölçerek ayarlama */
 function oran(id,hedef,enAz,enCok){var v=parseFloat($(id).value.replace(',','.'));if(!(v>=enAz&&v<=enCok)){yaz('Ölçtüğün değeri yaz: '+enAz+' ile '+enCok+' arasında olmalı.');return 0}$(id).value='';return v/hedef}
 $('b1').onclick=function(){var q=oran('o1',500,250,1000);if(!q)return;if(T[5]&2)return yaz('Enkoder saymıyor, önce enkoderi düzelt.');ayarla(12,A[12]*q);yaz('Teker çapı düzeltildi. Bir daha dene: 500 mm gitmeli.')};
