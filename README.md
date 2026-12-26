@@ -468,7 +468,7 @@ Kamera **Tag Recognition** ile çalışacak: kutular, kolon (bırakma alanının
 | ID2 | B | Kutu 2'nin dört yüzü | Kutu B'nin ID'si |
 | ID3 | C | Kutu 3'ün dört yüzü | Kutu C'nin ID'si |
 | ID4 | D | Kolonun alana bakan yüzünün ortası (alanın tam arkası, girişe bakar) | Kolonun ID'si (D) |
-| ID5 | F | Engelin iki uzun yüzü | Engelin ID'si (F) |
+| ID5 | F | Engelin iki uzun yüzü (3'er) ve iki ucu (1'er) | Engelin ID'si (F) |
 
 E etiketi kullanılmıyor: kolonun sahadan görünen tek yüzü alana bakan yüz.
 
@@ -620,7 +620,7 @@ Her denemede ne olduğunu yazın: kutuların yeri, ne yaptı, nerede takıldı, 
 - [ ] Yedek etiketler, bant, multimetre, tornavida, USB kabloları, bilgisayar çantada
 
 **Salonda**
-- [ ] Kolondaki D etiketi yerinde (alana bakan yüzün ortası), engel yükseltilmiş ve F etiketleri yapıştırılmış
+- [ ] Kolondaki D etiketi yerinde (alana bakan yüzün ortası), engel yükseltilmiş ve F etiketleri yapıştırılmış (uzun yüzlere 3'er, uçlara 1'er)
 - [ ] Alan ölçülüp **Ayarlar → Saha ve bırakma alanı**'na girildi
 - [ ] Zemin farklıysa Testler → **Çizgi eşiği** yeniden ayarlandı
 - [ ] Başlangıç yeri bantla işaretlendi (alanın giriş kenarının önü, **Başlangıç mesafesi** kadar)
@@ -685,7 +685,7 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 | 100 nF kondansatör | 4 | 2'si enkoderlere, 2'si motorlara |
 | 1 kΩ ve 2 kΩ direnç | 1'er | Mega ile D1 mini arası |
 | Mikro anahtar (isteğe bağlı) | 1 | "Kutu oturdu" |
-| Basılmış etiketler | 24 | Kutular, kolon, engel ([belgeler](belgeler/)) |
+| Basılmış etiketler | 26 | Kutular, kolon, engel ([belgeler](belgeler/)) |
 
 ## Ek C: Pin özeti
 
@@ -742,6 +742,6 @@ Tablonun altında, genelde değişmeyen sabitler var: pinler, etiket boyları (`
 - **Etiketin okunma mesafesi bilinmiyor.** 6 cm etiket uzaktan okunmazsa robot kutuları bulmak için çok gezer; etiket denemesi bunu gösterecek.
 - **Robot alanın yerini başlangıç yerinden biliyor.** Yolda biriken hatayı kolondaki D etiketi düzeltir: robot alana girmeden etikete bakar. Etiket görünmezse alanı ıskalayabilir.
 - **Çapraz kutu:** kutunun dönüklüğü etiketin eninden ölçülüyor; bunun ne kadar doğru olduğu robotta denenmeli. Çatal ancak kutuya neredeyse dik girerse alabiliyor.
-- **Engel:** başta yalnız "görünce yana kaç" var; engelin etrafından planlı geçme yok. Ön ultrasonikler 15° dışa baktığı için tam önde dar bir kör şerit var: robot engele ucundan yaklaşırsa ne ultrasonik ne kamera görüyor. Simülasyonda engelin uçlarına da F etiketi yapıştırmak çarpmayı çok azalttı (karar bekliyor).
+- **Engel:** başta yalnız "görünce yana kaç" var; engelin etrafından planlı geçme yok. Ön ultrasonikler 15° dışa baktığı için tam önde dar bir kör şerit var: robot engele ucundan yaklaşırsa ne ultrasonik ne kamera görüyor. Bu yüzden engelin iki ucuna da F etiketi yapıştırılıyor; simülasyonda çarpmayı 5 kat azalttı.
 - **Kameranın görüş açısı** (`KAMERA_DERECE_PIKSEL`) ve eğimi (`KAMERA_EGIM_DERECE`) ölçülmedi; kolon etiketiyle konum düzeltme bunlara bağlı.
 - **WiFi koparsa uzaktan durdurma çalışmaz**, görev sürer. Geriye güç anahtarı kalır.

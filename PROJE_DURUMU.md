@@ -13,7 +13,7 @@
 
 - **Bugün yapılan:** kod ve arayüz sade şekilde yeniden yazıldı; genel kontrol; kod bilgisayarda simülasyonla denendi. Simülasyonda bulunan hatalar düzeltildi, saha düzeni ekibin çizimine göre koda kondu (kolon alanın arkasında, tek kolon etiketi D). Repodaki son kod simülasyonda 40 rastgele yerleşimde ortalama **2,70 kutu**, denemelerin **%78'inde üç kutu** (robotta değil). Etiket belgeleri ve README buna göre güncellendi.
 - **Yarın ilk iş (yazılım):** robot gördüğü kutuların yerini aklında tutsun, bir kutuyu bıraktıktan sonra yeniden aramak yerine diğerine doğrudan gitsin. Simülasyonda zamanın %58'i kutu aramaya gidiyor.
-- **Karar bekleyenler:** engelin iki ucuna da F etiketi (simülasyonda çarpmayı 5 kat azalttı); simülatör repoya eklensin mi (şimdilik yalnız bu bilgisayarda, `yerel_araclar/`).
+- **Verilen kararlar (26 Aralık gecesi):** engelin iki ucuna da F etiketi yapıştırılacak (karar 19). Simülatör repoya eklenmeyecek; yalnız bu bilgisayarda, `yerel_araclar/` klasöründe kalıyor.
 - **Ekipten beklenen:** etiket denemesi, R10'un kurulması, ölçüler (alan, çatal ve kutu boşluğu, kamera yüksekliği).
 
 ---
@@ -117,7 +117,7 @@
 | 1 | **İlk hedef: üç kutuyu alanın içine bırakmak.** Yan yana, 1–7 cm aralıkla dizmek sonra | Süre kısa; önce temel iş çalışmalı |
 | 2 | **Kod sade, baştan yazılacak:** kutuyu bul → yaklaş → hizalan → al → alanı bul → git → bırak → geri çekil → tekrarla. Engel için başta yalnız "görünce dolaş". Her adım robotta çalıştıkça yenisi eklenecek | Eski karmaşık kod robotta çalışmadı |
 | 3 | **Kamera: Tag Recognition (AprilTag)** planlandı. Önce deneme yapılacak. Etiket yeterince uzaktan okunmazsa: uzaktaki kutuyu Color Recognition ile bulup yaklaşınca Tag Recognition'a geçmek | Kutular özdeş olduğu için renk tanımada üçü de aynı görünüyor; etiketle her kutu ayrı tanınır. Engel zemin renginde |
-| 4 | **Etiket düzeni:** A, B, C = Kutu 1, 2, 3 (her kutunun dört yüzüne kendi harfi, çatal boşluğunun tam üstüne, 6 cm) · D = kolonun alana bakan yüzünün ortası, alanın tam arkası (15 cm). Kolonun sahadan görünen tek yüzü bu; E etiketi yok (çizimden sonra, 26 Aralık) · F = engelin iki uzun yüzüne üçer tane (7 cm). HuskyLens'e A, B, C, D, F sırasıyla öğretilir, ID1–ID5 olur. Ayrıntı: [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Kutu kimliği, çatal hizası, alanın yeri ve engel tek yöntemle çözülüyor |
+| 4 | **Etiket düzeni:** A, B, C = Kutu 1, 2, 3 (her kutunun dört yüzüne kendi harfi, çatal boşluğunun tam üstüne, 6 cm) · D = kolonun alana bakan yüzünün ortası, alanın tam arkası (15 cm). Kolonun sahadan görünen tek yüzü bu; E etiketi yok (çizimden sonra, 26 Aralık) · F = engelin iki uzun yüzüne üçer, iki ucuna birer tane (7 cm). HuskyLens'e A, B, C, D, F sırasıyla öğretilir, ID1–ID5 olur. Ayrıntı: [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx) | Kutu kimliği, çatal hizası, alanın yeri ve engel tek yöntemle çözülüyor |
 | 5 | **Engel en az 12 cm'ye yükseltilecek** ve R10'daki ön ultrasoniklerden en az 5 cm yüksek olacak | Zemin renginde olduğu için kamera ve ultrasonik kaçırmasın |
 | 6 | **Robot her denemede alanın giriş kenarının (sahaya bakan, bantlı kenar) önüne, sahaya bakarak konacak.** Kolon robotun arkasında, alanın gerisinde kalır; saha robotun solunda (SAHA_SAGDA = 0) | Robot alanın yerini başlangıçtan bilir, haritalamaya gerek kalmaz. Kolondaki etiketler yolda biriken hatayı düzeltir |
 | 7 | **Bant karışıklığı:** robot kolondaki etiketi yakında görüyorsa ya da alanın yerine gelmişse bandı "alan" sayar, değilse "saha sınırı" | Saha sınırı ve alan aynı bantla çizili |
@@ -132,6 +132,7 @@
 | 16 | **DURDUR her zaman çalışır.** Robot telefondan durdurulup sürülebilir | Güvenlik, hoca uzaktan kumandaya izin verdi |
 | 17 | **Kutular alanda derinden sığa tek sıra bırakılır:** ilk kutu kolonun dibine, aralarında ~5 cm, alanın ortasından (çizimden sonra kayma kaldırıldı) | Robot hep aynı çizgide girip çıkar, bıraktığı kutulara çarpmaz; sıra 1-7 cm kuralına da uyabilir |
 | 18 | **"Kutu oturdu" anahtarı D4'e bağlanacak** (öbür ucu GND), ayarlardan açılır | D4 boştaydı |
+| 19 | **Engelin iki ucuna da birer F etiketi** (7 cm, uzun yüzlerdekiyle aynı). Uç 9 cm'den darsa önce uca en az 9 cm genişliğinde karton | Ön ultrasonikler robotun tam önünü göremiyor; engele ucundan yaklaşınca ne ultrasonik ne kamera görüyordu. Simülasyonda çarpma 5 kat azaldı, sonuç 2,70'ten 2,88 kutuya çıktı |
 
 ---
 
@@ -142,7 +143,7 @@
 - [ ] **Etiket denemesi:** [belgeler/HuskyLens_Etiket_Denemesi.docx](belgeler/HuskyLens_Etiket_Denemesi.docx). Etiket ne kadar uzaktan ve hangi açıdan okunuyor? Sonuç tablosu ve fotoğraflar gönderilecek
 - [ ] **Etiketleri bas, kes, yapıştır:** [belgeler/Etiketler_Bas_Kes_Yapistir.docx](belgeler/Etiketler_Bas_Kes_Yapistir.docx). Deneme sonucu gelene kadar maskeleme bandıyla geçici
 - [ ] **HuskyLens'e A, B, C, D, F etiketlerini öğret** (Tag Recognition) ve hangi harfin hangi ID olduğunu yaz
-- [ ] **Engeli yükselt** (en az 12 cm) ve F etiketlerini yapıştır
+- [ ] **Engeli yükselt** (en az 12 cm) ve F etiketlerini yapıştır: uzun yüzlere 3'er, uçlara 1'er. Uç 9 cm'den darsa önce uca en az 9 cm genişliğinde karton
 - [ ] **R10'u kur**
 - [ ] **Sağ enkoderin** sayıp saymadığını kontrol et
 - [ ] **Çataldaki "kutu oturdu" anahtarını** ekle
@@ -158,7 +159,6 @@
 - [x] Simülasyonda bulunan düzeltmeleri ve çizimdeki saha düzenini koda koy (26 Aralık)
 - [x] Etiket belgesini çizime göre güncelle: kolonda tek etiket, alana bakan yüzün ortasında
 - [ ] **Sıradaki:** gördüğü kutuların yerini hatırlama (arama süresini kısaltmak)
-- [ ] Simülatörü repoya ekleme kararı (şimdilik yalnız bu bilgisayarda: `yerel_araclar/`)
 - [ ] Robot kurulunca: kodu robotta dene, Günlük'e göre düzelt
 - [ ] Etiket denemesinin sonucuna göre kamera yöntemini kesinleştir
 
@@ -196,7 +196,6 @@ R10 daha geç kurulursa öncelik tek kutuyu alıp alana bırakmak.
 | HuskyLens bu etiket ailesini (AprilTag 36h11) okuyor mu? | Etiketler bu aileden üretildi; DFRobot'un verdiği dosyanın adı TAG36H11. Kamera çerçeveye almazsa aile değişir |
 | Görev sırasında müdahale serbest mi? | Takılınca kurtarma yapılıp yapılamayacağı |
 | R10 ne zaman kurulu olacak? | Robotta deneme ancak o zaman başlayabilir |
-| Engelin iki ucuna da F etiketi yapıştırılsın mı? Uç yüzü 5-10 cm; ~5 cm'lik etiket sığar mı? | Simülasyonda engele uçtan yaklaşınca ne ultrasonik ne kamera görüyordu; uç etiketleri çarpmayı 5 kat azalttı |
 | Kutudaki çatal boşluğu ve çatal ne kadar geniş? | Çatal kutuya ne kadar açıyla girebiliyor, kutu alma başarısını bu belirliyor |
 
 ---
