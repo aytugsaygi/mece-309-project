@@ -447,7 +447,7 @@ R10'da çatalın arkasındaki sensör yuvasında dördüncü bir TCRT5000 var (�
 
 1. VCC → 5 V, GND → GND, **DO → D4**. AO boş kalır.
 2. Çatal boşken modüldeki mavi ayar vidasını çevirin: DO ışığı sönük kalsın. Kutuyu sensöre dayayınca ışık yanmalı, kutu 1 cm uzaktayken sönmeli.
-3. **Ayarlar → Kutu oturdu anahtarı → Var**.
+3. **Ayarlar → Kutu oturdu anahtarı** varsayılan olarak **Var**. Sensör bozulur ya da çıkarılırsa **Yok** yapın: robot o zaman çatalı sokma yolu kadar itip kaldırır.
 
 ✅ **Sensörler → Kutu oturdu**: kutu dayalıyken "basılı" yazmalı, kutu çekilince yazmamalı.
 
@@ -715,7 +715,7 @@ Hepsi [`ayarlar.h`](otonom_arac/ayarlar.h)'deki tabloda ve telefondaki **Ayarlar
 | Çatalın alt açısı | `CATAL_ALT_ACI` | 20° | Çatal aşağıda, kutunun altına girer |
 | Çatalın üst açısı | `CATAL_UST_ACI` | 70° | Kutu yerden 1-2 cm kalkmış |
 | Çatalı sokma yolu | `SON_ITIS` | 230 mm | Hizalandıktan sonra çatalı kutunun altına sokan düz yol |
-| Kutu oturdu anahtarı | `CATAL_ANAHTARI` | Yok | D4'teki kutu oturdu sensörü takılı ve denenmiş mi (denedikten sonra Var) |
+| Kutu oturdu anahtarı | `CATAL_ANAHTARI` | Var | D4'teki kutu oturdu sensörü kullanılsın mı (sensör yoksa Yok) |
 | Sol / Sağ motor yönü | `SOL_MOTOR_TERS`, `SAG_MOTOR_TERS` | Normal / Ters | "İleri"de geri dönen tekeri çevirir |
 | Sağ motor gücü | `SAG_MOTOR_GUCU` | %100 | Robot düz gitmiyorsa |
 | En düşük güç | `EN_DUSUK_GUC` | 90 | Tekerin dönmeye başladığı güç (0-255) |

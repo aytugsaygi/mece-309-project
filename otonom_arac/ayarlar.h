@@ -20,7 +20,7 @@
   X( CATAL_ALT_ACI,          20,     0,   180) /* derece    Çatal aşağıda: yerden ~5 mm, kutunun altına girer           */ \
   X( CATAL_UST_ACI,          70,     0,   180) /* derece    Çatal yukarıda: kutu yerden 1-2 cm kalkmış                  */ \
   X( SON_ITIS,              230,     0,   400) /* mm        Hizalandıktan sonra çatalı kutunun altına sokan düz yol     */ \
-  X( CATAL_ANAHTARI,          0,     0,     1) /* 0/1       Çatalın arkasında "kutu oturdu" anahtarı takılı mı (D4)     */ \
+  X( CATAL_ANAHTARI,          1,     0,     1) /* 0/1       Çatalın arkasındaki "kutu oturdu" sensörü (TCRT5000, D4)     */ \
 /* ---- Motorlar ve hızlar ---------------------------------------------------------------------------------------- */ \
   X( SOL_MOTOR_TERS,          0,     0,     1) /* 0/1       "İleri"de sol teker geri dönüyorsa 1                        */ \
   X( SAG_MOTOR_TERS,          1,     0,     1) /* 0/1       "İleri"de sağ teker geri dönüyorsa 1                        */ \
