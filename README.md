@@ -2,55 +2,6 @@
 
 > **Projenin güncel durumu, verilen kararlar, yapılacaklar ve açık sorular:** [PROJE_DURUMU.md](PROJE_DURUMU.md). Projeye yeni katılan önce onu okusun.
 
-## Hocanın sorabileceği sorular
-
-**Robot ne yapıyor?**
-Sahaya rastgele konmuş 3 kutuyu kendi başına bulur, forkliftle alır ve bırakma alanına götürür. Görevi telefondan başlatırız, sonrası tamamen otonom.
-
-**Neden Arduino Mega ve D1 mini?**
-Mega bütün sensörleri, motorları ve servoyu yönetiyor; pini ve kesme (interrupt) girişi yeterli. D1 mini (ESP8266) WiFi ağı kurup telefon arayüzünü sunuyor, Mega'yla seri hatla konuşuyor. Robota kablo bağlı değil.
-
-**Kutuları nasıl buluyor ve birbirinden nasıl ayırıyor?**
-HuskyLens kamera Tag Recognition modunda AprilTag etiketlerini okuyor. Üç kutu özdeş olduğu için her kutunun dört yüzüne kendi etiketini (A, B, C) yapıştırdık. Robot bıraktığı kutunun etiketini hatırlıyor, onu bir daha almıyor.
-
-**Neden renk değil de etiket?**
-Kutular aynı renkte, engel de zemin renginde. Etiket hem kimliği hem de görüntüdeki yeri ve boyutu veriyor: robot uzaklığı ve kutunun çapraz durup durmadığını buradan hesaplıyor.
-
-**Robot sahada nerede olduğunu nasıl biliyor?**
-Görev başında alanın giriş kenarının önüne konuyor, oradan itibaren yolunu tekerlerdeki enkoderler ve jiroskopla (MPU6050) takip ediyor. Biriken hatayı iki şey düzeltiyor: alanın arkasındaki kolonda D etiketi ve alanın giriş bandına dik hizalanma.
-
-**Bırakma alanını nasıl buluyor?**
-Alanın yerini başlangıçtan biliyor. Kutuyu alınca alanın önüne gidiyor, kolondaki D etiketine bakıp konumunu düzeltiyor, banda kadar düz gidiyor, iki çizgi sensörüyle banda dik hizalanıyor ve kutuları derinden sığa tek sıra bırakıyor.
-
-**Saha sınırını nasıl anlıyor?**
-Önde iki, arkada bir TCRT5000 çizgi sensörü koyu yeşil bandı zeminden ayırıyor. Robot bandı görünce geri çekilip dönüyor.
-
-**Engelden nasıl kaçıyor?**
-Önde iki ultrasonik sensör 25 cm'den yakın bir şey görürse ya da kamera engelin üstündeki F etiketini yakında görürse robot geri çekilip yana kaçıyor. Engel zemin renginde olduğu için yükseltildi ve uzun yüzlerine ve uçlarına F etiketi yapıştırıldı.
-
-**Kutuyu nasıl alıyor?**
-Kutunun etiketini kamerada çatalın ortasına getiriyor. Kutu çaprazsa önce karşısına geçiyor. Çatalı indirip kutunun altına sokuyor; çatalın arkasındaki sensör (TCRT5000) kutunun oturduğunu görünce MG996R servoyla kaldırıyor ve kutunun gerçekten çatalda olduğunu kontrol ediyor. Alamazsa 3 kez deniyor.
-
-**Tamamen otonom mu?**
-Evet. Telefon yalnızca görevi başlatmak ve güvenlik için DURDUR'a basmak için; taşıma sırasında robotu kimse sürmüyor.
-
-**Neden harita çıkarmıyorsunuz?**
-Kodu sade tutmak için. Alanın yeri başlangıçtan biliniyor, kutular için robot yerinde dönerek bakıyor, göremezse sahadaki keşif noktalarını sırayla geziyor.
-
-**Nasıl test ettiniz?**
-Mega kodunu bilgisayarda değiştirmeden çalıştıran bir simülasyon yaptık: sanal sahada motor, sensör ve kamera taklit ediliyor. Bu simülasyonda 100 rastgele yerleşimde ortalama 2,9 kutu taşındı, denemelerin %92'sinde üç kutu da alana girdi. Simülasyon tahmini ölçülere dayanıyor; asıl sonuç robotla yapılan denemeler ([PROJE_DURUMU.md](PROJE_DURUMU.md)).
-
-**10 dakikaya yetiyor mu?**
-Kod 10 dakikada kendini durduruyor. Simülasyonda üç kutu ortalama 4-5 dakikada bitti.
-
-**Ayarlar ve kalibrasyon nasıl yapılıyor?**
-Telefondaki Ayarlar ve Testler panellerinden; değerler robotun hafızasında (EEPROM) kalıyor, kod yeniden yüklenince silinmiyor.
-
-**Güvenlik için ne yaptınız?**
-DURDUR her an çalışıyor ve robotu hemen durduruyor; güç anahtarı kolay erişilen yerde. Pil paketinde koruma olmadığı için pili her çalıştırmadan önce ve sonra ölçüyoruz, 6,4 V'ta duruyoruz.
-
----
-
 ## Kod atma kılavuzu
 
 | Hangi kart | Hangi dosya | Arduino IDE'de seçilecek kart |
@@ -730,14 +681,14 @@ Yardım isterken şunları gönderin, sorun çok daha hızlı bulunur:
 
 ## Ek A: Görev kuralları
 
-**Hocanın belgesi:**
+**Şartname:**
 - Saha 4×4 ya da 3×3 m; siyah bant ve bina duvarıyla sınırlı.
 - 3 kutuyu alana yan yana dizmek (boşluk 1-7 cm, açı farkı en fazla 10°; alanın içinde ya da bandının üstünde) **ya da** 2 kutuyu üst üste koymak. **Biz yan yana dizmeyi seçtik.**
 - Bırakma alanı ~50×50 cm, bantla belirli. Robot ve kutular herhangi bir yerde olabilir.
 - Tek engel: 1 m uzunluğunda, 5-10 cm genişliğinde.
 - Serbest: engelin, kutuların ve kutuların toplandığı alanın üstüne istediğimizi koymak; her kamera ve sensör; kablolu ya da kablosuz ek ekipman. **Yasak:** sahadan robota kablo.
 
-**Gerçek saha ve hocanın sözlü izinleri** (ekipten): saha 5×6 m, zemin beyaz, bant koyu yeşil. Bırakma alanı sahanın bant olan iki kenarının birleştiği köşede, sahanın içinde; sahanın öbür iki kenarı duvar. Bina kolonu sahanın dışında, alanın arkasına bitişik; sahanın alt bandı alanın altından geçer, alanın sahaya bakan tek kenarı (giriş) bantlı. Kutular 10 cm, dört yüzünde çatal boşluğu var, hoca rastgele yere ve yöne koyuyor. Engel zemin renginde, rastgele yere konuyor, üstüne istediğimizi yapıştırıp yükseltebiliriz. Süre 10 dakika, bu sürede istediğimiz kadar deneme; robotu telefondan sürüp yerleştirebiliriz ama taşıma tamamen otonom olmalı. Ayrıntılar: [PROJE_DURUMU.md](PROJE_DURUMU.md).
+**Gerçek saha:** saha 5×6 m, zemin beyaz, bant koyu yeşil. Bırakma alanı sahanın bant olan iki kenarının birleştiği köşede, sahanın içinde; sahanın öbür iki kenarı duvar. Bina kolonu sahanın dışında, alanın arkasına bitişik; sahanın alt bandı alanın altından geçer, alanın sahaya bakan tek kenarı (giriş) bantlı. Kutular 10 cm, dört yüzünde çatal boşluğu var, rastgele yere ve yöne konuyor. Engel zemin renginde, rastgele yere konuyor, üstüne istediğimizi yapıştırıp yükseltebiliriz. Süre 10 dakika, bu sürede istediğimiz kadar deneme; robotu telefondan sürüp yerleştirebiliriz ama taşıma tamamen otonom olmalı. Ayrıntılar: [PROJE_DURUMU.md](PROJE_DURUMU.md).
 
 ## Ek B: Malzemeler
 
